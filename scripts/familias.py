@@ -1,4 +1,4 @@
-"""Árbol de familias de M-C: cada equipo cae en una sola familia (gana la primera regla que cumple).
+"""Árbol de familias por regulación (M-C completo; M-D vacío por ahora): cada equipo cae en una sola familia (gana la primera regla que cumple).
 
 Uso como módulo:
     from familias import familia
@@ -10,9 +10,10 @@ Uso directo:
 """
 import csv, json, os, sys
 
-R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from reg import R, REG, D  # noqa: E402
 OTROS = 'Otros (fuera de las familias)'
-ORDEN = ['Y-Chu Balance', 'Rain', 'Sun Rain', 'Zard Sun (Venusaur)', 'Big 6', 'Zard Aero', 'Torkoal Sun',
+ORDEN_MC = ['Y-Chu Balance', 'Rain', 'Sun Rain', 'Zard Sun (Venusaur)', 'Big 6', 'Zard Aero', 'Torkoal Sun',
          'Delphox Balance', 'Floette Balance', 'Gengar Perish', 'Sand', 'Scovillain Froslass', 'Froslass Balance',
          'Glimmora Salamence', 'Zard Glimmora', 'Psyspam']
 
@@ -26,8 +27,8 @@ def base(m):
     return b
 
 
-def familia(mons, sets=None):
-    """mons: nombres como en equipos_mc.csv (las megas con '-Mega'). sets: {base: {'ability', 'moves'}}."""
+def familia_mc(mons, sets=None):
+    """mons: nombres como en equipos.csv (las megas con '-Mega'). sets: {base: {'ability', 'moves'}}."""
     sets = sets or {}
     megas = {m for m in mons if '-Mega' in m}
     b = {base(m) for m in mons}
@@ -80,8 +81,18 @@ def familia(mons, sets=None):
     return OTROS
 
 
+def familia_md(mons, sets=None):
+    """M-D todavía sin árbol: se define después de 2–3 torneos. Todo cae en Otros."""
+    return OTROS
+
+
+# árbol y orden de la regulación activa (--reg)
+familia = familia_mc if REG == 'mc' else familia_md
+ORDEN = ORDEN_MC if REG == 'mc' else []
+
+
 def sets_por_equipo(rows):
-    """rows de sets_mc.csv -> {team_id: {base: {'ability','moves'}}}"""
+    """rows de sets.csv -> {team_id: {base: {'ability','moves'}}}"""
     out = {}
     for r in rows:
         mv = [r[f'move{i}'] for i in range(1, 5) if r.get(f'move{i}')]
@@ -90,26 +101,26 @@ def sets_por_equipo(rows):
 
 
 def _leer(p):
-    with open(os.path.join(R, p), encoding='utf-8', newline='') as f:
+    with open(D(p), encoding='utf-8', newline='') as f:
         return list(csv.DictReader(f))
 
 
 if __name__ == '__main__':
-    E = _leer('data/equipos_mc.csv')
-    S = sets_por_equipo(_leer('data/sets_mc.csv'))
-    F = {r['team_id']: r['familia'] for r in _leer('data/familia_override.csv')}
+    E = _leer('equipos.csv')
+    S = sets_por_equipo(_leer('sets.csv'))
+    F = {r['team_id']: r['familia'] for r in _leer('familia_override.csv')}
     calc = {e['team_id']: familia(e['mons'].split(' / '), S.get(e['team_id'])) for e in E}
     dif = [(t, F.get(t), calc[t]) for t in calc if F.get(t) != calc[t]]
     print(f'{len(calc)} equipos, {len(dif)} distintos del árbol')
     for t, a, b in dif[:40]:
         print(f'  {t}: guardado={a} árbol={b}')
     if '--aplicar' in sys.argv:
-        with open(os.path.join(R, 'data/familia_override.csv'), 'w', encoding='utf-8', newline='') as f:
+        with open(D('familia_override.csv'), 'w', encoding='utf-8', newline='') as f:
             w = csv.writer(f)
             w.writerow(['team_id', 'familia', 'motivo'])
             for e in E:
                 w.writerow([e['team_id'], calc[e['team_id']], 'Árbol de familias'])
-        p = os.path.join(R, 'data/site/arquetipos_eq.json')
+        p = D('site', 'arquetipos_eq.json')
         q = json.load(open(p, encoding='utf-8'))
         i = q['_c'].index('arquetipo')
         for r in q['_r']:

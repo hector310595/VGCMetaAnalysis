@@ -1,7 +1,8 @@
-"""Prueba rápida de index.html con Playwright (Chromium sin ventana).
+"""Prueba rápida de las páginas por regulación (mc.html, md.html…) con Playwright (Chromium sin ventana).
 
     python3 scripts/probar.py              escritorio y celular
     python3 scripts/probar.py --fotos      además guarda capturas en .prueba/
+    python3 scripts/probar.py mc.html      solo esa página
 
 Revisa:
   - que no haya pageerror ni errores de consola
@@ -16,7 +17,7 @@ import os, pathlib, re, sys, time
 from playwright.sync_api import sync_playwright
 
 R = pathlib.Path(__file__).resolve().parent.parent
-URL = (R / 'index.html').as_uri()
+URL = None
 FOTOS = '--fotos' in sys.argv
 OUT = R / '.prueba'
 
@@ -75,10 +76,14 @@ def probar(pw, nombre, viewport, movil):
 
 
 if __name__ == '__main__':
-    if not (R / 'index.html').exists():
-        sys.exit('Falta index.html: corre antes python3 scripts/build.py')
-    print(f'index.html: {os.path.getsize(R / "index.html") // 1024} KB')
+    pags = [a for a in sys.argv[1:] if a.endswith('.html')] or         [p.name for p in sorted(R.glob('m?.html'))]
+    if not pags:
+        sys.exit('No hay páginas: corre antes python3 scripts/build.py')
+    ok = True
     with sync_playwright() as pw:
-        ok = probar(pw, 'escritorio', {'width': 1280, 'height': 900}, False)
-        ok = probar(pw, 'celular', {'width': 390, 'height': 844}, True) and ok
+        for pag in pags:
+            URL = (R / pag).as_uri()
+            print(f'{pag}: {os.path.getsize(R / pag) // 1024} KB')
+            ok = probar(pw, 'escritorio', {'width': 1280, 'height': 900}, False) and ok
+            ok = probar(pw, 'celular', {'width': 390, 'height': 844}, True) and ok
     sys.exit(0 if ok else 1)

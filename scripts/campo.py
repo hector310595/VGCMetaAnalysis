@@ -25,16 +25,26 @@ import agregar_torneo as A  # noqa: E402
 from familias import familia, base, ORDEN  # noqa: E402
 
 D = A.D
-# nombre corto -> id de pokedata (regionales e internacionales de M-C, en orden de fecha)
-TORNEOS = {'Baltimore': 1000034, 'Frankfurt': 1000070, 'Brisbane': 1000068, 'Recife': 1000072,
+# Torneos por regulación.
+#   TORNEOS: nombre corto -> id de pokedata (regionales e internacionales, en orden de fecha)
+#   VR: nombre corto -> slug de circuit.victoryroad.pro · ESM: nombre corto -> (slug, fecha del domingo)
+_TORNEOS = {
+    'mc': {'Baltimore': 1000034, 'Frankfurt': 1000070, 'Brisbane': 1000068, 'Recife': 1000072,
            'Louisville': 1000074, 'Nice': 1000076, 'Puebla': 1000078, 'Gdańsk': 1000080,
-           'LAIC': 1000088, 'Stuttgart': 1000090}
-# VR con campo completo en circuit.victoryroad.pro: nombre corto -> slug
-VR = {'VR Sep #1': 'vr-sep26', 'VR Sep #2': 'vr-sep26-2', 'VR Oct #1': 'vr-oct26', 'VR Oct #2': 'vr-oct26-2',
-      'VR Oct #3': 'vr-oct26-3', 'VR Oct #4': 'vr-oct26-4', 'VR Nov #1': 'vr-nov26', 'VR Nov #2': 'vr-nov26-2'}
-# ESM Madrid (esm.victoryroad.pro, mismo formato que VR): nombre corto -> (slug, fecha del domingo)
-ESM = {'ESM Madrid Q1': ('esm26-q1', '2026-10-11'), 'ESM Madrid Q2': ('esm26-q2', '2026-10-25'),
-       'ESM Madrid Q3': ('esm26-q3', '2026-11-08')}
+           'LAIC': 1000088, 'Stuttgart': 1000090, 'Las Vegas': 1000093},
+    'md': {},
+}
+_VR = {
+    'mc': {'VR Sep #1': 'vr-sep26', 'VR Sep #2': 'vr-sep26-2', 'VR Oct #1': 'vr-oct26', 'VR Oct #2': 'vr-oct26-2',
+           'VR Oct #3': 'vr-oct26-3', 'VR Oct #4': 'vr-oct26-4', 'VR Nov #1': 'vr-nov26', 'VR Nov #2': 'vr-nov26-2'},
+    'md': {},
+}
+_ESM = {
+    'mc': {'ESM Madrid Q1': ('esm26-q1', '2026-10-11'), 'ESM Madrid Q2': ('esm26-q2', '2026-10-25'),
+           'ESM Madrid Q3': ('esm26-q3', '2026-11-08')},
+    'md': {},
+}
+TORNEOS, VR, ESM = _TORNEOS[A.REG], _VR[A.REG], _ESM[A.REG]
 
 
 def cargar_esm(slug_t, refrescar=False):

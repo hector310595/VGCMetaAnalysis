@@ -25,9 +25,11 @@ const spISO=r=>{const m=(r.date||'').match(/(\d+) (\w{3}) (\d{4})/);return m?m[3
 const inP=d=>!PCUT||d>=PCUT;
 /* Stat points: solo los de las últimas 4 semanas (el meta cambia rápido). Tendencias y noticias usan todo el histórico (SPd0). */
 /* Ventanas: últimas 2 semanas; si no alcanza, 4 semanas; si tampoco, todo (y se indica). */
-const daysBack=d=>{const t=new Date(REF+'T00:00:00Z');t.setUTCDate(t.getUTCDate()-d);return t.toISOString().slice(0,10);};
-const W2=daysBack(14),SPCUT=daysBack(28);
-const WLAB=c=>c===W2?'últimas 2 semanas':c===SPCUT?'últimas 4 semanas':'desde el 13 sep';
+const daysBack=(d,ref)=>{const t=new Date((ref||REF)+'T00:00:00Z');t.setUTCDate(t.getUTCDate()-d);return t.toISOString().slice(0,10);};
+/* las ventanas de spreads se cuentan desde el último spread publicado (puede ir atrasado respecto al último torneo) */
+const SPREF=SPd0.map(spISO).filter(d=>d&&d<=REF).sort().pop()||REF;
+const W2=daysBack(14,SPREF),SPCUT=daysBack(28,SPREF);
+const WLAB=c=>(c===W2?'últimas 2 semanas':c===SPCUT?'últimas 4 semanas':'desde el 13 sep')+(c!==W2&&c!==SPCUT||SPREF>=REF?'':' hasta el '+fmtDate(SPREF));
 const SPRC=SPd0.filter(r=>spISO(r)>=SPCUT);
 /* por forma: 2 semanas si hay 5+ spreads, si no 4 semanas */
 const SPW=(()=>{const n2={};SPRC.forEach(r=>{if(spISO(r)>=W2)n2[r.forma]=(n2[r.forma]||0)+1;});return SPRC.filter(r=>spISO(r)>=W2||(n2[r.forma]||0)<5);})();
@@ -636,7 +638,17 @@ C.shifts=(()=>{const base=C.shifts.map(x=>{const t=testAB({t:x.k,p:x.p,n:x.nm,f:
 
 /* --- acción y reacción --- */
 const AR=[
- {d:'2026-11-29',sh:'Cierre de M-C',pri:3,ew:['2026-09-13','2026-10-25'],lw:'2026-11-01',dt:'13 sep → 29 nov',t:'Cierre de M-C: Y-Chu fue la más jugada; Zard Sun, Gengar y Floette, las que más rindieron',test:{t:'wr',ka:691,na:1207,kb:197,nb:355,teams:190,ev:10,ta:'8 regionales',tb:'LAIC y Stuttgart',l:'Partidas ganadas por Zard Sun (Venusaur) contra otras familias'},
+ {d:'2026-12-06',sh:'Malaviya gana Las Vegas',pri:3,ew:['2026-11-15','2026-11-29'],lw:'2026-12-06',dt:'6 dic',t:'Raghav Malaviya gana Las Vegas con Torkoal Sun',test:{t:'wr',ka:552,na:1167,kb:123,nb:228,teams:180,ev:11,ta:'10 torneos anteriores',tb:'Las Vegas',l:'Partidas ganadas por Torkoal Sun contra otras familias'},
+  s:[{t:'arq',n:'Torkoal Sun',l:'Torkoal Sun (% del Top 32)'},{t:'mega',n:'Garchomp-Mega-Z',l:'Mega Garchomp Z (% de equipos)'},{t:'mega',n:'Delphox-Mega',l:'Mega Delphox (% de equipos)'}],
+  dato:'Raghav Malaviya gana el regional de Las Vegas (984 jugadores, 15-2) con Mega Garchomp Z y Mega Delphox, junto a Torkoal, Venusaur, Kingambit y Farigiraf. En el corte eliminó a Ben Grissmer, Benny Vasquez y Conner Pietrusinski, y ganó la final a Ian Holdeman. Es el primer título de Torkoal Sun en M-C; antes había llegado a 2.º en Frankfurt y 2.º en el LAIC. Froslass Balance se quedó con el 2.º y el 3.º puesto: 4 equipos en el Top 32 de 65 que la jugaron.',
+  hip:'Torkoal Sun junta sol y Trick Room con Farigiraf: Garchomp Z y Venusaur rinden en cualquiera de los dos modos, y Delphox da una segunda mega especial.',
+  no:'Un título habla sobre todo del jugador. En Las Vegas Torkoal Sun era el 3% del campo (30 equipos) y solo Malaviya llegó al Top 32; en toda la temporada la familia gana menos de la mitad de sus partidas.'},
+ {d:'2026-12-06',sh:'Psyspam en Las Vegas',pri:2,ew:['2026-11-15','2026-11-29'],lw:'2026-12-06',dt:'6 dic',t:'Psyspam mete 7 equipos en el Top 32 de Las Vegas',test:{t:'pre',ka:25,na:903,kb:7,nb:71,ev:1,ta:'resto del campo',tb:'Psyspam',l:'Equipos que entraron al Top 32 de Las Vegas'},
+  s:[{t:'arq',n:'Psyspam',l:'Psyspam (% del Top 32)'},{t:'mega',n:'Gardevoir-Mega',l:'Mega Gardevoir (% de equipos)'}],
+  dato:'En Las Vegas 71 jugadores llevaron Psyspam y 7 llegaron al Top 32 (10%), frente al 3% del resto del campo (25 de 903). Ethan Rauchwerk fue 6.º y Ben Grissmer 9.º. Contra otras familias ganó el 53% de sus partidas (291 de 548), cuando en los 10 torneos anteriores iba 48% (2,123 de 4,420). Las versiones son variadas: Gardevoir con Blastoise, Gengar o Raichu Y, y también Raichu Y con Froslass o Salamence con Abomasnow.',
+  hip:'El campo se llenó de balance lento (Y-Chu, Floette, Froslass) y el Trick Room con Psychic Terrain de Indeedee encuentra más rivales que no pueden frenarlo.',
+  no:'Es un solo torneo. Ben Grissmer (9.º) y Zachary Carlson (26.º) llevaron el mismo equipo. En toda la temporada Psyspam llegó al Top 32 menos de lo esperado.'},
+ {d:'2026-11-29',sh:'Balance de M-C',pri:3,ew:['2026-09-13','2026-10-25'],lw:'2026-11-01',dt:'13 sep → 29 nov',t:'Balance de M-C al 29 nov: Y-Chu fue la más jugada; Zard Sun, Gengar y Floette, las que más rindieron',test:{t:'wr',ka:691,na:1207,kb:197,nb:355,teams:190,ev:10,ta:'8 regionales',tb:'LAIC y Stuttgart',l:'Partidas ganadas por Zard Sun (Venusaur) contra otras familias'},
   s:[{t:'arq',n:'Y-Chu Balance',l:'Y-Chu Balance (% del Top 32)'},{t:'arq',n:'Floette Balance',l:'Floette Balance (% del Top 32)'},{t:'arq',n:'Zard Sun (Venusaur)',l:'Zard Sun (Venusaur) (% del Top 32)'}],
   dato:'En los 10 torneos de pokedata hay 7,334 equipos con lista y 29,731 partidas, más los Top 32 de 21 torneos. Y-Chu Balance fue el 23% del campo, con 116 Top 32, 30 Top 8 y 5 títulos (Frankfurt, Stuttgart y 3 VR), pero ganó el 50% de sus partidas y llegó al Top 32 menos de lo esperado (0.7×). Rindieron más familias chicas: Zard Sun (Venusaur) ganó el 57% (888 de 1,562), llegó 2.1× al Top 32 y sumó 3 títulos (Louisville, Recife y ESM Q2); Gengar Perish, 54% y 1.8×, con el título del LAIC; Floette Balance, 1.7× al Top 32 y 15 Top 8 en los regionales donde se esperaban 6. En los Top 32, la mega más usada fue Charizard Y (171 de 653 equipos), seguida de Floette (147), Raichu Y (127) y Salamence (114).',
   hip:'M-C terminó como un meta de balance: Raichu Y y Fake Out marcaron el ritmo, y en las últimas semanas Floette y Salamence fueron las piezas que más llegaban.',

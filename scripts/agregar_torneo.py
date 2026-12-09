@@ -12,9 +12,9 @@ Qué hace:
      Alternativa sin red (--no-bajar): copiar el texto de la página o el export de Showdown y sumarlo con
      --pastes (carpeta de <código>.txt o un archivo con secciones "=== <código>"). Los ítems salen del circuito.
   3. Reescribe las filas del evento (se puede correr varias veces) en:
-       data/equipos_mc.csv, sets_mc.csv, arquetipos_mc.csv, familia_override.csv,
+       data/<reg>/equipos.csv, sets.csv, arquetipos.csv, familia_override.csv,
        winrates_vr.csv (campo completo), partidas_vr.csv (campo completo), jugadores.csv
-     y regenera data/site/{equipos,sets,winrates,arquetipos_eq,jugadores}.json.
+     y regenera data/<reg>/site/{equipos,sets,winrates,arquetipos_eq,jugadores}.json.
   4. Imprime el campeón y el Top 8 para compararlos con la web de VR.
 
 Convenciones (las mismas de los datos ya publicados):
@@ -25,11 +25,10 @@ Convenciones (las mismas de los datos ya publicados):
 """
 import argparse, collections, csv, datetime, json, os, re, sys, unicodedata, urllib.request
 
-R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from reg import R, REG, D  # noqa: E402  (--reg mc|md, por defecto md)
 from familias import familia, sets_por_equipo, base  # noqa: E402
 
-D = lambda *p: os.path.join(R, 'data', *p)
 URL = 'https://circuit.victoryroad.pro/tournament/'
 OTROS_ARQ = 'Otros (menos de 5 equipos)'
 MESES = {m: i for i, m in enumerate(['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August',
@@ -37,7 +36,7 @@ MESES = {m: i for i, m in enumerate(['January', 'February', 'March', 'April', 'M
 NATURES = {'Hardy', 'Lonely', 'Brave', 'Adamant', 'Naughty', 'Bold', 'Docile', 'Relaxed', 'Impish', 'Lax', 'Timid',
            'Hasty', 'Serious', 'Jolly', 'Naive', 'Modest', 'Mild', 'Quiet', 'Bashful', 'Rash', 'Calm', 'Gentle',
            'Sassy', 'Careful', 'Quirky'}
-# Formas solo estéticas: en sets_mc "pokemon" va sin la forma y "forma" la conserva.
+# Formas solo estéticas: en sets.csv "pokemon" va sin la forma y "forma" la conserva.
 ESTETICAS = {'Sinistcha', 'Vivillon', 'Pyroar', 'Alcremie', 'Maushold', 'Gastrodon', 'Furfrou', 'Florges', 'Polteageist'}
 
 
@@ -394,7 +393,7 @@ def filas(meta, top, campo, alias):
 
 def comparar(eq, st, wr, ev):
     """Compara con las filas ya guardadas del evento, sin escribir nada."""
-    for fn, nuevas, key in (('equipos_mc.csv', eq, 'team_id'), ('sets_mc.csv', st, 'row_id'),
+    for fn, nuevas, key in (('equipos.csv', eq, 'team_id'), ('sets.csv', st, 'row_id'),
                             ('winrates_vr.csv', wr, 'row_id')):
         _, rows = leer(D(fn))
         viejas = {r[key]: r for r in rows if r['event'] == ev}
@@ -443,8 +442,8 @@ def main():
         escribir(D(fn), cols, rows)
         return rows
 
-    E = reemplazar('equipos_mc.csv', eq, 'event', evento)
-    S = reemplazar('sets_mc.csv', st, 'event', evento)
+    E = reemplazar('equipos.csv', eq, 'event', evento)
+    S = reemplazar('sets.csv', st, 'event', evento)
     WR = reemplazar('winrates_vr.csv', wr, 'event', evento)
     if pt is not None:
         reemplazar('partidas_vr.csv', pt, 'evento', nombre)
@@ -458,7 +457,7 @@ def main():
     escribir(D('familia_override.csv'), fcols, FO)
 
     # variantes por vecinos más parecidos
-    acols, AR = leer(D('arquetipos_mc.csv'))
+    acols, AR = leer(D('arquetipos.csv'))
     AR = [r for r in AR if not r['team_id'].startswith(evento + '#')]
     ref = {r['team_id']: r for r in AR}
     mons_de = {e['team_id']: set(e['mons'].split(' / ')) for e in E}
@@ -472,7 +471,7 @@ def main():
             AR.append({'team_id': e['team_id'], 'familia': 'Otros', 'arquetipo': v, 'nucleo': r0['nucleo'], 'flex': r0['flex']})
         else:
             AR.append({'team_id': e['team_id'], 'familia': 'Otros', 'arquetipo': OTROS_ARQ, 'nucleo': '—', 'flex': '—'})
-    escribir(D('arquetipos_mc.csv'), acols, AR)
+    escribir(D('arquetipos.csv'), acols, AR)
 
     # jugadores
     jcols, JG = leer(D('jugadores.csv'))

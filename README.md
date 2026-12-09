@@ -19,7 +19,7 @@ Cualquier equipo se puede tocar para ver sus sets completos. Hay un buscador glo
 
 ## Cómo se arma
 
-La página se genera con `python3 scripts/build.py` a partir de `src/` (plantilla, estilos y código) y `data/site/` (datos en JSON). No se edita `index.html` a mano. Más detalles en `CLAUDE.md`.
+La página se genera con `python3 scripts/build.py` a partir de `src/` (plantilla, estilos y código) y `data/<reg>/site/` (datos en JSON de cada regulación). Genera `mc.html`, `md.html` (cuando haya datos) e `index.html` (la regulación más nueva). No se editan a mano. Más detalles en `CLAUDE.md`.
 
 ## Cómo verlo
 
@@ -27,11 +27,11 @@ Abre `index.html` en cualquier navegador; no hace falta cuenta ni instalar nada.
 
 ## Fuentes
 
-victoryroad.pro, circuit.victoryroad.pro, esm.victoryroad.pro, VR Pastes y pokedata.ovh. Datos actualizados al 1 de noviembre de 2026; stat points hasta el 26 de octubre. El campo completo de los regionales (listas abiertas y emparejamientos) viene de pokedata.ovh.
+victoryroad.pro, circuit.victoryroad.pro, esm.victoryroad.pro, VR Pastes y pokedata.ovh. M-C: datos hasta Las Vegas (6 de diciembre de 2026); stat points hasta el 2 de noviembre. El campo completo de los regionales (listas abiertas y emparejamientos) viene de pokedata.ovh.
 
-Los datos crudos están en `data/`:
+Los datos crudos de M-C están en `data/mc/` (los de M-D irán en `data/md/`):
 
-- `equipos_mc.csv`: equipos. `player_id` identifica a la persona aunque se inscriba con otro nombre (también en `sets_mc.csv`).
+- `equipos.csv`: equipos. `player_id` identifica a la persona aunque se inscriba con otro nombre (también en `sets.csv`).
 - `jugadores.csv`: un registro por jugador (`player_id`, nombre que se muestra, variantes con las que se inscribió, nº de resultados).
 - `jugadores_alias.csv`: uniones manuales de nombres distintos de la misma persona (alias → nombre). Las variantes de tildes se unen solas.
 - `familia_override.csv`: equipos reasignados a mano de familia (p. ej. Gengar con Substitute y sin Perish Song → Otros, hasta tener muestra propia).
@@ -41,9 +41,9 @@ Los datos crudos están en `data/`:
 - `gc2_sets.csv`: sets leídos de las capturas de esos posts (22 equipos; objeto, habilidad, naturaleza, movimientos y stat points cuando se ven).
 - `spreads_gc2.csv`: los sets del GC II con stat points, mismo formato que `spreads_mc.csv`.
 - Los stat points que muestra el dashboard son solo de las últimas 4 semanas; los anteriores se guardan para Tendencias y noticias.
-- `arquetipos_mc.csv`: familia, variante, núcleo y flex de cada equipo del Top 32.
+- `arquetipos.csv`: familia, variante, núcleo y flex de cada equipo del Top 32.
 - `spreads_mc.csv`: 1,314 sets con stat points y stats finales a nivel 50 (fuente: VGCPastes Repository, pokepast.es).
-- `sets_mc.csv`: un registro por Pokémon con objeto, habilidad, naturaleza y movimientos, leído de VR Pastes. Los pastes de torneo son Open Team List y no incluyen stat points.
+- `sets.csv`: un registro por Pokémon con objeto, habilidad, naturaleza y movimientos, leído de VR Pastes. Los pastes de torneo son Open Team List y no incluyen stat points.
 - `winrates_vr.csv`: uso y win rate del campo completo por Pokémon y torneo (6 VR Challenges, 2 clasificatorios ESM y 8 regionales).
 - `partidas_vr.csv`: 3,973 partidas de los VR Challenges de septiembre y octubre, con el equipo de cada jugador (Pokémon y mega) y el marcador en juegos.
 - `matchups_equipos.csv`: récord de los tres equipos recomendados (`equipos.html`) contra rivales que llevan cada Pokémon o estilo (psyspam, lluvia, sol, arena, nieve, Prankster). Fijo, no se regenera.

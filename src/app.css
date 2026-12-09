@@ -42,6 +42,7 @@ h2{font-size:1.15rem}
 .orb img{position:absolute;inset:14px;width:104px;height:104px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45))}
 .brand{font-family:var(--f-mono);font-size:.92rem;color:var(--muted);letter-spacing:.02em}
 .brand b{color:var(--fg);font-weight:500}
+.regsel{display:inline-flex;gap:2px;vertical-align:baseline}.regsel>*{padding:0 .35em;border-radius:4px}.regsel [aria-current]{color:var(--fg);background:var(--line,rgba(127,127,127,.18))}.regsel a{color:var(--muted);text-decoration:underline dotted;text-underline-offset:3px}.regsel a:hover{color:var(--fg)}.regsel .off{opacity:.45;cursor:default}
 .hero h1{font-size:clamp(2rem,5.4vw,3.3rem);line-height:1.02;margin:6px 0 10px}
 .lede{margin:0;color:var(--muted)}
 .lede strong{color:var(--fg);font-weight:600}

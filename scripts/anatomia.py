@@ -5,7 +5,7 @@
 
 Equipos: campo completo de los torneos de pokedata (campo.TORNEOS, con sets de las listas abiertas),
 de los VR (campo.VR) y de ESM Madrid (campo.ESM), estos con especie e ítem (sets solo del Top 32 en
-sets_mc.csv). El PBL de Tailandia no tiene campo completo y queda fuera.
+sets.csv). El PBL de Tailandia no tiene campo completo y queda fuera.
 
 Reglas:
   - pieza = forma (las megas con su nombre de mega); el núcleo agrupa por especie base (Garchomp y Garchomp-Mega-Z)
@@ -53,10 +53,10 @@ def ordenar(mons):
 
 
 def top32():
-    """(evento, puesto) -> fila de equipos_mc.csv; también sets del Top 32 por (evento, puesto)."""
-    eq = {(r['event'], int(r['place'])): r for r in csv.DictReader(open(D('equipos_mc.csv'), encoding='utf-8'))}
+    """(evento, puesto) -> fila de equipos.csv; también sets del Top 32 por (evento, puesto)."""
+    eq = {(r['event'], int(r['place'])): r for r in csv.DictReader(open(D('equipos.csv'), encoding='utf-8'))}
     st = collections.defaultdict(dict)
-    for r in csv.DictReader(open(D('sets_mc.csv'), encoding='utf-8')):
+    for r in csv.DictReader(open(D('sets.csv'), encoding='utf-8')):
         st[r['team_id']][base(r['forma'])] = {'ability': r['ability'], 'nature': r['nature'],
                                                'moves': [r[f'move{i}'] for i in range(1, 5) if r.get(f'move{i}')]}
     return eq, st

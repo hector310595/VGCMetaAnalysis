@@ -1,6 +1,6 @@
 # VGC Meta Analysis · Pokémon Champions
 
-Dashboard del meta competitivo de Pokémon Champions (dobles VGC). Hoy cubre la Regulación M-C completa; la siguiente es M-D (2 dic 2026 – 3 mar 2027).
+Dashboard del meta competitivo de Pokémon Champions (dobles VGC). Hoy cubre la Regulación M-C completa (13 sep – 6 dic 2026; Las Vegas fue el último torneo). Lo que venga después va a M-D (hasta el 3 mar 2027).
 
 ## Cómo trabajar con Hector
 
@@ -16,15 +16,18 @@ Dashboard del meta competitivo de Pokémon Champions (dobles VGC). Hoy cubre la 
 ## Estructura
 
 ```
-index.html           página publicada (se genera, no se edita a mano)
+index.html           portada = página de la regulación más nueva con datos (se genera)
+mc.html, md.html     una página por regulación (se generan; M-C queda como archivo)
 equipos.html         página aparte con los tres equipos recomendados de M-C (fija)
 src/template.html    esqueleto: head, meta tags, marcadores /*@CSS@*/ /*@APP@*/ /*@SPRITES@*/ @DZ@
 src/app.css          estilos
 src/app.js           toda la app; las noticias están en el arreglo `const AR=[...]`
-data/site/*.json     datos que lee la página (equipos, sets, spreads, matchups, anatomía, gc2, ff…)
-data/site/sprites.json  sprites e íconos de ítems en WebP base64
-data/*.csv           datos tabulares publicados (ver README)
-scripts/build.py     arma index.html
+data/<reg>/site/*.json  datos que lee la página de esa regulación (data/mc, data/md) (equipos, sets, spreads, matchups, anatomía, gc2, ff…)
+data/<reg>/site/sprites.json  sprites e íconos de ítems en WebP base64
+data/<reg>/*.csv     datos tabulares publicados (equipos.csv, sets.csv, arquetipos.csv…; ver README)
+data/fuentes/        fuentes guardadas de VR, ESM y pokedata (compartidas)
+scripts/build.py     arma <reg>.html por cada regulación con datos e index.html
+scripts/reg.py       regulación activa de los scripts: `--reg mc|md` (por defecto md)
 scripts/probar.py    prueba la página (escritorio y celular)
 scripts/agregar_torneo.py, scripts/familias.py   pipeline de torneos y familias
 scripts/campo.py      campo completo de pokedata: matchups.json, ff.json y sus CSV
@@ -37,7 +40,7 @@ Build y prueba rápida:
 python3 scripts/build.py
 ```
 
-Después, `python3 scripts/probar.py` (Playwright, Chromium sin ventana): abre index.html en escritorio y celular (390 px), recorre todas las pestañas y subsecciones, y falla si hay `pageerror`, errores de consola, secciones vacías, falta "Actualizado al …" o hay scroll horizontal en celular. `--fotos` guarda capturas en `.prueba/`. La página descomprime `__DZ` (gzip+base64) con DecompressionStream y luego llama a `window.__app()`.
+Después, `python3 scripts/probar.py` (Playwright, Chromium sin ventana): abre cada mc.html/md.html en escritorio y celular (390 px), recorre todas las pestañas y subsecciones, y falla si hay `pageerror`, errores de consola, secciones vacías, falta "Actualizado al …" o hay scroll horizontal en celular. `--fotos` guarda capturas en `.prueba/`. La página descomprime `__DZ` (gzip+base64) con DecompressionStream y luego llama a `window.__app()`.
 
 ## Estado del pipeline (importante)
 
@@ -48,7 +51,7 @@ Los scripts que generaban los datos (unir torneos, árbol de familias, matchups,
 3. ✅ `scripts/campo.py`: cruces, día 2, conversión, familias por torneo, brackets (`matchups.json`) y opciones por forma (`ff.json`). Con los 8 regionales originales reproduce `matchups.json` exacto (`--comparar --crudo`). Torneos en `TORNEOS` (pokedata), `VR` y `ESM` (slugs).
 4. ✅ `scripts/anatomia.py`: anatomía de familias con reglas explícitas (ver docstring). No reproduce la versión vieja: esa sumaba el PBL y los VR de sep–oct tenían menos listas.
 
-Después de agregar un torneo: `agregar_torneo.py` → `campo.py` (si es de pokedata) → `anatomia.py` → `build.py` → `probar.py`.
+Después de agregar un torneo: `agregar_torneo.py` → `campo.py` (si es de pokedata) → `anatomia.py` → `build.py` → `probar.py`. Todos los scripts de datos aceptan `--reg mc|md` (por defecto md); los torneos de cada regulación están en `_TORNEOS`, `_VR` y `_ESM` de campo.py y el árbol en familias.py (`familia_mc`; `familia_md` todavía manda todo a Otros).
 
 ## Familias (árbol, M-C)
 
@@ -84,7 +87,7 @@ Campos: `d` fecha ISO, `dt` fecha corta, `t` título, `sh` título corto, `pri` 
 
 ## Fuentes
 
-- **pokedata.ovh** (regionales): `/standings2/standings/<id>_Masters.json` (jugadores con rondas `r: [[rival, 3/0, mesa]]`; `tournament.day1` = rondas del día 1) y `/standings2/RosterData/<id>.json` (listas abiertas, se cruzan por nombre|país). Ids M-C: 1000034 Baltimore, 1000070 Frankfurt, 1000068 Brisbane, 1000072 Recife, 1000074 Louisville, 1000076 Nice, 1000078 Puebla, 1000080 Gdańsk, 1000088 LAIC, 1000090 Stuttgart (28–29 nov, todavía M-C). Los rivales de `r` se cruzan por el campo `i` del jugador; rival -1 = bye.
+- **pokedata.ovh** (regionales): `/standings2/standings/<id>_Masters.json` (jugadores con rondas `r: [[rival, 3/0, mesa]]`; `tournament.day1` = rondas del día 1) y `/standings2/RosterData/<id>.json` (listas abiertas, se cruzan por nombre|país). Ids M-C: 1000034 Baltimore, 1000070 Frankfurt, 1000068 Brisbane, 1000072 Recife, 1000074 Louisville, 1000076 Nice, 1000078 Puebla, 1000080 Gdańsk, 1000088 LAIC, 1000090 Stuttgart (28–29 nov), 1000093 Las Vegas (4–6 dic, todavía M-C). Los rivales de `r` se cruzan por el campo `i` del jugador; rival -1 = bye.
 - **circuit.victoryroad.pro/tournament/<slug>** (VR): el JSON va en un `<script>` de la página con `{ids, j, h}`. `j[k] = [nombre, bandera, país, puesto, récord, equipo]`, `h[k] = rondas [ronda, índice rival, 'V'/'D', marcador, …]`. Cada fila enlaza a vrpastes.com.
 - **vrpastes.com**: la página carga el paste de `vrpaste-backend.vercel.app/api/paste/<código>?lang=english` (JSON con especie, ítem, habilidad, naturaleza y movimientos); el script lo usa directo (permiso en `.claude/settings.local.json`). No trae stat points.
 - **X (Twitter)**, para stat points, con el navegador y sesión iniciada:
@@ -98,9 +101,9 @@ Campos: `d` fecha ISO, `dt` fecha corta, `t` título, `sh` título corto, `pri` 
 
 ## Pendientes
 
-- M-C cerrada: 8 regionales + Stuttgart, LAIC, 8 VR, ESM Q1–Q2 y PBL (Top 32); el ESM Q3 queda solo en el campo de la anatomía, a propósito.
+- M-C cerrada: 8 regionales + Stuttgart, Las Vegas, LAIC, 8 VR, ESM Q1–Q2 y PBL (Top 32); el ESM Q3 queda solo en el campo de la anatomía, a propósito.
 - `equipos.html` (tres equipos recomendados) y `matchups_equipos.csv` son fijos de M-C y no se regeneran.
 - El corte temprano/tardío de las tendencias en la anatomía está fijo en '2026-10-18' (src/app.js); para M-D hay que calcularlo.
-- Separar la página por regulación (selector M-C / M-D, M-C congelada como archivo).
+- M-D: la página md.html aparece sola cuando data/md/site tenga datos; falta revisar textos fijos de M-C en app.js ("desde el 13 sep", opción "Desde el 1 de octubre", noticias en `AR` comunes a ambas páginas).
 - Optimizar la carga: los sprites en base64 pesan ~1 MB de los 1.6 MB; pasarlos a archivos WebP con carga diferida, separar los datos por sección y minificar JS y CSS.
 - Empezar M-D.

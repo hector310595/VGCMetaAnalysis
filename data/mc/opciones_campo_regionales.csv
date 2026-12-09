@@ -1,0 +1,1100 @@
+forma,equipos_forma,ganadas_forma,perdidas_forma,tipo,opcion,equipos,ganadas,perdidas
+Rillaboom,3994,16140,16183,habilidad,Grassy Surge,3993,16139,16176
+Rillaboom,3994,16140,16183,movimiento,Grassy Glide,3965,16037,16065
+Rillaboom,3994,16140,16183,movimiento,Fake Out,3956,16044,16016
+Rillaboom,3994,16140,16183,movimiento,Wood Hammer,3652,14773,14811
+Rillaboom,3994,16140,16183,naturaleza,Adamant,3606,14631,14610
+Rillaboom,3994,16140,16183,objeto,Miracle Seed,2735,10969,11147
+Rillaboom,3994,16140,16183,movimiento,High Horsepower,2458,10177,9909
+Rillaboom,3994,16140,16183,movimiento,U-turn,1332,5118,5455
+Rillaboom,3994,16140,16183,objeto,Life Orb,652,2786,2590
+Rillaboom,3994,16140,16183,movimiento,Protect,366,1528,1454
+Rillaboom,3994,16140,16183,objeto,Sitrus Berry,187,725,767
+Sneasler,3267,13398,13261,movimiento,Close Combat,3264,13390,13245
+Sneasler,3267,13398,13261,habilidad,Unburden,2793,11318,11381
+Sneasler,3267,13398,13261,movimiento,Protect,2536,10442,10266
+Sneasler,3267,13398,13261,movimiento,Dire Claw,2433,9685,9980
+Sneasler,3267,13398,13261,naturaleza,Adamant,2382,9833,9650
+Sneasler,3267,13398,13261,movimiento,Fake Out,1504,6161,6143
+Sneasler,3267,13398,13261,objeto,White Herb,1364,5715,5506
+Sneasler,3267,13398,13261,naturaleza,Jolly,877,3538,3580
+Sneasler,3267,13398,13261,movimiento,Rock Slide,803,3254,3258
+Sneasler,3267,13398,13261,objeto,Grassy Seed,623,2415,2549
+Sneasler,3267,13398,13261,objeto,Psychic Seed,567,2217,2372
+Sneasler,3267,13398,13261,objeto,Focus Sash,499,2197,1971
+Sneasler,3267,13398,13261,movimiento,Rock Tomb,472,2025,1875
+Sneasler,3267,13398,13261,habilidad,Poison Touch,469,2064,1859
+Sneasler,3267,13398,13261,movimiento,Poison Jab,403,1714,1594
+Sneasler,3267,13398,13261,movimiento,Gunk Shot,369,1714,1437
+Sneasler,3267,13398,13261,movimiento,Throat Chop,314,1225,1332
+Sneasler,3267,13398,13261,movimiento,Quick Guard,275,1214,1086
+Sneasler,3267,13398,13261,movimiento,Coaching,273,1075,1110
+Sneasler,3267,13398,13261,movimiento,Swords Dance,222,935,875
+Sneasler,3267,13398,13261,objeto,Electric Seed,176,726,695
+Incineroar,2884,11816,11579,habilidad,Intimidate,2883,11812,11575
+Incineroar,2884,11816,11579,movimiento,Fake Out,2874,11792,11532
+Incineroar,2884,11816,11579,movimiento,Parting Shot,2790,11451,11195
+Incineroar,2884,11816,11579,movimiento,Flare Blitz,2748,11222,11046
+Incineroar,2884,11816,11579,objeto,Sitrus Berry,1928,7928,7761
+Incineroar,2884,11816,11579,naturaleza,Careful,1172,4863,4721
+Incineroar,2884,11816,11579,movimiento,Throat Chop,1081,4532,4317
+Incineroar,2884,11816,11579,movimiento,Darkest Lariat,960,3709,3922
+Incineroar,2884,11816,11579,naturaleza,Impish,690,2752,2798
+Incineroar,2884,11816,11579,naturaleza,Adamant,438,1711,1788
+Incineroar,2884,11816,11579,objeto,Chople Berry,404,1690,1584
+Incineroar,2884,11816,11579,movimiento,Protect,323,1462,1246
+Incineroar,2884,11816,11579,movimiento,Snarl,269,1041,1084
+Incineroar,2884,11816,11579,movimiento,Helping Hand,248,1115,978
+Incineroar,2884,11816,11579,naturaleza,Sassy,239,1096,902
+Incineroar,2884,11816,11579,naturaleza,Brave,196,794,782
+Incineroar,2884,11816,11579,objeto,Passho Berry,134,551,518
+Incineroar,2884,11816,11579,naturaleza,Relaxed,132,524,518
+Incineroar,2884,11816,11579,objeto,White Herb,131,536,522
+Kingambit,2199,9586,8740,habilidad,Defiant,2191,9562,8707
+Kingambit,2199,9586,8740,movimiento,Kowtow Cleave,2189,9559,8694
+Kingambit,2199,9586,8740,movimiento,Sucker Punch,2187,9551,8688
+Kingambit,2199,9586,8740,naturaleza,Adamant,2055,9048,8127
+Kingambit,2199,9586,8740,movimiento,Protect,1401,6124,5603
+Kingambit,2199,9586,8740,movimiento,Iron Head,1368,5756,5494
+Kingambit,2199,9586,8740,movimiento,Low Kick,887,3869,3475
+Kingambit,2199,9586,8740,objeto,Life Orb,775,3492,3027
+Kingambit,2199,9586,8740,movimiento,Swords Dance,725,3363,2835
+Kingambit,2199,9586,8740,objeto,Chople Berry,719,3012,2908
+Kingambit,2199,9586,8740,objeto,Black Glasses,302,1276,1260
+Kingambit,2199,9586,8740,objeto,Focus Sash,300,1364,1145
+Kingambit,2199,9586,8740,naturaleza,Brave,138,523,586
+Kingambit,2199,9586,8740,objeto,Occa Berry,93,412,352
+Raichu-Mega-Y,2102,8493,8499,objeto,Raichunite Y,2102,8493,8499
+Raichu-Mega-Y,2102,8493,8499,movimiento,Zap Cannon,2097,8482,8477
+Raichu-Mega-Y,2102,8493,8499,habilidad,Lightning Rod,2097,8480,8477
+Raichu-Mega-Y,2102,8493,8499,movimiento,Focus Blast,2091,8472,8460
+Raichu-Mega-Y,2102,8493,8499,movimiento,Protect,2091,8467,8456
+Raichu-Mega-Y,2102,8493,8499,naturaleza,Timid,2070,8379,8363
+Raichu-Mega-Y,2102,8493,8499,movimiento,Fake Out,1790,7245,7237
+Raichu-Mega-Y,2102,8493,8499,movimiento,Encore,257,1030,1025
+Gholdengo,1782,7030,7309,habilidad,Good as Gold,1782,7030,7309
+Gholdengo,1782,7030,7309,movimiento,Make It Rain,1780,7026,7300
+Gholdengo,1782,7030,7309,movimiento,Shadow Ball,1780,7023,7300
+Gholdengo,1782,7030,7309,movimiento,Protect,1730,6857,7078
+Gholdengo,1782,7030,7309,movimiento,Nasty Plot,1674,6625,6846
+Gholdengo,1782,7030,7309,objeto,Life Orb,1610,6389,6601
+Gholdengo,1782,7030,7309,naturaleza,Modest,1227,4822,5061
+Gholdengo,1782,7030,7309,naturaleza,Timid,541,2170,2191
+Gholdengo,1782,7030,7309,movimiento,Power Gem,79,320,339
+Salamence-Mega,1605,6478,6559,objeto,Salamencite,1605,6478,6559
+Salamence-Mega,1605,6478,6559,habilidad,Intimidate,1602,6469,6544
+Salamence-Mega,1605,6478,6559,movimiento,Protect,1581,6395,6445
+Salamence-Mega,1605,6478,6559,movimiento,Hyper Voice,1566,6341,6395
+Salamence-Mega,1605,6478,6559,movimiento,Draco Meteor,1237,5113,5023
+Salamence-Mega,1605,6478,6559,movimiento,Tailwind,1173,4826,4759
+Salamence-Mega,1605,6478,6559,naturaleza,Timid,1084,4484,4406
+Salamence-Mega,1605,6478,6559,movimiento,Flamethrower,501,1948,2059
+Salamence-Mega,1605,6478,6559,naturaleza,Modest,356,1419,1457
+Salamence-Mega,1605,6478,6559,movimiento,Double-Edge,151,529,634
+Salamence-Mega,1605,6478,6559,movimiento,Dragon Pulse,76,258,337
+Salamence-Mega,1605,6478,6559,naturaleza,Naive,66,236,280
+Charizard-Mega-Y,1575,6765,6205,objeto,Charizardite Y,1575,6765,6205
+Charizard-Mega-Y,1575,6765,6205,movimiento,Heat Wave,1572,6758,6194
+Charizard-Mega-Y,1575,6765,6205,movimiento,Protect,1570,6755,6175
+Charizard-Mega-Y,1575,6765,6205,movimiento,Weather Ball,1529,6647,6005
+Charizard-Mega-Y,1575,6765,6205,habilidad,Blaze,1415,6151,5533
+Charizard-Mega-Y,1575,6765,6205,naturaleza,Modest,962,4063,3785
+Charizard-Mega-Y,1575,6765,6205,movimiento,Solar Beam,671,2848,2633
+Charizard-Mega-Y,1575,6765,6205,naturaleza,Timid,597,2650,2354
+Charizard-Mega-Y,1575,6765,6205,movimiento,Ancient Power,463,2030,1820
+Charizard-Mega-Y,1575,6765,6205,movimiento,Hurricane,421,1778,1668
+Charizard-Mega-Y,1575,6765,6205,habilidad,Solar Power,159,611,667
+Basculegion,1574,6703,6225,movimiento,Last Respects,1568,6681,6201
+Basculegion,1574,6703,6225,habilidad,Adaptability,1532,6543,6052
+Basculegion,1574,6703,6225,movimiento,Aqua Jet,1409,6048,5561
+Basculegion,1574,6703,6225,movimiento,Wave Crash,1404,5949,5557
+Basculegion,1574,6703,6225,movimiento,Protect,912,3919,3589
+Basculegion,1574,6703,6225,naturaleza,Jolly,807,3501,3200
+Basculegion,1574,6703,6225,naturaleza,Adamant,762,3185,3002
+Basculegion,1574,6703,6225,objeto,Choice Scarf,657,2770,2613
+Basculegion,1574,6703,6225,movimiento,Flip Turn,648,2729,2582
+Basculegion,1574,6703,6225,objeto,Life Orb,366,1457,1463
+Basculegion,1574,6703,6225,objeto,Mystic Water,297,1316,1158
+Basculegion,1574,6703,6225,objeto,Focus Sash,176,782,698
+Basculegion,1574,6703,6225,movimiento,Liquidation,169,752,662
+Basculegion,1574,6703,6225,movimiento,Soak,103,427,399
+Archaludon,1388,5710,5584,movimiento,Protect,1378,5694,5535
+Archaludon,1388,5710,5584,movimiento,Electro Shot,1377,5682,5536
+Archaludon,1388,5710,5584,habilidad,Stamina,1368,5659,5498
+Archaludon,1388,5710,5584,objeto,Leftovers,1338,5559,5359
+Archaludon,1388,5710,5584,movimiento,Dragon Pulse,1221,5067,4896
+Archaludon,1388,5710,5584,movimiento,Flash Cannon,628,2443,2562
+Archaludon,1388,5710,5584,movimiento,Snarl,614,2633,2442
+Archaludon,1388,5710,5584,naturaleza,Calm,604,2473,2446
+Archaludon,1388,5710,5584,naturaleza,Bold,371,1611,1444
+Archaludon,1388,5710,5584,naturaleza,Modest,366,1447,1495
+Archaludon,1388,5710,5584,movimiento,Aura Sphere,178,719,715
+Archaludon,1388,5710,5584,movimiento,Draco Meteor,138,551,569
+Farigiraf,1259,5061,5103,habilidad,Armor Tail,1256,5051,5089
+Farigiraf,1259,5061,5103,movimiento,Trick Room,1236,4990,4999
+Farigiraf,1259,5061,5103,objeto,Sitrus Berry,1023,4283,4103
+Farigiraf,1259,5061,5103,movimiento,Psychic,882,3638,3546
+Farigiraf,1259,5061,5103,movimiento,Helping Hand,827,3313,3338
+Farigiraf,1259,5061,5103,movimiento,Protect,812,3265,3266
+Farigiraf,1259,5061,5103,naturaleza,Bold,508,2159,2038
+Farigiraf,1259,5061,5103,movimiento,Thunderbolt,462,1883,1896
+Farigiraf,1259,5061,5103,naturaleza,Calm,191,754,778
+Farigiraf,1259,5061,5103,naturaleza,Relaxed,166,585,690
+Farigiraf,1259,5061,5103,movimiento,Expanding Force,145,598,585
+Farigiraf,1259,5061,5103,naturaleza,Quiet,139,539,571
+Farigiraf,1259,5061,5103,movimiento,Twin Beam,138,504,573
+Farigiraf,1259,5061,5103,naturaleza,Modest,126,499,512
+Farigiraf,1259,5061,5103,naturaleza,Sassy,125,511,498
+Farigiraf,1259,5061,5103,objeto,Colbur Berry,106,336,448
+Farigiraf,1259,5061,5103,movimiento,Hyper Voice,98,358,413
+Farigiraf,1259,5061,5103,movimiento,Roar,77,387,292
+Farigiraf,1259,5061,5103,objeto,Grassy Seed,70,239,295
+Farigiraf,1259,5061,5103,movimiento,Imprison,65,236,274
+Farigiraf,1259,5061,5103,movimiento,Psychic Noise,58,204,243
+Floette-Mega,1244,5359,4919,objeto,Floettite,1244,5359,4919
+Floette-Mega,1244,5359,4919,movimiento,Protect,1242,5356,4906
+Floette-Mega,1244,5359,4919,habilidad,Flower Veil,1234,5323,4883
+Floette-Mega,1244,5359,4919,movimiento,Dazzling Gleam,1121,4823,4427
+Floette-Mega,1244,5359,4919,movimiento,Calm Mind,1039,4504,4114
+Floette-Mega,1244,5359,4919,naturaleza,Modest,1021,4507,4009
+Floette-Mega,1244,5359,4919,movimiento,Moonblast,901,3869,3560
+Floette-Mega,1244,5359,4919,movimiento,Draining Kiss,447,1982,1758
+Floette-Mega,1244,5359,4919,movimiento,Light of Ruin,219,890,872
+Floette-Mega,1244,5359,4919,naturaleza,Timid,172,647,695
+Garchomp,1165,5060,4647,habilidad,Rough Skin,1161,5052,4633
+Garchomp,1165,5060,4647,movimiento,Dragon Claw,1124,4916,4482
+Garchomp,1165,5060,4647,movimiento,Rock Slide,987,4244,3965
+Garchomp,1165,5060,4647,movimiento,Stomping Tantrum,894,3948,3526
+Garchomp,1165,5060,4647,movimiento,Earthquake,887,3942,3508
+Garchomp,1165,5060,4647,naturaleza,Adamant,684,3049,2703
+Garchomp,1165,5060,4647,objeto,Choice Scarf,637,2874,2518
+Garchomp,1165,5060,4647,movimiento,Protect,512,2139,2057
+Garchomp,1165,5060,4647,naturaleza,Jolly,472,1975,1903
+Garchomp,1165,5060,4647,objeto,Life Orb,452,1903,1834
+Garchomp,1165,5060,4647,movimiento,Rock Tomb,115,559,443
+Arcanine-Hisui,1135,4670,4544,movimiento,Flare Blitz,1135,4670,4544
+Arcanine-Hisui,1135,4670,4544,habilidad,Rock Head,1126,4631,4513
+Arcanine-Hisui,1135,4670,4544,movimiento,Protect,1118,4610,4466
+Arcanine-Hisui,1135,4670,4544,objeto,Focus Sash,1110,4585,4439
+Arcanine-Hisui,1135,4670,4544,movimiento,Head Smash,1078,4453,4309
+Arcanine-Hisui,1135,4670,4544,movimiento,Extreme Speed,1031,4264,4122
+Arcanine-Hisui,1135,4670,4544,naturaleza,Jolly,973,3995,3898
+Arcanine-Hisui,1135,4670,4544,naturaleza,Adamant,157,668,625
+Arcanine-Hisui,1135,4670,4544,movimiento,Rock Slide,148,603,601
+Pelipper,1123,4447,4570,habilidad,Drizzle,1123,4447,4570
+Pelipper,1123,4447,4570,movimiento,Hurricane,1109,4396,4516
+Pelipper,1123,4447,4570,movimiento,Weather Ball,1066,4244,4339
+Pelipper,1123,4447,4570,movimiento,Wide Guard,827,3270,3358
+Pelipper,1123,4447,4570,movimiento,Tailwind,825,3213,3366
+Pelipper,1123,4447,4570,naturaleza,Bold,497,2067,1989
+Pelipper,1123,4447,4570,objeto,Sitrus Berry,490,1976,1977
+Pelipper,1123,4447,4570,naturaleza,Modest,412,1572,1694
+Pelipper,1123,4447,4570,objeto,Focus Sash,342,1240,1441
+Pelipper,1123,4447,4570,movimiento,Protect,317,1241,1312
+Pelipper,1123,4447,4570,movimiento,Helping Hand,230,972,896
+Pelipper,1123,4447,4570,objeto,Damp Rock,226,955,884
+Pelipper,1123,4447,4570,naturaleza,Timid,135,508,556
+Pelipper,1123,4447,4570,naturaleza,Calm,68,270,276
+Indeedee-F,1077,4093,4533,habilidad,Psychic Surge,1073,4077,4513
+Indeedee-F,1077,4093,4533,movimiento,Follow Me,1070,4071,4500
+Indeedee-F,1077,4093,4533,movimiento,Helping Hand,919,3563,3868
+Indeedee-F,1077,4093,4533,movimiento,Psychic,874,3331,3682
+Indeedee-F,1077,4093,4533,movimiento,Trick Room,817,3012,3457
+Indeedee-F,1077,4093,4533,objeto,Rocky Helmet,551,2291,2249
+Indeedee-F,1077,4093,4533,naturaleza,Relaxed,525,2002,2202
+Indeedee-F,1077,4093,4533,naturaleza,Bold,429,1706,1767
+Indeedee-F,1077,4093,4533,movimiento,Protect,272,1104,1131
+Indeedee-F,1077,4093,4533,objeto,Colbur Berry,227,700,1024
+Indeedee-F,1077,4093,4533,objeto,Psychic Seed,187,731,776
+Indeedee-F,1077,4093,4533,objeto,Sitrus Berry,84,288,357
+Indeedee-F,1077,4093,4533,movimiento,Imprison,76,270,320
+Indeedee-F,1077,4093,4533,movimiento,Psyshock,64,311,227
+Indeedee-F,1077,4093,4533,naturaleza,Calm,63,203,286
+Indeedee-F,1077,4093,4533,movimiento,Terrain Pulse,54,151,244
+Indeedee-F,1077,4093,4533,naturaleza,Sassy,51,164,232
+Staraptor-Mega,1069,4405,4356,movimiento,Close Combat,1069,4405,4356
+Staraptor-Mega,1069,4405,4356,objeto,Staraptite,1069,4405,4356
+Staraptor-Mega,1069,4405,4356,movimiento,Protect,1064,4395,4332
+Staraptor-Mega,1069,4405,4356,habilidad,Intimidate,1061,4381,4318
+Staraptor-Mega,1069,4405,4356,movimiento,Brave Bird,1032,4287,4210
+Staraptor-Mega,1069,4405,4356,naturaleza,Jolly,967,3983,3925
+Staraptor-Mega,1069,4405,4356,movimiento,Tailwind,837,3556,3349
+Staraptor-Mega,1069,4405,4356,movimiento,Roost,223,820,968
+Staraptor-Mega,1069,4405,4356,naturaleza,Adamant,100,418,426
+Garchomp-Mega-Z,1067,4098,4325,objeto,Garchompite Z,1067,4098,4325
+Garchomp-Mega-Z,1067,4098,4325,movimiento,Protect,1062,4086,4300
+Garchomp-Mega-Z,1067,4098,4325,habilidad,Rough Skin,1057,4069,4283
+Garchomp-Mega-Z,1067,4098,4325,movimiento,Power Gem,989,3818,4022
+Garchomp-Mega-Z,1067,4098,4325,movimiento,Earth Power,882,3397,3567
+Garchomp-Mega-Z,1067,4098,4325,naturaleza,Modest,806,3125,3294
+Garchomp-Mega-Z,1067,4098,4325,movimiento,Draco Meteor,555,2250,2198
+Garchomp-Mega-Z,1067,4098,4325,movimiento,Dragon Pulse,524,1909,2171
+Garchomp-Mega-Z,1067,4098,4325,naturaleza,Timid,252,952,1001
+Garchomp-Mega-Z,1067,4098,4325,movimiento,Flamethrower,219,794,896
+Milotic,1048,4062,4323,habilidad,Competitive,1045,4057,4311
+Milotic,1048,4062,4323,movimiento,Protect,782,3021,3226
+Milotic,1048,4062,4323,movimiento,Ice Beam,650,2487,2695
+Milotic,1048,4062,4323,movimiento,Scald,638,2363,2653
+Milotic,1048,4062,4323,naturaleza,Calm,632,2530,2580
+Milotic,1048,4062,4323,movimiento,Icy Wind,522,1992,2151
+Milotic,1048,4062,4323,objeto,Leftovers,503,1875,2108
+Milotic,1048,4062,4323,movimiento,Muddy Water,424,1725,1735
+Milotic,1048,4062,4323,movimiento,Coil,400,1654,1632
+Milotic,1048,4062,4323,movimiento,Hypnosis,387,1610,1575
+Milotic,1048,4062,4323,objeto,Sitrus Berry,380,1497,1549
+Milotic,1048,4062,4323,naturaleza,Modest,248,961,1030
+Milotic,1048,4062,4323,movimiento,Recover,214,823,881
+Milotic,1048,4062,4323,naturaleza,Bold,137,456,584
+Milotic,1048,4062,4323,objeto,Psychic Seed,85,356,352
+Milotic,1048,4062,4323,movimiento,Life Dew,64,205,275
+Sylveon,915,3758,3660,movimiento,Hyper Voice,915,3758,3660
+Sylveon,915,3758,3660,habilidad,Pixilate,915,3758,3660
+Sylveon,915,3758,3660,objeto,Fairy Feather,875,3582,3499
+Sylveon,915,3758,3660,naturaleza,Modest,844,3480,3378
+Sylveon,915,3758,3660,movimiento,Detect,725,2980,2887
+Sylveon,915,3758,3660,movimiento,Hyper Beam,589,2362,2358
+Sylveon,915,3758,3660,movimiento,Quick Attack,567,2377,2251
+Sylveon,915,3758,3660,movimiento,Yawn,266,1200,1035
+Sylveon,915,3758,3660,movimiento,Moonblast,215,862,863
+Sylveon,915,3758,3660,movimiento,Protect,186,771,748
+Sylveon,915,3758,3660,movimiento,Calm Mind,149,578,603
+Sylveon,915,3758,3660,naturaleza,Quiet,58,239,223
+Volcarona,910,3705,3672,habilidad,Flame Body,909,3704,3665
+Volcarona,910,3705,3672,movimiento,Protect,666,2891,2649
+Volcarona,910,3705,3672,movimiento,Struggle Bug,498,2011,2016
+Volcarona,910,3705,3672,movimiento,Quiver Dance,478,2014,1891
+Volcarona,910,3705,3672,movimiento,Rage Powder,439,1711,1812
+Volcarona,910,3705,3672,naturaleza,Modest,420,1787,1651
+Volcarona,910,3705,3672,movimiento,Heat Wave,410,1744,1626
+Volcarona,910,3705,3672,objeto,Grassy Seed,394,1652,1541
+Volcarona,910,3705,3672,movimiento,Overheat,345,1422,1401
+Volcarona,910,3705,3672,naturaleza,Timid,337,1340,1368
+Volcarona,910,3705,3672,movimiento,Giga Drain,290,1216,1140
+Volcarona,910,3705,3672,movimiento,Tailwind,259,881,1091
+Volcarona,910,3705,3672,objeto,Rocky Helmet,218,780,913
+Volcarona,910,3705,3672,naturaleza,Bold,114,419,498
+Volcarona,910,3705,3672,movimiento,Fiery Dance,97,320,414
+Volcarona,910,3705,3672,objeto,Leftovers,88,377,362
+Volcarona,910,3705,3672,movimiento,Bug Buzz,82,324,347
+Volcarona,910,3705,3672,objeto,Sitrus Berry,66,284,274
+Volcarona,910,3705,3672,objeto,Charti Berry,60,256,237
+Volcarona,910,3705,3672,objeto,Focus Sash,57,271,230
+Volcarona,910,3705,3672,movimiento,Flamethrower,57,222,223
+Volcarona,910,3705,3672,naturaleza,Calm,37,158,145
+Golisopod-Mega,834,3216,3452,objeto,Golisopite,834,3216,3452
+Golisopod-Mega,834,3216,3452,habilidad,Emergency Exit,834,3216,3452
+Golisopod-Mega,834,3216,3452,movimiento,Leech Life,823,3193,3407
+Golisopod-Mega,834,3216,3452,movimiento,Iron Head,734,2805,3047
+Golisopod-Mega,834,3216,3452,movimiento,Protect,706,2743,2901
+Golisopod-Mega,834,3216,3452,naturaleza,Adamant,666,2690,2718
+Golisopod-Mega,834,3216,3452,movimiento,Sucker Punch,421,1757,1707
+Golisopod-Mega,834,3216,3452,movimiento,Swords Dance,225,847,939
+Golisopod-Mega,834,3216,3452,movimiento,Drill Run,203,817,857
+Golisopod-Mega,834,3216,3452,naturaleza,Brave,148,468,647
+Golisopod-Mega,834,3216,3452,movimiento,Liquidation,77,258,328
+Golisopod-Mega,834,3216,3452,movimiento,Close Combat,51,174,202
+Whimsicott,788,3209,3192,movimiento,Tailwind,787,3206,3188
+Whimsicott,788,3209,3192,habilidad,Prankster,782,3188,3167
+Whimsicott,788,3209,3192,movimiento,Moonblast,768,3123,3112
+Whimsicott,788,3209,3192,naturaleza,Timid,704,2911,2814
+Whimsicott,788,3209,3192,objeto,Focus Sash,643,2600,2604
+Whimsicott,788,3209,3192,movimiento,Encore,598,2585,2356
+Whimsicott,788,3209,3192,movimiento,Protect,595,2485,2350
+Whimsicott,788,3209,3192,movimiento,Sunny Day,122,464,515
+Whimsicott,788,3209,3192,movimiento,Charm,106,390,474
+Whimsicott,788,3209,3192,objeto,Occa Berry,63,244,262
+Whimsicott,788,3209,3192,naturaleza,Modest,49,164,226
+Sinistcha,653,2681,2657,habilidad,Hospitality,651,2673,2649
+Sinistcha,653,2681,2657,movimiento,Matcha Gotcha,648,2657,2637
+Sinistcha,653,2681,2657,movimiento,Rage Powder,648,2664,2634
+Sinistcha,653,2681,2657,movimiento,Protect,584,2472,2332
+Sinistcha,653,2681,2657,naturaleza,Bold,517,2163,2098
+Sinistcha,653,2681,2657,movimiento,Trick Room,416,1748,1690
+Sinistcha,653,2681,2657,objeto,Colbur Berry,169,730,681
+Sinistcha,653,2681,2657,movimiento,Strength Sap,159,628,650
+Sinistcha,653,2681,2657,objeto,Rocky Helmet,144,605,573
+Sinistcha,653,2681,2657,objeto,Occa Berry,137,570,547
+Sinistcha,653,2681,2657,movimiento,Life Dew,85,298,372
+Sinistcha,653,2681,2657,objeto,Sitrus Berry,70,230,309
+Sinistcha,653,2681,2657,naturaleza,Calm,67,256,273
+Sinistcha,653,2681,2657,movimiento,Shadow Ball,58,210,248
+Sinistcha,653,2681,2657,objeto,Kasib Berry,57,250,230
+Sinistcha,653,2681,2657,objeto,Coba Berry,46,213,179
+Sinistcha,653,2681,2657,naturaleza,Relaxed,39,169,154
+Venusaur,646,2824,2509,habilidad,Chlorophyll,645,2820,2505
+Venusaur,646,2824,2509,movimiento,Sludge Bomb,637,2790,2470
+Venusaur,646,2824,2509,movimiento,Protect,619,2733,2386
+Venusaur,646,2824,2509,naturaleza,Modest,601,2657,2331
+Venusaur,646,2824,2509,movimiento,Sleep Powder,530,2265,2072
+Venusaur,646,2824,2509,movimiento,Leaf Storm,494,2222,1909
+Venusaur,646,2824,2509,objeto,Focus Sash,491,2078,1906
+Venusaur,646,2824,2509,movimiento,Earth Power,231,1025,895
+Venusaur,646,2824,2509,objeto,Life Orb,124,618,470
+Venusaur,646,2824,2509,naturaleza,Timid,41,154,163
+Tyranitar-Mega,640,2412,2642,objeto,Tyranitarite,640,2412,2642
+Tyranitar-Mega,640,2412,2642,movimiento,Protect,639,2409,2637
+Tyranitar-Mega,640,2412,2642,movimiento,Rock Slide,638,2408,2632
+Tyranitar-Mega,640,2412,2642,habilidad,Sand Stream,637,2397,2628
+Tyranitar-Mega,640,2412,2642,movimiento,Knock Off,629,2384,2602
+Tyranitar-Mega,640,2412,2642,naturaleza,Jolly,451,1765,1842
+Tyranitar-Mega,640,2412,2642,movimiento,Low Kick,387,1514,1587
+Tyranitar-Mega,640,2412,2642,movimiento,Dragon Dance,187,702,776
+Tyranitar-Mega,640,2412,2642,naturaleza,Adamant,169,587,716
+Grimmsnarl,603,2452,2401,habilidad,Prankster,603,2452,2401
+Grimmsnarl,603,2452,2401,movimiento,Light Screen,595,2435,2367
+Grimmsnarl,603,2452,2401,movimiento,Parting Shot,591,2405,2349
+Grimmsnarl,603,2452,2401,movimiento,Reflect,591,2421,2350
+Grimmsnarl,603,2452,2401,objeto,Light Clay,591,2422,2356
+Grimmsnarl,603,2452,2401,movimiento,Spirit Break,575,2363,2281
+Grimmsnarl,603,2452,2401,naturaleza,Careful,252,994,1016
+Grimmsnarl,603,2452,2401,naturaleza,Sassy,224,961,873
+Grimmsnarl,603,2452,2401,naturaleza,Impish,97,387,401
+Excadrill,586,2257,2412,movimiento,Iron Head,584,2252,2401
+Excadrill,586,2257,2412,movimiento,Protect,581,2242,2389
+Excadrill,586,2257,2412,habilidad,Sand Rush,580,2245,2379
+Excadrill,586,2257,2412,movimiento,High Horsepower,573,2217,2358
+Excadrill,586,2257,2412,objeto,Focus Sash,568,2199,2329
+Excadrill,586,2257,2412,movimiento,Rock Slide,526,2006,2172
+Excadrill,586,2257,2412,naturaleza,Adamant,401,1566,1655
+Excadrill,586,2257,2412,naturaleza,Jolly,185,691,757
+Excadrill,586,2257,2412,movimiento,Earthquake,46,171,190
+Primarina,560,2293,2246,movimiento,Hyper Voice,560,2293,2246
+Primarina,560,2293,2246,habilidad,Liquid Voice,560,2293,2246
+Primarina,560,2293,2246,movimiento,Protect,556,2281,2228
+Primarina,560,2293,2246,movimiento,Moonblast,553,2264,2216
+Primarina,560,2293,2246,naturaleza,Modest,496,2042,1981
+Primarina,560,2293,2246,movimiento,Calm Mind,443,1816,1763
+Primarina,560,2293,2246,objeto,Leftovers,384,1591,1511
+Primarina,560,2293,2246,objeto,Life Orb,71,279,301
+Primarina,560,2293,2246,naturaleza,Quiet,49,194,203
+Primarina,560,2293,2246,objeto,Sitrus Berry,39,159,158
+Primarina,560,2293,2246,objeto,Grassy Seed,31,133,122
+Primarina,560,2293,2246,movimiento,Aqua Jet,28,128,111
+Froslass-Mega,528,2223,2148,movimiento,Blizzard,528,2223,2148
+Froslass-Mega,528,2223,2148,objeto,Froslassite,528,2223,2148
+Froslass-Mega,528,2223,2148,movimiento,Protect,525,2218,2131
+Froslass-Mega,528,2223,2148,movimiento,Shadow Ball,511,2161,2083
+Froslass-Mega,528,2223,2148,habilidad,Cursed Body,494,2119,2008
+Froslass-Mega,528,2223,2148,movimiento,Aurora Veil,484,2073,1959
+Froslass-Mega,528,2223,2148,naturaleza,Timid,413,1706,1682
+Froslass-Mega,528,2223,2148,naturaleza,Modest,114,513,462
+Froslass-Mega,528,2223,2148,habilidad,Snow Cloak,33,101,135
+Delphox-Mega,516,2220,2065,objeto,Delphoxite,516,2220,2065
+Delphox-Mega,516,2220,2065,movimiento,Protect,514,2218,2052
+Delphox-Mega,516,2220,2065,movimiento,Heat Wave,513,2211,2050
+Delphox-Mega,516,2220,2065,habilidad,Blaze,509,2200,2034
+Delphox-Mega,516,2220,2065,naturaleza,Timid,505,2188,2005
+Delphox-Mega,516,2220,2065,movimiento,Nasty Plot,450,1992,1774
+Delphox-Mega,516,2220,2065,movimiento,Psychic,403,1776,1579
+Delphox-Mega,516,2220,2065,movimiento,Psyshock,82,334,348
+Delphox-Mega,516,2220,2065,movimiento,Expanding Force,32,114,142
+Delphox-Mega,516,2220,2065,movimiento,Encore,22,99,84
+Gardevoir-Mega,466,1808,1927,objeto,Gardevoirite,466,1808,1927
+Gardevoir-Mega,466,1808,1927,movimiento,Hyper Voice,460,1794,1903
+Gardevoir-Mega,466,1808,1927,movimiento,Protect,459,1779,1899
+Gardevoir-Mega,466,1808,1927,movimiento,Expanding Force,450,1760,1862
+Gardevoir-Mega,466,1808,1927,naturaleza,Modest,339,1233,1423
+Gardevoir-Mega,466,1808,1927,habilidad,Trace,273,1017,1145
+Gardevoir-Mega,466,1808,1927,habilidad,Synchronize,149,632,608
+Gardevoir-Mega,466,1808,1927,movimiento,Thunderbolt,114,477,460
+Gardevoir-Mega,466,1808,1927,movimiento,Calm Mind,110,482,433
+Gardevoir-Mega,466,1808,1927,movimiento,Trick Room,109,382,446
+Gardevoir-Mega,466,1808,1927,naturaleza,Timid,104,505,392
+Gardevoir-Mega,466,1808,1927,movimiento,Mystical Fire,46,164,205
+Gardevoir-Mega,466,1808,1927,habilidad,Telepathy,44,159,174
+Gardevoir-Mega,466,1808,1927,movimiento,Moonblast,28,92,120
+Gardevoir-Mega,466,1808,1927,naturaleza,Quiet,19,58,96
+Gardevoir-Mega,466,1808,1927,movimiento,Shadow Ball,19,59,86
+Politoed,436,1794,1765,habilidad,Drizzle,436,1794,1765
+Politoed,436,1794,1765,movimiento,Protect,417,1716,1684
+Politoed,436,1794,1765,movimiento,Weather Ball,408,1695,1650
+Politoed,436,1794,1765,movimiento,Ice Beam,243,994,1012
+Politoed,436,1794,1765,movimiento,Muddy Water,241,997,984
+Politoed,436,1794,1765,naturaleza,Modest,199,826,812
+Politoed,436,1794,1765,objeto,Sitrus Berry,194,804,771
+Politoed,436,1794,1765,movimiento,Perish Song,181,766,712
+Politoed,436,1794,1765,objeto,Mystic Water,161,693,652
+Politoed,436,1794,1765,naturaleza,Calm,150,616,605
+Politoed,436,1794,1765,movimiento,Encore,110,453,422
+Politoed,436,1794,1765,objeto,Life Orb,42,156,186
+Politoed,436,1794,1765,naturaleza,Bold,40,163,156
+Politoed,436,1794,1765,movimiento,Icy Wind,38,151,155
+Politoed,436,1794,1765,movimiento,Hypnosis,36,163,140
+Politoed,436,1794,1765,movimiento,Helping Hand,27,100,111
+Gengar-Mega,418,1867,1641,movimiento,Protect,418,1867,1641
+Gengar-Mega,418,1867,1641,objeto,Gengarite,418,1867,1641
+Gengar-Mega,418,1867,1641,habilidad,Cursed Body,417,1862,1638
+Gengar-Mega,418,1867,1641,movimiento,Shadow Ball,415,1855,1629
+Gengar-Mega,418,1867,1641,movimiento,Sludge Bomb,386,1743,1514
+Gengar-Mega,418,1867,1641,movimiento,Perish Song,309,1369,1198
+Gengar-Mega,418,1867,1641,naturaleza,Modest,292,1353,1118
+Gengar-Mega,418,1867,1641,naturaleza,Timid,121,506,504
+Gengar-Mega,418,1867,1641,movimiento,Substitute,50,253,192
+Gengar-Mega,418,1867,1641,movimiento,Focus Blast,33,157,140
+Gengar-Mega,418,1867,1641,movimiento,Icy Wind,19,68,72
+Gengar-Mega,418,1867,1641,movimiento,Disable,17,59,67
+Kommo-o,369,1601,1434,movimiento,Protect,365,1588,1416
+Kommo-o,369,1601,1434,movimiento,Clanging Scales,364,1589,1414
+Kommo-o,369,1601,1434,movimiento,Aura Sphere,348,1518,1343
+Kommo-o,369,1601,1434,naturaleza,Modest,316,1386,1216
+Kommo-o,369,1601,1434,habilidad,Soundproof,315,1356,1225
+Kommo-o,369,1601,1434,movimiento,Clangorous Soul,245,1072,947
+Kommo-o,369,1601,1434,objeto,Leftovers,214,950,814
+Kommo-o,369,1601,1434,objeto,Life Orb,131,564,512
+Kommo-o,369,1601,1434,movimiento,Flamethrower,116,489,463
+Kommo-o,369,1601,1434,habilidad,Bulletproof,50,235,193
+Kommo-o,369,1601,1434,naturaleza,Timid,42,177,173
+Kommo-o,369,1601,1434,movimiento,Vacuum Wave,18,91,67
+Armarouge,361,1480,1496,movimiento,Expanding Force,346,1407,1436
+Armarouge,361,1480,1496,movimiento,Armor Cannon,329,1367,1354
+Armarouge,361,1480,1496,habilidad,Flash Fire,292,1137,1236
+Armarouge,361,1480,1496,naturaleza,Modest,250,1095,1027
+Armarouge,361,1480,1496,movimiento,Protect,240,977,1004
+Armarouge,361,1480,1496,movimiento,Wide Guard,239,1050,982
+Armarouge,361,1480,1496,movimiento,Trick Room,149,556,620
+Armarouge,361,1480,1496,objeto,Focus Sash,143,647,585
+Armarouge,361,1480,1496,objeto,Life Orb,140,527,593
+Armarouge,361,1480,1496,habilidad,Weak Armor,68,338,257
+Armarouge,361,1480,1496,naturaleza,Quiet,64,176,272
+Armarouge,361,1480,1496,naturaleza,Timid,45,206,187
+Armarouge,361,1480,1496,movimiento,Heat Wave,39,146,175
+Armarouge,361,1480,1496,movimiento,Aura Sphere,32,107,132
+Armarouge,361,1480,1496,objeto,Twisted Spoon,31,122,127
+Armarouge,361,1480,1496,movimiento,Endure,16,91,54
+Dragonite-Mega,354,1491,1448,objeto,Dragoninite,354,1491,1448
+Dragonite-Mega,354,1491,1448,movimiento,Protect,348,1474,1423
+Dragonite-Mega,354,1491,1448,movimiento,Dragon Pulse,334,1450,1362
+Dragonite-Mega,354,1491,1448,naturaleza,Modest,328,1403,1340
+Dragonite-Mega,354,1491,1448,movimiento,Tailwind,286,1259,1146
+Dragonite-Mega,354,1491,1448,movimiento,Heat Wave,273,1218,1096
+Dragonite-Mega,354,1491,1448,habilidad,Inner Focus,186,756,763
+Dragonite-Mega,354,1491,1448,habilidad,Multiscale,168,735,685
+Dragonite-Mega,354,1491,1448,movimiento,Flamethrower,38,141,161
+Dragonite-Mega,354,1491,1448,movimiento,Hurricane,31,97,136
+Dragonite-Mega,354,1491,1448,movimiento,Extreme Speed,25,85,106
+Dragonite-Mega,354,1491,1448,naturaleza,Timid,23,84,93
+Dragonite-Mega,354,1491,1448,movimiento,Thunderbolt,21,87,84
+Dragonite-Mega,354,1491,1448,movimiento,Draco Meteor,19,42,82
+Indeedee,352,1404,1440,habilidad,Psychic Surge,352,1404,1440
+Indeedee,352,1404,1440,movimiento,Expanding Force,351,1402,1436
+Indeedee,352,1404,1440,objeto,Choice Scarf,226,903,917
+Indeedee,352,1404,1440,movimiento,Mystical Fire,217,850,883
+Indeedee,352,1404,1440,movimiento,Protect,206,837,850
+Indeedee,352,1404,1440,naturaleza,Modest,205,809,843
+Indeedee,352,1404,1440,movimiento,Trick,199,796,808
+Indeedee,352,1404,1440,naturaleza,Timid,142,585,572
+Indeedee,352,1404,1440,movimiento,Trick Room,130,521,527
+Indeedee,352,1404,1440,movimiento,Imprison,106,442,423
+Indeedee,352,1404,1440,objeto,Focus Sash,93,390,381
+Indeedee,352,1404,1440,movimiento,Hyper Voice,39,156,160
+Indeedee,352,1404,1440,movimiento,Dazzling Gleam,37,136,161
+Indeedee,352,1404,1440,movimiento,Helping Hand,29,127,123
+Indeedee,352,1404,1440,movimiento,Energy Ball,24,84,106
+Swampert-Mega,320,1319,1301,objeto,Swampertite,320,1319,1301
+Swampert-Mega,320,1319,1301,movimiento,Protect,315,1310,1275
+Swampert-Mega,320,1319,1301,naturaleza,Adamant,310,1291,1256
+Swampert-Mega,320,1319,1301,movimiento,Wave Crash,306,1279,1238
+Swampert-Mega,320,1319,1301,movimiento,Ice Punch,278,1155,1132
+Swampert-Mega,320,1319,1301,habilidad,Torrent,239,1023,957
+Swampert-Mega,320,1319,1301,movimiento,Earthquake,177,732,710
+Swampert-Mega,320,1319,1301,movimiento,High Horsepower,147,620,604
+Swampert-Mega,320,1319,1301,habilidad,Damp,80,292,340
+Camerupt-Mega,286,1142,1144,objeto,Cameruptite,286,1142,1144
+Camerupt-Mega,286,1142,1144,movimiento,Earth Power,285,1139,1139
+Camerupt-Mega,286,1142,1144,habilidad,Solid Rock,280,1118,1120
+Camerupt-Mega,286,1142,1144,movimiento,Ancient Power,277,1112,1108
+Camerupt-Mega,286,1142,1144,movimiento,Protect,276,1088,1111
+Camerupt-Mega,286,1142,1144,naturaleza,Quiet,271,1098,1082
+Camerupt-Mega,286,1142,1144,movimiento,Heat Wave,270,1075,1082
+Camerupt-Mega,286,1142,1144,movimiento,Eruption,19,79,76
+Camerupt-Mega,286,1142,1144,naturaleza,Modest,14,40,58
+Camerupt-Mega,286,1142,1144,movimiento,Flamethrower,12,55,43
+Raichu-Mega-X,281,1134,1127,objeto,Raichunite X,281,1134,1127
+Raichu-Mega-X,281,1134,1127,habilidad,Lightning Rod,279,1128,1117
+Raichu-Mega-X,281,1134,1127,movimiento,Fake Out,278,1124,1113
+Raichu-Mega-X,281,1134,1127,movimiento,Volt Tackle,265,1077,1061
+Raichu-Mega-X,281,1134,1127,naturaleza,Jolly,250,1021,993
+Raichu-Mega-X,281,1134,1127,movimiento,Volt Switch,241,980,959
+Raichu-Mega-X,281,1134,1127,movimiento,Feint,188,780,744
+Raichu-Mega-X,281,1134,1127,movimiento,Protect,60,236,249
+Raichu-Mega-X,281,1134,1127,naturaleza,Timid,22,90,89
+Raichu-Mega-X,281,1134,1127,movimiento,Encore,21,81,82
+Raichu-Mega-X,281,1134,1127,movimiento,Rising Voltage,12,41,50
+Metagross-Mega,272,1026,1098,objeto,Metagrossite,272,1026,1098
+Metagross-Mega,272,1026,1098,habilidad,Clear Body,272,1026,1098
+Metagross-Mega,272,1026,1098,movimiento,Psychic Fangs,260,988,1048
+Metagross-Mega,272,1026,1098,movimiento,Protect,257,972,1045
+Metagross-Mega,272,1026,1098,naturaleza,Jolly,135,518,542
+Metagross-Mega,272,1026,1098,naturaleza,Adamant,133,499,541
+Metagross-Mega,272,1026,1098,movimiento,Steel Roller,119,467,469
+Metagross-Mega,272,1026,1098,movimiento,Stomping Tantrum,117,453,467
+Metagross-Mega,272,1026,1098,movimiento,Iron Head,103,358,441
+Metagross-Mega,272,1026,1098,movimiento,Body Press,90,356,357
+Metagross-Mega,272,1026,1098,movimiento,Ice Punch,39,137,164
+Metagross-Mega,272,1026,1098,movimiento,Psych Up,30,123,114
+Metagross-Mega,272,1026,1098,movimiento,Bullet Punch,17,68,63
+Metagross-Mega,272,1026,1098,movimiento,Brick Break,14,60,59
+Metagross-Mega,272,1026,1098,movimiento,Meteor Mash,11,35,46
+Torkoal,251,944,1051,habilidad,Drought,251,944,1051
+Torkoal,251,944,1051,movimiento,Eruption,245,927,1020
+Torkoal,251,944,1051,movimiento,Protect,233,872,975
+Torkoal,251,944,1051,naturaleza,Quiet,233,887,973
+Torkoal,251,944,1051,objeto,Charcoal,228,855,947
+Torkoal,251,944,1051,movimiento,Weather Ball,191,730,788
+Torkoal,251,944,1051,movimiento,Earth Power,139,530,577
+Torkoal,251,944,1051,movimiento,Heat Wave,73,273,299
+Torkoal,251,944,1051,movimiento,Helping Hand,61,189,273
+Torkoal,251,944,1051,movimiento,Solar Beam,23,92,105
+Torkoal,251,944,1051,movimiento,Flamethrower,15,71,60
+Torkoal,251,944,1051,objeto,Life Orb,14,67,56
+Torkoal,251,944,1051,naturaleza,Modest,13,43,53
+Basculegion-F,248,1078,970,movimiento,Shadow Ball,245,1071,958
+Basculegion-F,248,1078,970,movimiento,Muddy Water,243,1061,952
+Basculegion-F,248,1078,970,movimiento,Protect,242,1061,946
+Basculegion-F,248,1078,970,movimiento,Ice Beam,240,1031,937
+Basculegion-F,248,1078,970,naturaleza,Modest,233,1011,914
+Basculegion-F,248,1078,970,habilidad,Swift Swim,230,993,900
+Basculegion-F,248,1078,970,objeto,Focus Sash,222,968,867
+Basculegion-F,248,1078,970,objeto,Life Orb,20,93,79
+Basculegion-F,248,1078,970,habilidad,Adaptability,18,85,70
+Basculegion-F,248,1078,970,naturaleza,Timid,11,59,41
+Glimmora-Mega,218,985,851,objeto,Glimmoranite,218,985,851
+Glimmora-Mega,218,985,851,habilidad,Toxic Debris,218,985,851
+Glimmora-Mega,218,985,851,movimiento,Power Gem,217,984,844
+Glimmora-Mega,218,985,851,movimiento,Sludge Bomb,215,977,841
+Glimmora-Mega,218,985,851,movimiento,Earth Power,214,976,832
+Glimmora-Mega,218,985,851,movimiento,Spiky Shield,210,955,819
+Glimmora-Mega,218,985,851,naturaleza,Modest,115,537,436
+Glimmora-Mega,218,985,851,naturaleza,Timid,101,446,404
+Annihilape,182,734,753,habilidad,Defiant,182,734,753
+Annihilape,182,734,753,movimiento,Close Combat,127,524,526
+Annihilape,182,734,753,objeto,Choice Scarf,115,487,461
+Annihilape,182,734,753,movimiento,Ice Punch,90,374,356
+Annihilape,182,734,753,naturaleza,Adamant,85,311,360
+Annihilape,182,734,753,naturaleza,Jolly,70,324,284
+Annihilape,182,734,753,movimiento,Phantom Force,67,273,269
+Annihilape,182,734,753,movimiento,Shadow Claw,65,284,271
+Annihilape,182,734,753,movimiento,Protect,65,243,280
+Annihilape,182,734,753,movimiento,Rage Fist,64,242,277
+Annihilape,182,734,753,movimiento,U-turn,54,237,218
+Annihilape,182,734,753,movimiento,Drain Punch,51,197,209
+Annihilape,182,734,753,movimiento,Bulk Up,42,158,169
+Annihilape,182,734,753,movimiento,Rock Slide,35,136,142
+Annihilape,182,734,753,objeto,Leftovers,28,101,122
+Annihilape,182,734,753,movimiento,Rock Tomb,27,121,116
+Annihilape,182,734,753,objeto,Spell Tag,16,69,65
+Annihilape,182,734,753,naturaleza,Brave,15,67,59
+Annihilape,182,734,753,naturaleza,Careful,11,32,49
+Annihilape,182,734,753,movimiento,Gunk Shot,9,34,37
+Dragapult,178,775,686,objeto,Life Orb,166,724,628
+Dragapult,178,775,686,movimiento,Protect,156,666,604
+Dragapult,178,775,686,movimiento,Draco Meteor,153,685,591
+Dragapult,178,775,686,movimiento,Shadow Ball,152,679,591
+Dragapult,178,775,686,movimiento,Will-O-Wisp,135,601,527
+Dragapult,178,775,686,habilidad,Infiltrator,106,441,418
+Dragapult,178,775,686,naturaleza,Timid,77,327,304
+Dragapult,178,775,686,naturaleza,Modest,72,336,277
+Dragapult,178,775,686,habilidad,Clear Body,68,316,249
+Dragapult,178,775,686,movimiento,Dragon Darts,24,88,85
+Dragapult,178,775,686,movimiento,Phantom Force,22,84,81
+Dragapult,178,775,686,naturaleza,Jolly,19,76,72
+Dragapult,178,775,686,movimiento,Light Screen,16,84,59
+Dragapult,178,775,686,movimiento,Flamethrower,12,49,47
+Dragapult,178,775,686,objeto,Focus Sash,9,38,42
+Aerodactyl-Mega,167,739,663,movimiento,Rock Slide,167,739,663
+Aerodactyl-Mega,167,739,663,objeto,Aerodactylite,167,739,663
+Aerodactyl-Mega,167,739,663,movimiento,Dual Wingbeat,163,728,642
+Aerodactyl-Mega,167,739,663,habilidad,Unnerve,163,723,646
+Aerodactyl-Mega,167,739,663,movimiento,Tailwind,159,710,632
+Aerodactyl-Mega,167,739,663,naturaleza,Jolly,159,701,634
+Aerodactyl-Mega,167,739,663,movimiento,Protect,93,415,371
+Aerodactyl-Mega,167,739,663,movimiento,Wide Guard,51,210,206
+Aerodactyl-Mega,167,739,663,movimiento,Ice Fang,32,142,124
+Aerodactyl-Mega,167,739,663,naturaleza,Adamant,8,38,29
+Ceruledge,152,571,658,movimiento,Bitter Blade,152,571,658
+Ceruledge,152,571,658,habilidad,Flash Fire,151,563,653
+Ceruledge,152,571,658,movimiento,Protect,142,546,608
+Ceruledge,152,571,658,movimiento,Shadow Sneak,142,538,611
+Ceruledge,152,571,658,naturaleza,Adamant,138,527,592
+Ceruledge,152,571,658,movimiento,Swords Dance,119,475,502
+Ceruledge,152,571,658,objeto,Grassy Seed,111,447,471
+Ceruledge,152,571,658,movimiento,Bulk Up,25,80,116
+Ceruledge,152,571,658,objeto,Colbur Berry,17,53,76
+Ceruledge,152,571,658,objeto,Focus Sash,14,40,67
+Ceruledge,152,571,658,movimiento,Poltergeist,13,37,62
+Ceruledge,152,571,658,naturaleza,Jolly,12,38,58
+Ceruledge,152,571,658,movimiento,Close Combat,8,19,37
+Corviknight,141,538,586,habilidad,Mirror Armor,141,538,586
+Corviknight,141,538,586,movimiento,Brave Bird,134,518,553
+Corviknight,141,538,586,movimiento,Roost,125,486,513
+Corviknight,141,538,586,movimiento,Bulk Up,113,433,467
+Corviknight,141,538,586,naturaleza,Careful,99,389,411
+Corviknight,141,538,586,movimiento,Power Trip,94,351,393
+Corviknight,141,538,586,objeto,Psychic Seed,90,353,373
+Corviknight,141,538,586,movimiento,Tailwind,38,155,162
+Corviknight,141,538,586,objeto,Leftovers,28,105,119
+Corviknight,141,538,586,naturaleza,Impish,28,93,119
+Corviknight,141,538,586,movimiento,Body Press,17,55,67
+Corviknight,141,538,586,movimiento,Iron Head,17,53,80
+Corviknight,141,538,586,naturaleza,Adamant,12,47,49
+Corviknight,141,538,586,movimiento,Protect,10,37,43
+Corviknight,141,538,586,objeto,Occa Berry,9,49,36
+Corviknight,141,538,586,movimiento,Taunt,8,43,31
+Glimmora,125,578,500,movimiento,Power Gem,124,577,493
+Glimmora,125,578,500,habilidad,Toxic Debris,124,569,497
+Glimmora,125,578,500,movimiento,Earth Power,123,573,489
+Glimmora,125,578,500,movimiento,Sludge Bomb,123,575,493
+Glimmora,125,578,500,movimiento,Spiky Shield,122,559,487
+Glimmora,125,578,500,naturaleza,Modest,93,453,362
+Glimmora,125,578,500,objeto,Focus Sash,72,323,292
+Glimmora,125,578,500,objeto,Life Orb,47,228,183
+Glimmora,125,578,500,naturaleza,Timid,32,125,138
+Ninetales-Alola,124,435,542,habilidad,Snow Warning,124,435,542
+Ninetales-Alola,124,435,542,movimiento,Blizzard,112,394,489
+Ninetales-Alola,124,435,542,naturaleza,Timid,102,354,444
+Ninetales-Alola,124,435,542,movimiento,Protect,73,262,318
+Ninetales-Alola,124,435,542,movimiento,Aurora Veil,72,229,331
+Ninetales-Alola,124,435,542,movimiento,Freeze-Dry,67,240,282
+Ninetales-Alola,124,435,542,movimiento,Moonblast,55,177,245
+Ninetales-Alola,124,435,542,movimiento,Encore,40,153,163
+Ninetales-Alola,124,435,542,movimiento,Icy Wind,38,132,170
+Ninetales-Alola,124,435,542,objeto,Light Clay,37,112,182
+Ninetales-Alola,124,435,542,objeto,Choice Scarf,35,130,148
+Ninetales-Alola,124,435,542,objeto,Focus Sash,29,105,128
+Ninetales-Alola,124,435,542,naturaleza,Modest,22,81,98
+Ninetales-Alola,124,435,542,objeto,Never-Melt Ice,17,72,65
+Ninetales-Alola,124,435,542,movimiento,Disable,10,49,40
+Blastoise-Mega,118,489,477,objeto,Blastoisinite,118,489,477
+Blastoise-Mega,118,489,477,movimiento,Water Spout,113,483,453
+Blastoise-Mega,118,489,477,habilidad,Rain Dish,103,454,410
+Blastoise-Mega,118,489,477,movimiento,Protect,98,424,387
+Blastoise-Mega,118,489,477,movimiento,Shell Smash,98,426,386
+Blastoise-Mega,118,489,477,naturaleza,Modest,91,360,372
+Blastoise-Mega,118,489,477,movimiento,Dark Pulse,78,329,316
+Blastoise-Mega,118,489,477,movimiento,Terrain Pulse,27,120,104
+Blastoise-Mega,118,489,477,movimiento,Aura Sphere,26,82,117
+Blastoise-Mega,118,489,477,naturaleza,Timid,18,100,65
+Blastoise-Mega,118,489,477,movimiento,Fake Out,15,47,68
+Blastoise-Mega,118,489,477,habilidad,Torrent,15,35,67
+Blastoise-Mega,118,489,477,naturaleza,Quiet,9,29,40
+Blastoise-Mega,118,489,477,movimiento,Ice Beam,8,23,34
+Vivillon,110,459,421,movimiento,Sleep Powder,110,459,421
+Vivillon,110,459,421,naturaleza,Timid,109,451,418
+Vivillon,110,459,421,movimiento,Protect,107,448,408
+Vivillon,110,459,421,objeto,Focus Sash,107,446,410
+Vivillon,110,459,421,habilidad,Compound Eyes,107,451,409
+Vivillon,110,459,421,movimiento,Rage Powder,100,418,379
+Vivillon,110,459,421,movimiento,Hurricane,92,374,350
+Vivillon,110,459,421,movimiento,Pollen Puff,20,90,82
+Vivillon,110,459,421,movimiento,Tailwind,8,33,34
+Lucario-Mega-Z,109,359,492,objeto,Lucarionite Z,109,359,492
+Lucario-Mega-Z,109,359,492,movimiento,Aura Sphere,108,355,488
+Lucario-Mega-Z,109,359,492,habilidad,Inner Focus,107,353,482
+Lucario-Mega-Z,109,359,492,movimiento,Flash Cannon,103,345,466
+Lucario-Mega-Z,109,359,492,movimiento,Detect,76,252,342
+Lucario-Mega-Z,109,359,492,naturaleza,Timid,59,213,264
+Lucario-Mega-Z,109,359,492,naturaleza,Modest,50,146,228
+Lucario-Mega-Z,109,359,492,movimiento,Calm Mind,38,131,169
+Lucario-Mega-Z,109,359,492,movimiento,Protect,29,99,127
+Lucario-Mega-Z,109,359,492,movimiento,Dark Pulse,29,103,123
+Lucario-Mega-Z,109,359,492,movimiento,Nasty Plot,24,82,110
+Lucario-Mega-Z,109,359,492,movimiento,Psychic,9,23,41
+Toxapex,109,537,423,habilidad,Regenerator,109,537,423
+Toxapex,109,537,423,movimiento,Toxic,107,531,413
+Toxapex,109,537,423,objeto,Leftovers,107,531,414
+Toxapex,109,537,423,movimiento,Baneful Bunker,106,533,406
+Toxapex,109,537,423,movimiento,Infestation,106,533,404
+Toxapex,109,537,423,movimiento,Wide Guard,105,521,405
+Toxapex,109,537,423,naturaleza,Relaxed,65,359,234
+Toxapex,109,537,423,naturaleza,Bold,31,128,132
+Blaziken-Mega,104,424,424,objeto,Blazikenite,104,424,424
+Blaziken-Mega,104,424,424,movimiento,Flare Blitz,102,418,416
+Blaziken-Mega,104,424,424,movimiento,Close Combat,102,418,416
+Blaziken-Mega,104,424,424,habilidad,Speed Boost,102,419,413
+Blaziken-Mega,104,424,424,naturaleza,Adamant,101,416,412
+Blaziken-Mega,104,424,424,movimiento,Rock Slide,94,398,380
+Blaziken-Mega,104,424,424,movimiento,Detect,74,289,306
+Blaziken-Mega,104,424,424,movimiento,Protect,30,135,118
+Hatterene,99,313,427,movimiento,Trick Room,97,310,415
+Hatterene,99,313,427,movimiento,Expanding Force,95,302,409
+Hatterene,99,313,427,habilidad,Magic Bounce,95,305,412
+Hatterene,99,313,427,movimiento,Dazzling Gleam,94,299,408
+Hatterene,99,313,427,naturaleza,Quiet,92,286,395
+Hatterene,99,313,427,movimiento,Protect,82,250,352
+Hatterene,99,313,427,objeto,Life Orb,81,250,355
+Hatterene,99,313,427,objeto,Focus Sash,11,40,40
+Hatterene,99,313,427,movimiento,Mystical Fire,11,39,47
+Maushold,85,306,368,movimiento,Follow Me,83,302,362
+Maushold,85,306,368,movimiento,Protect,76,278,328
+Maushold,85,306,368,habilidad,Friend Guard,63,241,274
+Maushold,85,306,368,movimiento,Super Fang,51,194,224
+Maushold,85,306,368,objeto,Chople Berry,37,150,161
+Maushold,85,306,368,movimiento,Feint,36,162,143
+Maushold,85,306,368,naturaleza,Jolly,36,98,160
+Maushold,85,306,368,movimiento,Population Bomb,26,76,112
+Maushold,85,306,368,naturaleza,Impish,22,106,85
+Maushold,85,306,368,habilidad,Technician,22,65,94
+Maushold,85,306,368,movimiento,Taunt,21,69,95
+Maushold,85,306,368,objeto,Wide Lens,21,62,86
+Maushold,85,306,368,objeto,Focus Sash,19,72,83
+Maushold,85,306,368,movimiento,Encore,17,56,72
+Maushold,85,306,368,naturaleza,Timid,16,60,72
+Maushold,85,306,368,movimiento,Beat Up,9,28,39
+Pyroar-Mega,83,347,333,movimiento,Protect,83,347,333
+Pyroar-Mega,83,347,333,movimiento,Heat Wave,83,347,333
+Pyroar-Mega,83,347,333,objeto,Pyroarite,83,347,333
+Pyroar-Mega,83,347,333,habilidad,Unnerve,82,344,328
+Pyroar-Mega,83,347,333,movimiento,Overheat,79,336,312
+Pyroar-Mega,83,347,333,naturaleza,Timid,74,311,293
+Pyroar-Mega,83,347,333,movimiento,Scorching Sands,54,232,215
+Pyroar-Mega,83,347,333,movimiento,Solar Beam,10,55,38
+Pyroar-Mega,83,347,333,movimiento,Flamethrower,9,30,42
+Pyroar-Mega,83,347,333,naturaleza,Modest,9,36,40
+Talonflame,80,307,321,movimiento,Tailwind,80,307,321
+Talonflame,80,307,321,habilidad,Gale Wings,80,307,321
+Talonflame,80,307,321,movimiento,Protect,63,257,253
+Talonflame,80,307,321,movimiento,Flare Blitz,50,186,195
+Talonflame,80,307,321,naturaleza,Jolly,50,210,198
+Talonflame,80,307,321,movimiento,Brave Bird,41,163,157
+Talonflame,80,307,321,objeto,Sharp Beak,22,82,91
+Talonflame,80,307,321,movimiento,Dual Wingbeat,22,81,90
+Talonflame,80,307,321,objeto,Focus Sash,19,54,80
+Talonflame,80,307,321,movimiento,Overheat,15,62,64
+Talonflame,80,307,321,objeto,Life Orb,13,61,49
+Talonflame,80,307,321,naturaleza,Adamant,13,32,49
+Talonflame,80,307,321,objeto,Expert Belt,12,51,45
+Talonflame,80,307,321,naturaleza,Timid,10,38,43
+Talonflame,80,307,321,movimiento,Will-O-Wisp,10,34,41
+Hydreigon,76,290,324,habilidad,Levitate,76,290,324
+Hydreigon,76,290,324,movimiento,Dark Pulse,65,247,278
+Hydreigon,76,290,324,movimiento,Draco Meteor,64,247,275
+Hydreigon,76,290,324,naturaleza,Modest,55,207,230
+Hydreigon,76,290,324,movimiento,Snarl,53,204,220
+Hydreigon,76,290,324,objeto,Choice Scarf,47,167,200
+Hydreigon,76,290,324,movimiento,Earth Power,38,136,158
+Hydreigon,76,290,324,movimiento,Flamethrower,23,78,104
+Hydreigon,76,290,324,movimiento,Protect,22,95,94
+Hydreigon,76,290,324,naturaleza,Timid,21,83,94
+Hydreigon,76,290,324,movimiento,Tailwind,10,42,44
+Hydreigon,76,290,324,movimiento,Dragon Pulse,10,34,42
+Hydreigon,76,290,324,objeto,Focus Sash,8,34,35
+Hydreigon,76,290,324,objeto,Life Orb,8,35,34
+Hydreigon,76,290,324,movimiento,Heat Wave,8,23,39
+Baxcalibur-Mega,69,249,296,objeto,Baxcalibrite,69,249,296
+Baxcalibur-Mega,69,249,296,movimiento,Protect,67,244,285
+Baxcalibur-Mega,69,249,296,movimiento,Glaive Rush,67,243,286
+Baxcalibur-Mega,69,249,296,habilidad,Thermal Exchange,65,239,279
+Baxcalibur-Mega,69,249,296,movimiento,Ice Shard,63,226,270
+Baxcalibur-Mega,69,249,296,naturaleza,Adamant,60,220,253
+Baxcalibur-Mega,69,249,296,movimiento,Swords Dance,36,143,157
+Baxcalibur-Mega,69,249,296,movimiento,High Horsepower,18,67,80
+Baxcalibur-Mega,69,249,296,movimiento,Icicle Crash,11,32,43
+Baxcalibur-Mega,69,249,296,movimiento,Dragon Dance,9,26,42
+Sableye,69,206,310,habilidad,Prankster,69,206,310
+Sableye,69,206,310,movimiento,Rain Dance,45,139,207
+Sableye,69,206,310,movimiento,Light Screen,44,141,184
+Sableye,69,206,310,movimiento,Reflect,34,100,140
+Sableye,69,206,310,movimiento,Encore,30,77,134
+Sableye,69,206,310,movimiento,Foul Play,29,79,137
+Sableye,69,206,310,objeto,Light Clay,26,85,110
+Sableye,69,206,310,naturaleza,Careful,24,67,108
+Sableye,69,206,310,movimiento,Fake Out,23,69,104
+Sableye,69,206,310,objeto,Roseli Berry,22,64,99
+Sableye,69,206,310,movimiento,Will-O-Wisp,14,48,65
+Sableye,69,206,310,movimiento,Quash,13,40,64
+Sableye,69,206,310,naturaleza,Bold,12,29,52
+Sableye,69,206,310,movimiento,Disable,11,39,50
+Sableye,69,206,310,naturaleza,Sassy,11,37,48
+Sableye,69,206,310,movimiento,Sunny Day,11,27,53
+Sableye,69,206,310,naturaleza,Calm,10,37,48
+Sableye,69,206,310,naturaleza,Impish,8,26,38
+Absol-Mega-Z,68,228,295,objeto,Absolite Z,68,228,295
+Absol-Mega-Z,68,228,295,movimiento,Night Slash,66,222,288
+Absol-Mega-Z,68,228,295,movimiento,Detect,47,170,196
+Absol-Mega-Z,68,228,295,movimiento,Close Combat,44,143,196
+Absol-Mega-Z,68,228,295,movimiento,Shadow Claw,39,123,171
+Absol-Mega-Z,68,228,295,naturaleza,Jolly,39,124,169
+Absol-Mega-Z,68,228,295,habilidad,Justified,39,133,161
+Absol-Mega-Z,68,228,295,naturaleza,Adamant,28,101,121
+Absol-Mega-Z,68,228,295,habilidad,Super Luck,24,80,111
+Absol-Mega-Z,68,228,295,movimiento,Psycho Cut,20,67,84
+Absol-Mega-Z,68,228,295,movimiento,Protect,20,57,95
+Pawmot,65,226,275,movimiento,Double Shock,63,221,268
+Pawmot,65,226,275,movimiento,Close Combat,62,220,264
+Pawmot,65,226,275,habilidad,Iron Fist,59,211,247
+Pawmot,65,226,275,objeto,Focus Sash,56,200,234
+Pawmot,65,226,275,naturaleza,Jolly,55,195,228
+Pawmot,65,226,275,movimiento,Fake Out,46,184,185
+Pawmot,65,226,275,movimiento,Revival Blessing,44,153,189
+Pawmot,65,226,275,movimiento,Protect,19,54,82
+Pawmot,65,226,275,movimiento,Coaching,9,36,43
+Pawmot,65,226,275,naturaleza,Adamant,9,27,43
+Venusaur-Mega,62,236,235,objeto,Venusaurite,62,236,235
+Venusaur-Mega,62,236,235,movimiento,Sludge Bomb,59,227,224
+Venusaur-Mega,62,236,235,habilidad,Chlorophyll,57,223,218
+Venusaur-Mega,62,236,235,movimiento,Earth Power,53,211,206
+Venusaur-Mega,62,236,235,movimiento,Giga Drain,50,201,198
+Venusaur-Mega,62,236,235,naturaleza,Modest,50,202,192
+Venusaur-Mega,62,236,235,movimiento,Protect,36,121,133
+Venusaur-Mega,62,236,235,movimiento,Sleep Powder,35,137,127
+Venusaur-Mega,62,236,235,movimiento,Leech Seed,8,25,26
+Mawile-Mega,62,201,263,objeto,Mawilite,62,201,263
+Mawile-Mega,62,201,263,movimiento,Play Rough,61,199,257
+Mawile-Mega,62,201,263,movimiento,Protect,55,177,234
+Mawile-Mega,62,201,263,movimiento,Sucker Punch,48,167,196
+Mawile-Mega,62,201,263,habilidad,Hyper Cutter,43,143,188
+Mawile-Mega,62,201,263,naturaleza,Brave,40,113,172
+Mawile-Mega,62,201,263,movimiento,Iron Head,37,120,158
+Mawile-Mega,62,201,263,movimiento,Rock Slide,28,79,124
+Mawile-Mega,62,201,263,naturaleza,Adamant,20,83,84
+Mawile-Mega,62,201,263,habilidad,Intimidate,18,56,71
+Mawile-Mega,62,201,263,movimiento,Swords Dance,12,37,52
+Espathra,61,262,248,movimiento,Protect,61,262,248
+Espathra,61,262,248,habilidad,Speed Boost,61,262,248
+Espathra,61,262,248,movimiento,Lumina Crash,56,244,226
+Espathra,61,262,248,movimiento,Baton Pass,52,221,209
+Espathra,61,262,248,movimiento,Calm Mind,51,219,205
+Espathra,61,262,248,naturaleza,Timid,46,199,180
+Espathra,61,262,248,objeto,Grassy Seed,21,104,78
+Espathra,61,262,248,objeto,Electric Seed,19,77,77
+Espathra,61,262,248,naturaleza,Modest,11,52,47
+Espathra,61,262,248,movimiento,Expanding Force,9,41,39
+Scovillain-Mega,59,219,257,movimiento,Rage Powder,59,219,257
+Scovillain-Mega,59,219,257,objeto,Scovillainite,59,219,257
+Scovillain-Mega,59,219,257,movimiento,Protect,57,214,246
+Scovillain-Mega,59,219,257,habilidad,Moody,52,192,224
+Scovillain-Mega,59,219,257,movimiento,Overheat,47,187,199
+Scovillain-Mega,59,219,257,naturaleza,Bold,36,142,151
+Scovillain-Mega,59,219,257,movimiento,Giga Drain,33,120,144
+Scovillain-Mega,59,219,257,movimiento,Leech Seed,19,72,80
+Scovillain-Mega,59,219,257,naturaleza,Calm,16,56,73
+Scovillain-Mega,59,219,257,movimiento,Flamethrower,9,25,43
+Tyranitar,59,211,253,movimiento,Rock Slide,58,207,249
+Tyranitar,59,211,253,movimiento,Knock Off,58,208,248
+Tyranitar,59,211,253,habilidad,Sand Stream,58,207,249
+Tyranitar,59,211,253,movimiento,Protect,46,164,191
+Tyranitar,59,211,253,movimiento,Low Kick,40,156,169
+Tyranitar,59,211,253,naturaleza,Adamant,32,114,139
+Tyranitar,59,211,253,naturaleza,Jolly,24,87,100
+Tyranitar,59,211,253,objeto,Chople Berry,21,82,87
+Tyranitar,59,211,253,movimiento,Ice Punch,13,46,60
+Tyranitar,59,211,253,objeto,Choice Scarf,13,47,62
+Tyranitar,59,211,253,objeto,Focus Sash,10,28,42
+Hippowdon,51,240,195,movimiento,Protect,51,240,195
+Hippowdon,51,240,195,habilidad,Sand Stream,51,240,195
+Hippowdon,51,240,195,movimiento,High Horsepower,50,237,191
+Hippowdon,51,240,195,movimiento,Yawn,49,238,188
+Hippowdon,51,240,195,objeto,Leftovers,46,225,174
+Hippowdon,51,240,195,movimiento,Stone Edge,45,225,170
+Hippowdon,51,240,195,naturaleza,Careful,37,181,144
+Aerodactyl,47,151,195,movimiento,Rock Slide,47,151,195
+Aerodactyl,47,151,195,movimiento,Tailwind,47,151,195
+Aerodactyl,47,151,195,habilidad,Unnerve,46,148,190
+Aerodactyl,47,151,195,naturaleza,Jolly,44,144,178
+Aerodactyl,47,151,195,objeto,Focus Sash,42,141,170
+Aerodactyl,47,151,195,movimiento,Dual Wingbeat,38,117,161
+Aerodactyl,47,151,195,movimiento,Wide Guard,24,71,95
+Aerodactyl,47,151,195,movimiento,Protect,23,85,92
+Rotom-Heat,44,152,197,habilidad,Levitate,44,152,197
+Rotom-Heat,44,152,197,movimiento,Overheat,43,152,192
+Rotom-Heat,44,152,197,movimiento,Volt Switch,28,95,127
+Rotom-Heat,44,152,197,naturaleza,Timid,23,81,106
+Rotom-Heat,44,152,197,objeto,Choice Scarf,22,79,100
+Rotom-Heat,44,152,197,movimiento,Thunderbolt,21,75,90
+Rotom-Heat,44,152,197,movimiento,Electroweb,17,64,73
+Rotom-Heat,44,152,197,movimiento,Protect,16,51,71
+Rotom-Heat,44,152,197,movimiento,Discharge,16,58,74
+Rotom-Heat,44,152,197,naturaleza,Modest,14,47,62
+Rotom-Heat,44,152,197,movimiento,Trick,13,48,60
+Rotom-Heat,44,152,197,objeto,Sitrus Berry,12,40,53
+Rotom-Heat,44,152,197,movimiento,Will-O-Wisp,10,33,46
+Garchomp-Mega,41,194,158,objeto,Garchompite,41,194,158
+Garchomp-Mega,41,194,158,movimiento,Protect,40,194,154
+Garchomp-Mega,41,194,158,habilidad,Rough Skin,37,185,139
+Garchomp-Mega,41,194,158,naturaleza,Adamant,32,160,119
+Garchomp-Mega,41,194,158,movimiento,Stomping Tantrum,29,152,107
+Garchomp-Mega,41,194,158,movimiento,Rock Slide,26,142,93
+Garchomp-Mega,41,194,158,movimiento,Scale Shot,21,116,78
+Garchomp-Mega,41,194,158,movimiento,Dragon Claw,11,48,41
+Garchomp-Mega,41,194,158,movimiento,Earth Power,8,30,35
+Kleavor,40,126,179,habilidad,Sharpness,40,126,179
+Kleavor,40,126,179,movimiento,Stone Axe,39,122,175
+Kleavor,40,126,179,movimiento,X-Scissor,39,124,173
+Kleavor,40,126,179,movimiento,Protect,26,80,112
+Kleavor,40,126,179,naturaleza,Adamant,24,80,103
+Kleavor,40,126,179,objeto,Focus Sash,21,65,89
+Kleavor,40,126,179,naturaleza,Jolly,15,44,70
+Kleavor,40,126,179,movimiento,Tailwind,11,32,49
+Kleavor,40,126,179,objeto,Choice Scarf,11,38,51
+Kleavor,40,126,179,movimiento,Night Slash,11,35,52
+Kleavor,40,126,179,movimiento,Close Combat,10,40,41
+Kleavor,40,126,179,movimiento,Feint,8,28,34
+Lycanroc-Dusk,39,155,168,movimiento,Accelerock,39,155,168
+Lycanroc-Dusk,39,155,168,movimiento,Rock Slide,39,155,168
+Lycanroc-Dusk,39,155,168,movimiento,Protect,38,155,161
+Lycanroc-Dusk,39,155,168,habilidad,Tough Claws,38,150,165
+Lycanroc-Dusk,39,155,168,objeto,Focus Sash,37,154,156
+Lycanroc-Dusk,39,155,168,movimiento,Close Combat,36,150,152
+Lycanroc-Dusk,39,155,168,naturaleza,Adamant,32,130,136
+Lopunny-Mega,38,109,172,objeto,Lopunnite,38,109,172
+Lopunny-Mega,38,109,172,movimiento,Close Combat,37,109,167
+Lopunny-Mega,38,109,172,naturaleza,Jolly,36,102,163
+Lopunny-Mega,38,109,172,movimiento,Fake Out,35,103,159
+Lopunny-Mega,38,109,172,movimiento,Triple Axel,34,102,152
+Lopunny-Mega,38,109,172,habilidad,Limber,32,90,148
+Lopunny-Mega,38,109,172,movimiento,Protect,17,48,75
+Lopunny-Mega,38,109,172,movimiento,Thunder Punch,10,24,46
+Typhlosion-Hisui,36,107,160,movimiento,Shadow Ball,35,107,152
+Typhlosion-Hisui,36,107,160,movimiento,Eruption,35,105,154
+Typhlosion-Hisui,36,107,160,habilidad,Blaze,31,98,136
+Typhlosion-Hisui,36,107,160,objeto,Choice Scarf,29,89,122
+Typhlosion-Hisui,36,107,160,movimiento,Heat Wave,27,85,115
+Typhlosion-Hisui,36,107,160,naturaleza,Modest,26,75,112
+Typhlosion-Hisui,36,107,160,movimiento,Overheat,15,54,61
+Typhlosion-Hisui,36,107,160,naturaleza,Timid,9,31,41
+Dragonite,34,103,142,habilidad,Inner Focus,27,86,105
+Dragonite,34,103,142,naturaleza,Adamant,26,82,108
+Dragonite,34,103,142,objeto,Life Orb,23,73,96
+Dragonite,34,103,142,movimiento,Protect,18,59,73
+Dragonite,34,103,142,movimiento,Dragon Claw,17,60,67
+Dragonite,34,103,142,movimiento,Rock Slide,16,43,76
+Dragonite,34,103,142,movimiento,Stomping Tantrum,13,42,57
+Dragonite,34,103,142,movimiento,Extreme Speed,13,44,44
+Dragonite,34,103,142,movimiento,Tailwind,12,38,46
+Dragonite,34,103,142,movimiento,Scale Shot,10,30,45
+Dragonite,34,103,142,movimiento,Dragon Dance,9,25,42
+Meganium-Mega,34,106,142,objeto,Meganiumite,34,106,142
+Meganium-Mega,34,106,142,movimiento,Solar Beam,33,106,141
+Meganium-Mega,34,106,142,movimiento,Weather Ball,33,104,136
+Meganium-Mega,34,106,142,movimiento,Dazzling Gleam,32,101,133
+Meganium-Mega,34,106,142,movimiento,Protect,32,100,132
+Meganium-Mega,34,106,142,naturaleza,Modest,29,84,123
+Meganium-Mega,34,106,142,habilidad,Overgrow,18,60,77
+Meganium-Mega,34,106,142,habilidad,Leaf Guard,16,46,65
+Rotom-Wash,33,92,149,habilidad,Levitate,33,92,149
+Rotom-Wash,33,92,149,movimiento,Hydro Pump,31,88,142
+Rotom-Wash,33,92,149,movimiento,Will-O-Wisp,28,78,123
+Rotom-Wash,33,92,149,movimiento,Thunderbolt,20,58,90
+Rotom-Wash,33,92,149,movimiento,Protect,16,44,78
+Rotom-Wash,33,92,149,naturaleza,Bold,13,38,56
+Rotom-Wash,33,92,149,objeto,Leftovers,11,30,49
+Rotom-Wash,33,92,149,objeto,Sitrus Berry,10,33,46
+Rotom-Wash,33,92,149,movimiento,Electroweb,10,25,55
+Rotom-Wash,33,92,149,movimiento,Volt Switch,10,28,41
+Rotom-Wash,33,92,149,naturaleza,Modest,10,31,46
+Altaria,32,131,138,habilidad,Cloud Nine,32,131,138
+Altaria,32,131,138,movimiento,Protect,31,130,135
+Altaria,32,131,138,objeto,Haban Berry,28,121,122
+Altaria,32,131,138,movimiento,Tailwind,25,100,109
+Altaria,32,131,138,movimiento,Will-O-Wisp,24,97,102
+Altaria,32,131,138,naturaleza,Timid,22,86,97
+Altaria,32,131,138,movimiento,Ice Beam,21,83,92
+Tsareena,32,119,146,habilidad,Queenly Majesty,32,119,146
+Tsareena,32,119,146,movimiento,Triple Axel,30,112,139
+Tsareena,32,119,146,movimiento,Power Whip,24,89,109
+Tsareena,32,119,146,movimiento,Protect,21,75,95
+Tsareena,32,119,146,naturaleza,Adamant,20,71,93
+Tsareena,32,119,146,objeto,Wide Lens,18,58,83
+Tsareena,32,119,146,naturaleza,Jolly,11,46,47
+Tsareena,32,119,146,movimiento,High Jump Kick,11,31,51
+Tsareena,32,119,146,objeto,Choice Scarf,8,35,36
+Meowscarada,31,79,139,movimiento,Flower Trick,31,79,139
+Meowscarada,31,79,139,habilidad,Protean,29,73,131
+Meowscarada,31,79,139,movimiento,Triple Axel,28,67,127
+Meowscarada,31,79,139,movimiento,Knock Off,23,58,102
+Meowscarada,31,79,139,objeto,Choice Scarf,19,53,86
+Meowscarada,31,79,139,movimiento,U-turn,19,58,80
+Meowscarada,31,79,139,naturaleza,Jolly,18,50,79
+Meowscarada,31,79,139,naturaleza,Adamant,12,28,53
+Runerigus,30,129,121,movimiento,Trick Room,30,129,121
+Runerigus,30,129,121,habilidad,Wandering Spirit,30,129,121
+Runerigus,30,129,121,movimiento,Will-O-Wisp,27,118,109
+Runerigus,30,129,121,movimiento,Earthquake,26,119,105
+Runerigus,30,129,121,movimiento,Poltergeist,25,113,100
+Runerigus,30,129,121,objeto,Sitrus Berry,22,94,92
+Runerigus,30,129,121,naturaleza,Impish,21,92,86
+Gliscor,28,115,111,movimiento,High Horsepower,28,115,111
+Gliscor,28,115,111,habilidad,Hyper Cutter,27,115,108
+Gliscor,28,115,111,movimiento,Protect,26,108,103
+Gliscor,28,115,111,movimiento,Tailwind,24,104,93
+Gliscor,28,115,111,naturaleza,Adamant,23,92,95
+Gliscor,28,115,111,movimiento,Acrobatics,12,52,48
+Gliscor,28,115,111,objeto,Psychic Seed,11,57,43
+Gliscor,28,115,111,movimiento,Dual Wingbeat,9,26,36
+Gallade,28,98,122,movimiento,Psycho Cut,28,98,122
+Gallade,28,98,122,movimiento,Sacred Sword,28,98,122
+Gallade,28,98,122,habilidad,Sharpness,28,98,122
+Gallade,28,98,122,movimiento,Trick Room,18,65,75
+Gallade,28,98,122,movimiento,Wide Guard,17,63,74
+Gallade,28,98,122,naturaleza,Brave,13,44,53
+Gallade,28,98,122,naturaleza,Adamant,13,48,59
+Gallade,28,98,122,objeto,White Herb,9,38,36
+Gallade,28,98,122,movimiento,Leaf Blade,8,25,34
+Drampa,28,74,119,habilidad,Cloud Nine,27,71,114
+Drampa,28,74,119,movimiento,Protect,22,61,96
+Drampa,28,74,119,movimiento,Flamethrower,21,58,85
+Drampa,28,74,119,naturaleza,Quiet,16,40,68
+Drampa,28,74,119,movimiento,Dragon Pulse,13,41,55
+Drampa,28,74,119,naturaleza,Modest,12,34,51
+Drampa,28,74,119,movimiento,Hyper Voice,11,27,50
+Drampa,28,74,119,movimiento,Earth Power,11,29,41
+Drampa,28,74,119,objeto,Life Orb,11,25,43
+Drampa,28,74,119,movimiento,Thunderbolt,9,25,37
+Clefable,28,105,107,movimiento,Follow Me,28,105,107
+Clefable,28,105,107,movimiento,Moonblast,27,100,104
+Clefable,28,105,107,movimiento,Protect,26,101,98
+Clefable,28,105,107,habilidad,Unaware,25,98,93
+Clefable,28,105,107,movimiento,Helping Hand,22,84,85
+Clefable,28,105,107,objeto,Sitrus Berry,20,89,72
+Clefable,28,105,107,naturaleza,Bold,16,58,59
+Clefable,28,105,107,naturaleza,Calm,8,32,31
+Aegislash,27,126,115,habilidad,Stance Change,27,126,115
+Aegislash,27,126,115,movimiento,King’s Shield,21,93,88
+Aegislash,27,126,115,naturaleza,Adamant,20,100,81
+Aegislash,27,126,115,movimiento,Shadow Sneak,19,89,78
+Aegislash,27,126,115,movimiento,Poltergeist,18,87,73
+Aegislash,27,126,115,objeto,Focus Sash,15,75,57
+Aegislash,27,126,115,movimiento,Close Combat,13,69,47
+Aegislash,27,126,115,movimiento,Wide Guard,11,59,54
+Blaziken,26,84,114,habilidad,Speed Boost,26,84,114
+Blaziken,26,84,114,objeto,Focus Sash,22,72,94
+Blaziken,26,84,114,movimiento,Detect,21,66,90
+Blaziken,26,84,114,movimiento,Aura Sphere,13,46,53
+Blaziken,26,84,114,movimiento,Close Combat,13,38,61
+Blaziken,26,84,114,movimiento,Coaching,12,43,48
+Blaziken,26,84,114,movimiento,Heat Wave,10,38,43
+Blaziken,26,84,114,naturaleza,Adamant,10,32,44
+Blaziken,26,84,114,movimiento,Rock Slide,10,27,48
+Blaziken,26,84,114,naturaleza,Modest,9,32,36
+Zoroark-Hisui,26,68,121,habilidad,Illusion,26,68,121
+Zoroark-Hisui,26,68,121,movimiento,Icy Wind,18,51,78
+Zoroark-Hisui,26,68,121,naturaleza,Timid,15,35,71
+Zoroark-Hisui,26,68,121,movimiento,Bitter Malice,13,33,65
+Zoroark-Hisui,26,68,121,movimiento,Shadow Ball,12,34,49
+Zoroark-Hisui,26,68,121,naturaleza,Modest,11,33,50
+Zoroark-Hisui,26,68,121,objeto,Choice Scarf,9,27,37
+Zoroark-Hisui,26,68,121,movimiento,Hyper Voice,8,20,32
+Zoroark-Hisui,26,68,121,movimiento,Flamethrower,8,15,39
+Meowstic-F-Mega,26,111,112,movimiento,Fake Out,26,111,112
+Meowstic-F-Mega,26,111,112,movimiento,Expanding Force,26,111,112
+Meowstic-F-Mega,26,111,112,movimiento,Protect,26,111,112
+Meowstic-F-Mega,26,111,112,objeto,Meowsticite,26,111,112
+Meowstic-F-Mega,26,111,112,habilidad,Competitive,26,111,112
+Meowstic-F-Mega,26,111,112,movimiento,Thunderbolt,25,108,108
+Meowstic-F-Mega,26,111,112,naturaleza,Timid,25,107,108
+Swampert,25,110,104,movimiento,High Horsepower,22,99,94
+Swampert,25,110,104,habilidad,Torrent,18,88,72
+Swampert,25,110,104,movimiento,Protect,17,75,75
+Swampert,25,110,104,movimiento,Yawn,14,62,54
+Swampert,25,110,104,objeto,Sitrus Berry,13,63,53
+Swampert,25,110,104,movimiento,Wave Crash,12,61,48
+Swampert,25,110,104,movimiento,Wide Guard,11,52,46
+Swampert,25,110,104,movimiento,Flip Turn,9,31,37
+Swampert,25,110,104,naturaleza,Adamant,8,27,39
+Sceptile-Mega,25,85,114,movimiento,Earth Power,25,85,114
+Sceptile-Mega,25,85,114,movimiento,Dragon Pulse,25,85,114
+Sceptile-Mega,25,85,114,objeto,Sceptilite,25,85,114
+Sceptile-Mega,25,85,114,habilidad,Overgrow,25,85,114
+Sceptile-Mega,25,85,114,naturaleza,Timid,24,83,108
+Sceptile-Mega,25,85,114,movimiento,Detect,19,73,87
+Sceptile-Mega,25,85,114,movimiento,Energy Ball,16,61,75
