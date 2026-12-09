@@ -46,13 +46,12 @@ Los datos crudos están en `data/`:
 - `sets_mc.csv`: un registro por Pokémon con objeto, habilidad, naturaleza y movimientos, leído de VR Pastes. Los pastes de torneo son Open Team List y no incluyen stat points.
 - `winrates_vr.csv`: uso y win rate del campo completo por Pokémon y torneo (6 VR Challenges, 2 clasificatorios ESM y 8 regionales).
 - `partidas_vr.csv`: 3,973 partidas de los VR Challenges de septiembre y octubre, con el equipo de cada jugador (Pokémon y mega) y el marcador en juegos.
-- `matchups_arquetipos.csv`: partidas, victorias reales y esperadas, y juegos ganados y perdidos entre cada par de arquetipos.
-- `matchups_equipos.csv`: récord de los tres equipos recomendados contra rivales que llevan cada Pokémon o estilo (psyspam, lluvia, sol, arena, nieve, Prankster).
-- `matchups_familias.csv`: partidas, victorias reales y esperadas entre cada par de familias (VR, ESM y regionales, sin espejos en el resumen).
-- `anatomia_arquetipos.csv`: núcleo, combinaciones de megas y piezas de cada familia, con win rate frente al resto de la familia.
-- `familias_por_torneo.csv`: por regional, inscritos, Top 32, Top 8 y partidas de cada familia en el campo completo.
-- `corte_final.csv`: resultados del corte final de los 8 regionales (por puesto final).
-- `opciones_campo_regionales.csv`: por forma, equipos y récord de quienes llevan cada movimiento, objeto, naturaleza y habilidad en los 8 regionales.
+- `matchups_equipos.csv`: récord de los tres equipos recomendados (`equipos.html`) contra rivales que llevan cada Pokémon o estilo (psyspam, lluvia, sol, arena, nieve, Prankster). Fijo, no se regenera.
+- `matchups_familias.csv`: partidas, victorias reales y esperadas entre cada par de familias (campo completo de los regionales y el LAIC). Sale de `scripts/campo.py`.
+- `anatomia_arquetipos.csv`: núcleo, combinaciones de megas y piezas de cada familia, con win rate frente al resto de la familia (campo de regionales, LAIC, VR y ESM). Sale de `scripts/anatomia.py`.
+- `familias_por_torneo.csv`: por regional o internacional, inscritos, Top 32, Top 8 y partidas de cada familia en el campo completo.
+- `corte_final.csv`: resultados del corte final de los regionales y el LAIC (por puesto final).
+- `opciones_campo_regionales.csv`: por forma, equipos y récord de quienes llevan cada movimiento, objeto, naturaleza y habilidad en los regionales y el LAIC.
 
 ### Familias: árbol de reglas
 Cada equipo cae en UNA sola familia: se recorre esta lista y gana la primera regla que cumple.
@@ -67,7 +66,7 @@ Cada equipo cae en UNA sola familia: se recorre esta lista y gana la primera reg
 9. Delphox Balance: Delphox
 10. Scovillain Froslass: Mega Scovillain
 11. Glimmora Salamence: Mega Glimmora, o Glimmora + Salamence
-12. Scovillain Froslass: Mega Froslass
+12. Froslass Balance: Mega Froslass (Salamence Froslass y demás; no es el mismo arquetipo que Scovillain)
 13. Floette Balance: Floette
 14. Otros
 

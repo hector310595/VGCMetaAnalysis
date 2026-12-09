@@ -1,0 +1,84 @@
+"""Prueba rápida de index.html con Playwright (Chromium sin ventana).
+
+    python3 scripts/probar.py              escritorio y celular
+    python3 scripts/probar.py --fotos      además guarda capturas en .prueba/
+
+Revisa:
+  - que no haya pageerror ni errores de consola
+  - que diga "Actualizado al …" y que el resumen muestre equipos y torneos
+  - que cada pestaña y subsección se abra con contenido y sin errores
+  - en celular (390 px): que la página no tenga scroll horizontal
+Sale con código 1 si algo falla.
+
+Requiere una vez: python -m pip install playwright && python -m playwright install chromium
+"""
+import os, pathlib, re, sys, time
+from playwright.sync_api import sync_playwright
+
+R = pathlib.Path(__file__).resolve().parent.parent
+URL = (R / 'index.html').as_uri()
+FOTOS = '--fotos' in sys.argv
+OUT = R / '.prueba'
+
+
+def probar(pw, nombre, viewport, movil):
+    fallas, errores = [], []
+    b = pw.chromium.launch()
+    ctx = b.new_context(viewport=viewport, is_mobile=movil, has_touch=movil, device_scale_factor=2 if movil else 1)
+    pg = ctx.new_page()
+    pg.on('pageerror', lambda e: errores.append(f'pageerror: {e}'))
+    pg.on('console', lambda m: m.type == 'error' and errores.append(f'console: {m.text}'))
+    t0 = time.time()
+    pg.goto(URL)
+    try:
+        pg.wait_for_function("(document.getElementById('upd')||{}).textContent?.startsWith('Actualizado al')", timeout=20000)
+    except Exception:
+        fallas.append('no aparece "Actualizado al …"')
+    carga = time.time() - t0
+    upd = pg.text_content('#upd') or ''
+    lede = re.sub(r'\s+', ' ', pg.text_content('#lede') or '')
+    m = re.search(r'(\d+) equipos.*?(\d+) torneos', lede)
+    if not m:
+        fallas.append(f'resumen sin equipos/torneos: "{lede[:80]}"')
+
+    def scroll_h():
+        return pg.evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth')
+
+    vistas = 0
+    for grupo in pg.eval_on_selector_all('#tabs button', 'bs => bs.map(b => b.dataset.group)'):
+        pg.click(f'#tabs button[data-group="{grupo}"]')
+        pg.wait_for_timeout(150)
+        subs = pg.eval_on_selector_all('#subtabs button', 'bs => bs.map((b, i) => i)') or [None]
+        for i in subs:
+            if i is not None:
+                pg.locator('#subtabs button').nth(i).click()
+                pg.wait_for_timeout(150)
+            sec = pg.locator('section.pg:not([hidden])')
+            sid = sec.first.get_attribute('id') if sec.count() else None
+            txt = sec.first.inner_text() if sec.count() else ''
+            vistas += 1
+            if not sid or len(txt.strip()) < 40:
+                fallas.append(f'{grupo}/{i}: sección vacía ({sid})')
+            if movil and scroll_h() > 1:
+                fallas.append(f'{grupo}/{sid}: scroll horizontal de {scroll_h()} px')
+            if FOTOS:
+                OUT.mkdir(exist_ok=True)
+                pg.screenshot(path=str(OUT / f'{nombre}-{sid}.png'), full_page=False)
+    b.close()
+    fallas += errores
+    estado = 'OK' if not fallas else 'FALLA'
+    print(f'[{nombre}] {estado} · {upd} · {m.group(1) if m else "?"} equipos, {m.group(2) if m else "?"} torneos · '
+          f'{vistas} vistas · carga {carga:.1f} s')
+    for f in fallas[:30]:
+        print('   -', f)
+    return not fallas
+
+
+if __name__ == '__main__':
+    if not (R / 'index.html').exists():
+        sys.exit('Falta index.html: corre antes python3 scripts/build.py')
+    print(f'index.html: {os.path.getsize(R / "index.html") // 1024} KB')
+    with sync_playwright() as pw:
+        ok = probar(pw, 'escritorio', {'width': 1280, 'height': 900}, False)
+        ok = probar(pw, 'celular', {'width': 390, 'height': 844}, True) and ok
+    sys.exit(0 if ok else 1)

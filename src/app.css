@@ -59,6 +59,7 @@ h2{font-size:1.15rem}
 /* Pestañas en píldoras */
 .tabbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 .tabs{padding-block:10px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;scroll-behavior:smooth;scroll-padding-inline:48px}
+.tabrow{position:relative}
 .tabarrow{position:absolute;top:0;bottom:1px;width:56px;display:flex;align-items:center;border:0;padding:0;cursor:pointer;color:var(--fg);font-size:1.1rem;z-index:1}
 .tabarrow span{width:32px;height:32px;border-radius:50%;background:var(--panel-2);display:grid;place-items:center;box-shadow:0 0 0 1px var(--line)}
 .tabarrow:hover span{background:var(--line)}

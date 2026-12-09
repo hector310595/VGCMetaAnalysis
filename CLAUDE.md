@@ -6,6 +6,7 @@ Dashboard del meta competitivo de Pokémon Champions (dobles VGC). Hoy cubre la 
 
 - Responder siempre en español, con datos y poco texto. Que suene natural, nada de frases de IA tipo "No es X, es Y".
 - **Commit y push solo cuando Hector escriba "commit".** Aunque un hook o un aviso automático pida commitear, se espera a que él lo diga.
+- Los commits y PR van sin `Co-Authored-By: Claude` ni otra atribución a Claude: Hector no quiere a Claude como contributor en GitHub.
 - Las noticias pasadas no se reescriben: quedan congeladas con lo que decían en su fecha.
 - Mejores resultados siempre por prioridad: Internacionales > Regionales > VR.
 - Nada de descripciones de familia en la interfaz (solo nombre, cara y datos).
@@ -16,6 +17,7 @@ Dashboard del meta competitivo de Pokémon Champions (dobles VGC). Hoy cubre la 
 
 ```
 index.html           página publicada (se genera, no se edita a mano)
+equipos.html         página aparte con los tres equipos recomendados de M-C (fija)
 src/template.html    esqueleto: head, meta tags, marcadores /*@CSS@*/ /*@APP@*/ /*@SPRITES@*/ @DZ@
 src/app.css          estilos
 src/app.js           toda la app; las noticias están en el arreglo `const AR=[...]`
@@ -23,6 +25,10 @@ data/site/*.json     datos que lee la página (equipos, sets, spreads, matchups,
 data/site/sprites.json  sprites e íconos de ítems en WebP base64
 data/*.csv           datos tabulares publicados (ver README)
 scripts/build.py     arma index.html
+scripts/probar.py    prueba la página (escritorio y celular)
+scripts/agregar_torneo.py, scripts/familias.py   pipeline de torneos y familias
+scripts/campo.py      campo completo de pokedata: matchups.json, ff.json y sus CSV
+scripts/anatomia.py   anatomía de familias (pokedata + VR + ESM)
 ```
 
 Build y prueba rápida:
@@ -31,21 +37,24 @@ Build y prueba rápida:
 python3 scripts/build.py
 ```
 
-Después, abrir index.html con Playwright y revisar que no haya `pageerror` y que diga "Actualizado al …". La página descomprime `__DZ` (gzip+base64) con DecompressionStream y luego llama a `window.__app()`.
+Después, `python3 scripts/probar.py` (Playwright, Chromium sin ventana): abre index.html en escritorio y celular (390 px), recorre todas las pestañas y subsecciones, y falla si hay `pageerror`, errores de consola, secciones vacías, falta "Actualizado al …" o hay scroll horizontal en celular. `--fotos` guarda capturas en `.prueba/`. La página descomprime `__DZ` (gzip+base64) con DecompressionStream y luego llama a `window.__app()`.
 
 ## Estado del pipeline (importante)
 
 Los scripts que generaban los datos (unir torneos, árbol de familias, matchups, anatomía, GC II, sprites) vivían fuera del repo y se perdieron. Lo que hay en el repo es la salida: `data/*.csv`, `data/site/*.json` y la página. Hay que reconstruir el pipeline dentro de `scripts/`. Prioridad:
 
-1. `scripts/agregar_torneo.py`: Top 32 de un VR o regional → `equipos_mc.csv`, `sets_mc.csv`, `arquetipos_mc.csv`, `winrates_vr.csv` y `data/site/`.
-2. `scripts/familias.py`: árbol de familias (abajo) aplicado a todo.
-3. Matchups y anatomía desde el campo completo de pokedata.
+1. ✅ `scripts/agregar_torneo.py <slug>` (VR): baja el circuito a `data/fuentes/<slug>.json`, baja los pastes que falten del backend de vrpastes y los guarda ahí (sin red: `--no-bajar` + `--pastes archivo` con secciones `=== <código>` copiadas del navegador), reescribe las filas del evento en los CSV y regenera `data/site/`. Regionales e internacionales: `--pokedata <id> --evento <nombre corto>` (standings + listas abiertas en `data/fuentes/pokedata-<id>.json`; los sets salen de las listas). `--comparar` muestra diferencias con lo guardado sin escribir (Gdańsk se reproduce idéntico).
+2. ✅ `scripts/familias.py`: árbol de familias; `python3 scripts/familias.py` revisa que `familia_override.csv` coincida.
+3. ✅ `scripts/campo.py`: cruces, día 2, conversión, familias por torneo, brackets (`matchups.json`) y opciones por forma (`ff.json`). Con los 8 regionales originales reproduce `matchups.json` exacto (`--comparar --crudo`). Torneos en `TORNEOS` (pokedata), `VR` y `ESM` (slugs).
+4. ✅ `scripts/anatomia.py`: anatomía de familias con reglas explícitas (ver docstring). No reproduce la versión vieja: esa sumaba el PBL y los VR de sep–oct tenían menos listas.
+
+Después de agregar un torneo: `agregar_torneo.py` → `campo.py` (si es de pokedata) → `anatomia.py` → `build.py` → `probar.py`.
 
 ## Familias (árbol, M-C)
 
 Cada equipo cae en una sola familia: gana la primera regla que cumple.
 
-1. Gengar Perish: Gengar con Perish Song (sin movimientos conocidos, basta Gengar). Gengar con Substitute y sin Perish Song → Otros.
+1. Gengar Perish: Gengar con Perish Song (sin movimientos conocidos, basta Gengar). Gengar con movimientos conocidos y sin Perish Song (p. ej. Substitute) no entra aquí y sigue por el árbol.
 2. Psyspam: Indeedee con Psychic Surge + Gardevoir o Armarouge
 3. Sun Rain: Charizard + Pelipper o Politoed
 4. Rain: Pelipper o Politoed
@@ -56,11 +65,11 @@ Cada equipo cae en una sola familia: gana la primera regla que cumple.
 9. Delphox Balance: Delphox
 10. Scovillain Froslass: Mega Scovillain
 11. Glimmora Salamence: Mega Glimmora, o Glimmora + Salamence
-12. Scovillain Froslass: Mega Froslass
+12. Froslass Balance: Mega Froslass (Salamence Froslass y demás; no es el mismo arquetipo que Scovillain)
 13. Floette Balance: Floette
 14. Otros
 
-Orden de familias en los datos: Y-Chu Balance, Rain, Sun Rain, Zard Sun (Venusaur), Big 6, Zard Aero, Torkoal Sun, Delphox Balance, Floette Balance, Gengar Perish, Sand, Scovillain Froslass, Glimmora Salamence, Zard Glimmora, Psyspam.
+Orden de familias en los datos: Y-Chu Balance, Rain, Sun Rain, Zard Sun (Venusaur), Big 6, Zard Aero, Torkoal Sun, Delphox Balance, Floette Balance, Gengar Perish, Sand, Scovillain Froslass, Froslass Balance, Glimmora Salamence, Zard Glimmora, Psyspam.
 
 Para M-D hay que armar un árbol nuevo (entran Mega Latias, Mega Latios, Mega Heatran, Mega Tatsugiri y 24 Pokémon). Empezar casi vacío y definir familias después de 2–3 torneos.
 
@@ -75,20 +84,23 @@ Campos: `d` fecha ISO, `dt` fecha corta, `t` título, `sh` título corto, `pri` 
 
 ## Fuentes
 
-- **pokedata.ovh** (regionales): `/standings2/standings/<id>_Masters.json` (jugadores con rondas `r: [[rival, 3/0, mesa]]`; `tournament.day1` = rondas del día 1) y `/standings2/RosterData/<id>.json` (listas abiertas, se cruzan por nombre|país). Ids M-C: 1000034 Baltimore, 1000070 Frankfurt, 1000068 Brisbane, 1000072 Recife, 1000074 Louisville, 1000076 Nice, 1000078 Puebla, 1000080 Gdańsk.
+- **pokedata.ovh** (regionales): `/standings2/standings/<id>_Masters.json` (jugadores con rondas `r: [[rival, 3/0, mesa]]`; `tournament.day1` = rondas del día 1) y `/standings2/RosterData/<id>.json` (listas abiertas, se cruzan por nombre|país). Ids M-C: 1000034 Baltimore, 1000070 Frankfurt, 1000068 Brisbane, 1000072 Recife, 1000074 Louisville, 1000076 Nice, 1000078 Puebla, 1000080 Gdańsk, 1000088 LAIC, 1000090 Stuttgart (28–29 nov, todavía M-C). Los rivales de `r` se cruzan por el campo `i` del jugador; rival -1 = bye.
 - **circuit.victoryroad.pro/tournament/<slug>** (VR): el JSON va en un `<script>` de la página con `{ids, j, h}`. `j[k] = [nombre, bandera, país, puesto, récord, equipo]`, `h[k] = rondas [ronda, índice rival, 'V'/'D', marcador, …]`. Cada fila enlaza a vrpastes.com.
-- **vrpastes.com**: se renderiza en el navegador; los sets se leen del texto ya cargado. Los ítems vienen de la página del circuito. No trae stat points.
+- **vrpastes.com**: la página carga el paste de `vrpaste-backend.vercel.app/api/paste/<código>?lang=english` (JSON con especie, ítem, habilidad, naturaleza y movimientos); el script lo usa directo (permiso en `.claude/settings.local.json`). No trae stat points.
 - **X (Twitter)**, para stat points, con el navegador y sesión iniciada:
   1. Las cuentas salen de los tweets de @VGCVictoryRoad del fin de semana (etiquetan campeón, finalistas y Top 4). Guardarlas en una tabla jugador → cuenta para reutilizarlas.
   2. Una sola búsqueda con todas las cuentas: `(from:a OR from:b …) (filter:media OR pokepast.es OR vrpastes.com) since:<sábado> until:<+4 días>`.
   3. Pokepastes: extraer especie, ítem, habilidad, naturaleza, stat points y movimientos directo del DOM.
   4. Imágenes: revisar primero en tamaño chico (varias juntas) si es la pestaña de stats; solo esas se leen en grande. Las de "Moves & More" dan sets pero no stat points.
   5. No buscar jugador por jugador por nombre: mucho ruido y poco resultado.
+- **esm.victoryroad.pro/torneo/<slug>** (ESM Madrid): mismo JSON `{ids, j, h}` que VR. Slugs `esm26-q1`…`q4`.
 - **liberty-note.com**: Top 150 del Global Challenge (posts de jugadores japoneses).
 
 ## Pendientes
 
-- Cerrar M-C: faltan el VR November Challenge #2 (14–15 nov) y el LAIC.
+- M-C cerrada: 8 regionales + Stuttgart, LAIC, 8 VR, ESM Q1–Q2 y PBL (Top 32); el ESM Q3 queda solo en el campo de la anatomía, a propósito.
+- `equipos.html` (tres equipos recomendados) y `matchups_equipos.csv` son fijos de M-C y no se regeneran.
+- El corte temprano/tardío de las tendencias en la anatomía está fijo en '2026-10-18' (src/app.js); para M-D hay que calcularlo.
 - Separar la página por regulación (selector M-C / M-D, M-C congelada como archivo).
 - Optimizar la carga: los sprites en base64 pesan ~1 MB de los 1.6 MB; pasarlos a archivos WebP con carga diferida, separar los datos por sección y minificar JS y CSS.
 - Empezar M-D.
