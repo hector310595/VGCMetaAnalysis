@@ -17,6 +17,10 @@ Dashboard interactivo con el meta de la Regulación M-C, construido a partir del
 
 Cualquier equipo se puede tocar para ver sus sets completos. Hay un buscador global (Pokémon, familia, jugador o torneo) y un glosario.
 
+## Cómo se arma
+
+La página se genera con `python3 scripts/build.py` a partir de `src/` (plantilla, estilos y código) y `data/site/` (datos en JSON). No se edita `index.html` a mano. Más detalles en `CLAUDE.md`.
+
 ## Cómo verlo
 
 Abre `index.html` en cualquier navegador; no hace falta cuenta ni instalar nada. Si GitHub Pages está activado, también se puede ver en `https://hector310595.github.io/VGCMetaAnalysis/`.
