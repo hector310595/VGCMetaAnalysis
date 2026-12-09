@@ -32,6 +32,7 @@ scripts/probar.py    prueba la página (escritorio y celular)
 scripts/agregar_torneo.py, scripts/familias.py   pipeline de torneos y familias
 scripts/campo.py      campo completo de pokedata: matchups.json, ff.json y sus CSV
 scripts/anatomia.py   anatomía de familias (pokedata + VR + ESM)
+scripts/sprites.py    sprites de Pokémon e ítems de cada regulación (baja de VR los que falten)
 ```
 
 Build y prueba rápida:
@@ -51,7 +52,7 @@ Los scripts que generaban los datos (unir torneos, árbol de familias, matchups,
 3. ✅ `scripts/campo.py`: cruces, día 2, conversión, familias por torneo, brackets (`matchups.json`) y opciones por forma (`ff.json`). Con los 8 regionales originales reproduce `matchups.json` exacto (`--comparar --crudo`). Torneos en `TORNEOS` (pokedata), `VR` y `ESM` (slugs).
 4. ✅ `scripts/anatomia.py`: anatomía de familias con reglas explícitas (ver docstring). No reproduce la versión vieja: esa sumaba el PBL y los VR de sep–oct tenían menos listas.
 
-Después de agregar un torneo: `agregar_torneo.py` → `campo.py` (si es de pokedata) → `anatomia.py` → `build.py` → `probar.py`. Todos los scripts de datos aceptan `--reg mc|md` (por defecto md); los torneos de cada regulación están en `_TORNEOS`, `_VR` y `_ESM` de campo.py y el árbol en familias.py (`familia_mc`; `familia_md` todavía manda todo a Otros).
+Después de agregar un torneo: `agregar_torneo.py` → `campo.py` (si es de pokedata) → `anatomia.py` → `sprites.py` (si hay Pokémon o ítems nuevos) → `build.py` → `probar.py`. Todos los scripts de datos aceptan `--reg mc|md` (por defecto md); los torneos de cada regulación están en `_TORNEOS`, `_VR` y `_ESM` de campo.py y el árbol en familias.py (`familia_mc`; `familia_md` todavía manda todo a Otros).
 
 ## Familias (árbol, M-C)
 
@@ -104,6 +105,12 @@ Campos: `d` fecha ISO, `dt` fecha corta, `t` título, `sh` título corto, `pri` 
 - M-C cerrada: 8 regionales + Stuttgart, Las Vegas, LAIC, 8 VR, ESM Q1–Q2 y PBL (Top 32); el ESM Q3 queda solo en el campo de la anatomía, a propósito.
 - `equipos.html` (tres equipos recomendados) y `matchups_equipos.csv` son fijos de M-C y no se regeneran.
 - El corte temprano/tardío de las tendencias en la anatomía está fijo en '2026-10-18' (src/app.js); para M-D hay que calcularlo.
-- M-D: la página md.html aparece sola cuando data/md/site tenga datos; falta revisar textos fijos de M-C en app.js ("desde el 13 sep", opción "Desde el 1 de octubre", noticias en `AR` comunes a ambas páginas).
+- M-D lista para el primer torneo (probado con un VR de prueba que después se borró):
+  - `agregar_torneo.py <slug>` (sin `--reg`, va a M-D) crea `data/md/site/`; `build.py` arma `md.html` y la portada pasa a M-D sola.
+  - Registrar cada torneo en `_TORNEOS['md']`, `_VR['md']` o `_ESM['md']` de campo.py para que entre al campo y la anatomía.
+  - `sprites.py` baja de VR los sprites de Pokémon e ítems nuevos (Mega Latias, Latios, Heatran, Tatsugiri…).
+  - Noticias de M-D: agregar `reg:'md'` a cada una; las que no lo dicen son de M-C.
+  - Spreads, ladder y GC de M-D salen vacíos hasta que haya datos (build.py usa las columnas de M-C).
+  - El periodo "Desde el…" y el corte de la anatomía se calculan en la mitad de las semanas de M-D (en M-C quedan fijos).
 - Optimizar la carga: los sprites en base64 pesan ~1 MB de los 1.6 MB; pasarlos a archivos WebP con carga diferida, separar los datos por sección y minificar JS y CSS.
 - Empezar M-D.

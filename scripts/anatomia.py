@@ -339,7 +339,7 @@ def main():
                     'vs_resto_pts', 'p_valor', 'senal', 'suele_ir_con', 'casi_nunca_con', 'mejor_contra', 'peor_contra'])
         w.writerows(filas)
     print(f'anatomia.json: {len(out)} familias, {sum(x["all"]["k"] for x in out)} equipos, '
-          f'{len({t["ev"] for t in T})} torneos, semanas {out[0]["wk"][0]} – {out[0]["wk"][-1]}')
+          f'{len({t["ev"] for t in T})} torneos' + (f', semanas {out[0]["wk"][0]} – {out[0]["wk"][-1]}' if out else ''))
 
 
 if __name__ == '__main__':

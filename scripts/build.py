@@ -17,7 +17,20 @@ rd = lambda p: open(os.path.join(R, p), encoding='utf-8').read()
 
 # en orden cronológico; la última con datos es la portada
 REGS = [('mc', 'M-C'), ('md', 'M-D')]
-con_datos = [(r, n) for r, n in REGS if os.path.exists(os.path.join(R, 'data', r, 'site', '_orden.json'))]
+# una regulación tiene página cuando ya tiene equipos (agregar_torneo.py escribe data/<reg>/site/equipos.json)
+con_datos = [(r, n) for r, n in REGS if os.path.exists(os.path.join(R, 'data', r, 'site', 'equipos.json'))]
+ORDEN = json.loads(rd('data/mc/site/_orden.json'))
+
+
+def cargar(reg, k):
+    """JSON de la regulación; si todavía no existe (spreads, ladder, GC…), la tabla vacía con las columnas de M-C."""
+    p = f'data/{reg}/site/{k}.json'
+    if os.path.exists(os.path.join(R, p)):
+        return json.loads(rd(p))
+    m = json.loads(rd(f'data/mc/site/{k}.json'))
+    if isinstance(m, dict) and '_c' in m:
+        return {'_c': m['_c'], '_r': []}
+    return type(m)()
 assert con_datos, 'no hay datos en data/<reg>/site'
 portada = con_datos[-1][0]
 
@@ -35,8 +48,7 @@ def selector(actual):
 
 
 for reg, nombre in con_datos:
-    orden = json.loads(rd(f'data/{reg}/site/_orden.json'))
-    datos = {k: json.loads(rd(f'data/{reg}/site/{k}.json')) for k in orden}
+    datos = {k: cargar(reg, k) for k in ORDEN}
     dz = base64.b64encode(gzip.compress(json.dumps(datos, ensure_ascii=False, separators=(',', ':')).encode('utf-8'),
                                         9, mtime=0)).decode()
     html = (rd('src/template.html')
@@ -44,6 +56,7 @@ for reg, nombre in con_datos:
             .replace('/*@APP@*/', rd('src/app.js'), 1)
             .replace('/*@SPRITES@*/', rd(f'data/{reg}/site/sprites.json'), 1)
             .replace('@REGSEL@', selector(reg), 1)
+            .replace('@REGID@', reg)
             .replace('@REG@', nombre)
             .replace('@DZ@', dz, 1))
     assert '/*@' not in html.split('</head>')[0] and '@DZ@' not in html and '@REG' not in html.split('<script')[0]
@@ -51,5 +64,8 @@ for reg, nombre in con_datos:
         f.write(html)
     print(f'{reg}.html: {len(html.encode()) // 1024} KB')
 
+for r, _ in REGS:  # páginas viejas de regulaciones que ya no tienen datos
+    if r not in dict(con_datos) and os.path.exists(os.path.join(R, f'{r}.html')):
+        os.remove(os.path.join(R, f'{r}.html'))
 shutil.copyfile(os.path.join(R, f'{portada}.html'), os.path.join(R, 'index.html'))
 print(f'index.html = {portada}.html')

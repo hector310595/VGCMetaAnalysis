@@ -38,7 +38,7 @@ def probar(pw, nombre, viewport, movil):
     carga = time.time() - t0
     upd = pg.text_content('#upd') or ''
     lede = re.sub(r'\s+', ' ', pg.text_content('#lede') or '')
-    m = re.search(r'(\d+) equipos.*?(\d+) torneos', lede)
+    m = re.search(r'(\d+) equipos.*?(\d+) torneos?', lede)
     if not m:
         fallas.append(f'resumen sin equipos/torneos: "{lede[:80]}"')
 

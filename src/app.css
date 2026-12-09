@@ -648,3 +648,6 @@ h2{font-size:1.15rem}
 .gcr .team img{width:30px;height:30px}.gcr .gcs{color:var(--accent);font-family:var(--f-body)}.gcr .gcf{font-size:var(--fs-sm);color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gcr .gcl{font-size:var(--fs-sm);white-space:nowrap}
 @media (max-width:620px){.gcr{grid-template-columns:2.2rem minmax(0,1fr) auto;grid-template-areas:'p n l' 't t t' 'f f f'}.gcr .gcp{grid-area:p}.gcr .gcn{grid-area:n}.gcr .gcl{grid-area:l}.gcr .team{grid-area:t}.gcr .gcf{grid-area:f}}
 .mxmode{display:flex;gap:6px;flex-wrap:wrap;margin:-2px 0 10px}.mxmode .fchip{padding:4px 12px}
+
+/* bloques del resumen sin contenido (p. ej. al empezar una regulación) */
+#p-resumen .card:has(> .rows:empty),#p-resumen .card.vacia{display:none}

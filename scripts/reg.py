@@ -22,3 +22,6 @@ def D(*p):
     if p and p[0] == 'fuentes':
         return os.path.join(R, 'data', *p)
     return os.path.join(R, 'data', REG, *p)
+
+
+os.makedirs(os.path.join(R, 'data', REG, 'site'), exist_ok=True)  # la primera vez que se carga un torneo
