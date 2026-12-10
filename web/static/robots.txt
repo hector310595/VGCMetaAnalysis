@@ -1,3 +1,5 @@
 # allow crawling everything by default
 User-agent: *
 Disallow:
+
+Sitemap: https://hector310595.github.io/VGCMetaAnalysis/sitemap.xml

@@ -1,7 +1,7 @@
 <script lang="ts">
 	/* Líneas por fin de semana (uso o sets), con etiqueta al final de cada una. */
 	import { usarMeta } from '#lib/contexto.ts';
-	import { disp, fmtDate, megaLabel, pct } from '#lib/meta/formato.ts';
+	import { disp, megaLabel, pct } from '#lib/meta/formato.ts';
 	import { COLORS, type FilaSem } from '#lib/meta/tendencias.ts';
 	import { mostrarTip, ocultarTip } from './tip.ts';
 	let { rows, names, id }: { rows: FilaSem[]; names: string[]; id: string } = $props();
@@ -29,7 +29,7 @@
 			if (!pts.length) return;
 			series.push({
 				n, col, d: pts.map((p, k) => (k ? 'L' : 'M') + xs(p.i).toFixed(1) + ' ' + ys(p.v).toFixed(1)).join(' '),
-				pts: pts.map((p, k) => ({ x: xs(p.i), y: ys(p.v), r: k === pts.length - 1 ? 5 : 3.5, tip: fmtDate(p.w) + ' · ' + disp(n) + ': ' + pct(p.v) + ' (' + p.eq + ' de ' + p.tot + ')' }))
+				pts: pts.map((p, k) => ({ x: xs(p.i), y: ys(p.v), r: k === pts.length - 1 ? 5 : 3.5, tip: M.fmtSem(p.w) + ' · ' + disp(n) + ': ' + pct(p.v) + ' (' + p.eq + ' de ' + p.tot + ')' }))
 			});
 			const u = pts[pts.length - 1];
 			ends.push({ n, col, y: ys(u.v), v: u.v });
@@ -48,7 +48,7 @@
 				<line x1={m.l} x2={W - m.r} y1={ys(v)} y2={ys(v)} stroke="var(--line)" stroke-width="1" />
 				<text x={m.l - 6} y={ys(v) + 4} text-anchor="end">{Math.round(v * 100)}%</text>
 			{/each}
-			{#each g.xt as { w, i } (w)}<text x={xs(i)} y={H - 6} text-anchor="middle">{fmtDate(w)}</text>{/each}
+			{#each g.xt as { w, i } (w)}<text x={xs(i)} y={H - 6} text-anchor="middle">{M.fmtSem(w)}</text>{/each}
 			{#each g.series as s (s.n)}
 				<path d={s.d} fill="none" stroke={s.col} stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" />
 				{#each s.pts as p, k (k)}

@@ -41,6 +41,19 @@ export function crearMeta(D: DatosCrudos, reg: string, periodo: Periodo) {
 	/** primera semana de "reciente" (las 2 últimas) */
 	const RECW = WKS0.length >= 3 ? WKS0[WKS0.length - 2] : WKS0[WKS0.length - 1] || INI;
 	const isRec = (d: string) => weekKey(d) >= RECW;
+	/** primer día de "reciente" (lunes de RECW) */
+	const RECINI = daysBack(6, RECW);
+	const RECTXT = WKS0.length >= 3 ? 'últimas 2 semanas' : 'última semana';
+	/** semana de una serie como se muestra: la última no pasa del último dato (si no, sale una fecha futura) */
+	const fmtSem = (w: string) => fmtDate(w > REF ? REF : w);
+	/** Ventanas de las tendencias (temprana vs. tardía). M-C: fijas (septiembre vs. desde el 18 oct; tests 5 / 12 oct).
+	 *  Las demás: todo lo anterior a la ventana reciente frente a la ventana reciente. */
+	const VT = reg === 'mc'
+		? { temp: (w: string) => w <= '2026-10-04', tard: (w: string) => w >= '2026-10-18', antes: (d: string) => d <= '2026-10-05', despues: (d: string) => d >= '2026-10-12',
+			corte: '2026-10-01', r1: '2026-10-01', r2: '2026-10-12', txtTemp: 'Septiembre (13–27 sep)', txtTard: '' }
+		: { temp: (w: string) => w < RECW, tard: (w: string) => w >= RECW, antes: (d: string) => d < RECINI, despues: (d: string) => d >= RECINI,
+			corte: RECINI, r1: WKS0[Math.floor(WKS0.length / 2)] || RECW, r2: RECW,
+			txtTemp: 'Del ' + fmtDate(INI) + ' al ' + fmtDate(daysBack(1, RECINI)), txtTard: (WKS0.length >= 3 ? 'las ' : 'la ') + RECTXT + ' (desde el ' + fmtDate(RECINI) + ')' };
 
 	/* ---------- periodo ---------- */
 	const PCUT = (() => {
@@ -225,7 +238,7 @@ export function crearMeta(D: DatosCrudos, reg: string, periodo: Periodo) {
 		});
 		return Object.values(g)
 			.map((o) => {
-				const antes = o.antes_e / antesTotal, reciente = (o.prev + o.last) / 2;
+				const antes = o.antes_e / antesTotal, reciente = PREV >= RECW ? (o.prev + o.last) / 2 : o.last;
 				return { nombre: o.nombre, tipo: o.tipo, antes, prev: o.prev, last: o.last, reciente, cambio: reciente - antes };
 			})
 			.filter((o) => Math.max(o.antes, o.reciente) >= 0.06);
@@ -339,8 +352,8 @@ export function crearMeta(D: DatosCrudos, reg: string, periodo: Periodo) {
 		const { rows, has } = testSrc(x);
 		const cut = x.cut;
 		type F = (typeof rows)[number];
-		const bef = cut ? (o: F) => o.d < cut : (o: F) => o.d <= '2026-10-05';
-		const aft0 = cut ? (o: F) => o.d >= cut : (o: F) => o.d >= '2026-10-12';
+		const bef = cut ? (o: F) => o.d < cut : (o: F) => VT.antes(o.d);
+		const aft0 = cut ? (o: F) => o.d >= cut : (o: F) => VT.despues(o.d);
 		const aft = (o: F) => aft0(o) && (!end || o.d <= end);
 		const A = rows.filter(bef), B = rows.filter(aft);
 		const ka = A.filter(has).length, kb = B.filter(has).length;
@@ -400,7 +413,7 @@ export function crearMeta(D: DatosCrudos, reg: string, periodo: Periodo) {
 	const CAMPO = reg === 'mdl' ? 'los torneos de Limitless' : 'los regionales y el LAIC';
 
 	return {
-		reg, CAMPO, periodo, REF, INI, MID, RECW, PCUT, WKS0, WEEKS, SPREF, SPCUT, SPW, SPd, formName, ff, torneosCampo, ladder, mx, CORTE_ANAT, W2, WLAB,
+		reg, CAMPO, periodo, REF, INI, MID, RECW, RECINI, RECTXT, VT, fmtSem, PCUT, WKS0, WEEKS, SPREF, SPCUT, SPW, SPd, formName, ff, torneosCampo, ladder, mx, CORTE_ANAT, W2, WLAB,
 		E0, E, S0, S, WR, SPd0, AQ, AQA, anatomia, CORE,
 		sprite, itemSprite, megaLabel, cmpRes, formOf, isRec, FORM, WR0,
 		uso, megas, indice, rank, FORM_A, semana, tend, ARQW, campeones,

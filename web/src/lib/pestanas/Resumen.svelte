@@ -44,14 +44,14 @@
 		{@render tile('Familia mejor posicionada', arqName(f.arquetipo), M.FORM_A(f.arquetipo), () => ir.familia(f.arquetipo), '', s1)}
 	{/if}
 	{#if R.sube && R.baja}
-		{#snippet s2()}{pct0(R.sube!.old)} → <b>{pct0(R.sube!.rec)}</b> del Top 32<br /><span class="muted">últimas 2 semanas vs. antes</span>{/snippet}
+		{#snippet s2()}{pct0(R.sube!.old)} → <b>{pct0(R.sube!.rec)}</b> del Top 32<br /><span class="muted">{M.RECTXT} vs. antes</span>{/snippet}
 		{@render tile('Familia que más sube', arqName(R.sube.a), M.FORM_A(R.sube.a), () => ir.familia(R.sube!.a), 'up', s2)}
-		{#snippet s3()}{pct0(R.baja!.old)} → <b>{pct0(R.baja!.rec)}</b> del Top 32<br /><span class="muted">últimas 2 semanas vs. antes</span>{/snippet}
+		{#snippet s3()}{pct0(R.baja!.old)} → <b>{pct0(R.baja!.rec)}</b> del Top 32<br /><span class="muted">{M.RECTXT} vs. antes</span>{/snippet}
 		{@render tile('Familia que más baja', arqName(R.baja.a), M.FORM_A(R.baja.a), () => ir.familia(R.baja!.a), 'down', s3)}
 	{/if}
 	{#if R.megaMomento}
 		{@const m = R.megaMomento}
-		{#snippet s4()}{pct0(m.reciente)} de los equipos<br /><span class="muted">últimas 2 semanas</span>{/snippet}
+		{#snippet s4()}{pct0(m.reciente)} de los equipos<br /><span class="muted">{M.RECTXT}</span>{/snippet}
 		{@render tile('Mega del momento', megaLabel(m.nombre), m.nombre, () => ir.pokemon(m.nombre), '', s4)}
 	{/if}
 	{#if R.campeon}
@@ -82,11 +82,11 @@
 <div class="grid">
 	{#each [['Pokémon que suben', R.suben, 'sum-up'], ['Pokémon que bajan', R.bajan, 'sum-down']] as const as [titulo, filas, id] (id)}
 		<Tarjeta {titulo} pestana="resumen">
-			<p class="note">% de equipos del Top 32 · antes → últimas 2 semanas</p>
+			<p class="note">% de equipos del Top 32 · antes → {M.RECTXT}</p>
 			<div class="rows" {id}>
 				{#each filas as o (o.nombre)}
 					<Fila n={o.nombre} barras={[[(o.reciente / 0.5) * 100]]}
-						title="{disp(o.nombre)}: antes {pct(o.antes)} → últimas 2 semanas {pct(o.reciente)}">
+						title="{disp(o.nombre)}: antes {pct(o.antes)} → {M.RECTXT} {pct(o.reciente)}">
 						{#snippet valor()}
 							<b class={o.cambio > 0 ? 'pos' : 'neg'}>{o.cambio > 0 ? '▲ +' : '▼ '}{Math.round(o.cambio * 100)}</b>
 							· {pct0(o.antes)} → {pct0(o.reciente)}

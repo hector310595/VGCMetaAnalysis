@@ -9,6 +9,7 @@
 	import { asset, resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import regs from '#lib/generated/regs.json';
+	import { SITIO } from '#lib/rutas.ts';
 
 	type Archivo = Parameters<typeof asset>[0];
 	const archivo = (p: string) => asset(p as Archivo);
@@ -16,6 +17,7 @@
 	let { reg, portada = false }: { reg: string; portada?: boolean } = $props();
 
 	const nombre = $derived(regs.todas.find((r) => r.id === reg)?.nombre ?? reg);
+	const fuentes = $derived(reg === 'mdl' ? 'torneos online de Limitless con 64 o más jugadores' : 'regionales, internacionales, VR Challenges y ESM Madrid');
 	/** selector de regulación: enlace a las que tienen datos */
 	const lista = $derived(
 		regs.todas.map((r) => ({
@@ -60,13 +62,14 @@
 
 <svelte:head>
 	<title>Meta de Pokémon Champions · {nombre}</title>
-	<meta name="description" content="Meta de la Regulación {nombre} de Pokémon Champions: familias, matchups, sets, stat points y tendencias del Top 32 de regionales, VR Challenges y ESM Madrid." />
+	<meta name="description" content="Meta de la Regulación {nombre} de Pokémon Champions: familias, matchups, sets, stat points y tendencias del Top 32 de {fuentes}." />
 	<meta property="og:type" content="website" />
 	<meta property="og:title" content="Meta de Pokémon Champions · Regulación {nombre}" />
-	<meta property="og:description" content="Familias, matchups, sets, stat points y tendencias del Top 32 de regionales, VR Challenges y ESM." />
+	<meta property="og:description" content="Familias, matchups, sets, stat points y tendencias del Top 32 de {fuentes}." />
 	<meta property="og:image" content="https://raw.githubusercontent.com/hector310595/VGCMetaAnalysis/main/og.png" />
 	<meta name="twitter:card" content="summary_large_image" />
-	{#if !portada}<link rel="canonical" href={page.url.pathname} />{/if}
+	<meta property="og:url" content={SITIO + page.url.pathname} />
+	{#if !portada}<link rel="canonical" href={SITIO + page.url.pathname} />{/if}
 </svelte:head>
 
 {#if error}<p class="note" style="text-align:center;margin:24px">{error}</p>

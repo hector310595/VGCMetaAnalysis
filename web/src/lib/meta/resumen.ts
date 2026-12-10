@@ -33,7 +33,7 @@ export function resumen(M: Meta) {
 			const xs = v.filter((x, i): x is number => x != null && f(M.WEEKS[i]));
 			return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null;
 		};
-		const A = win((w) => w < '2026-10-01'), B = win((w) => w >= '2026-10-01' && w < '2026-10-12'), Cc = win((w) => w >= '2026-10-12');
+		const { r1, r2 } = M.VT, A = win((w) => w < r1), B = win((w) => w >= r1 && w < r2), Cc = win((w) => w >= r2);
 		if (Cc == null || (A == null && B == null)) return 0;
 		const a = A == null ? B! : A, b = B == null ? a : B;
 		const d1 = Math.abs(b - a), d2 = Math.abs(Cc - b);

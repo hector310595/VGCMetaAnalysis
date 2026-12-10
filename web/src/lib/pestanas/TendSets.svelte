@@ -5,7 +5,7 @@
 	import Tarjeta from '#lib/ui/Tarjeta.svelte';
 	import Recorte from '#lib/ui/Recorte.svelte';
 	import { usarMeta } from '#lib/contexto.ts';
-	import { fmtDate, pct0 } from '#lib/meta/formato.ts';
+	import { pct0 } from '#lib/meta/formato.ts';
 	import { cambiosFuertes, COLORS, conteoSpreads, nSemana, pfmt, setOpts, setRows, SPRF, sprRows, type Cambio } from '#lib/meta/tendencias.ts';
 
 	const M = usarMeta();
@@ -41,7 +41,7 @@
 	const nW = $derived(nSemana(M, p, isS));
 	const pocos = $derived(M.WEEKS.filter((w) => nW(w) < 6));
 	const evn = $derived(
-		(pocos.length ? 'Pocos datos: ' + pocos.map((w) => { const t = nW(w); return fmtDate(w) + (t ? ' (' + t + ')' : ' (sin datos)'); }).join(', ') : '') +
+		(pocos.length ? 'Pocos datos: ' + pocos.map((w) => { const t = nW(w); return M.fmtSem(w) + (t ? ' (' + t + ')' : ' (sin datos)'); }).join(', ') : '') +
 			(isS ? (pocos.length ? ' · ' : '') + 'Fuente: pastes públicos (VGCPastes y Victory Road).' : '')
 	);
 	/* al pasar de sets a spreads (o al revés) la lista cambia y se vuelve al primero */
@@ -76,9 +76,9 @@
 		{/snippet}
 	</Recorte>
 	<Lineas id="ch-ev" rows={rowsOf(sel)} names={sel} />
-	<p class="note mono" id="ev-n" title="{isS ? 'Spreads' : 'Sets'} por fin de semana: {M.WEEKS.map((w) => fmtDate(w) + ' ' + nW(w)).join(' · ')}">{evn}</p>
+	<p class="note mono" id="ev-n" title="{isS ? 'Spreads' : 'Sets'} por fin de semana: {M.WEEKS.map((w) => M.fmtSem(w) + ' ' + nW(w)).join(' · ')}">{evn}</p>
 	<h3 style="font-size:1rem;margin-top:6px">Los cambios más fuertes</h3>
-	<p class="note">Septiembre frente a los dos últimos fines de semana. Toca uno para verlo arriba.</p>
+	<p class="note">{M.reg === 'mc' ? 'Septiembre frente a los dos últimos fines de semana' : M.VT.txtTemp + ' frente a ' + M.VT.txtTard}. Toca uno para verlo arriba.</p>
 	<Recorte id="r-shift" clase="rows shift" n={6} lab="Ver todos" total={CAMBIOS.length}>
 		{#snippet hijo(i, oculto)}
 			{@const x = CAMBIOS[i]}

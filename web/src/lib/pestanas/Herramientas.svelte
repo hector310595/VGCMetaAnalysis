@@ -7,7 +7,8 @@
 	import { pct, pct0 } from '#lib/meta/formato.ts';
 	import type { Col } from '#lib/ui/tabla.ts';
 
-	const T = herramientas(usarMeta());
+	const M = usarMeta();
+	const T = herramientas(M);
 	type H = (typeof T)[number];
 	const cambios = T.filter((r) => Math.abs(r.cambio) >= 0.03).sort((a, b) => Math.abs(b.cambio) - Math.abs(a.cambio)).slice(0, 4);
 	const grupos = [...new Set(T.map((r) => r.grupo))].map((g) => ({ g, rs: T.filter((r) => r.grupo === g) }));
@@ -18,7 +19,7 @@
 {#snippet dch(r: H)}<span class="dchip {signo(r.cambio) || 'muted'}">{r.cambio > 0 ? '+' : r.cambio < 0 ? '−' : ''}{Math.abs(Math.round(r.cambio * 100))}</span>{/snippet}
 
 <Tarjeta titulo="Lo que más cambió" pestana="herramientas">
-	<p class="note">% de equipos del Top 32 que la llevan · antes → últimas 2 semanas.</p>
+	<p class="note">% de equipos del Top 32 que la llevan · antes → {M.RECTXT}.</p>
 	<div class="tchg" id="r-tchg">
 		{#each cambios as r (r.herramienta)}
 			<div class="tcard" title={r.como}>
@@ -33,14 +34,14 @@
 </Tarjeta>
 
 <Tarjeta titulo="Todas las herramientas" pestana="herramientas">
-	<p class="note">Ahora = últimas 2 semanas. La línea va semana a semana.</p>
+	<p class="note">Ahora = {M.RECTXT}. La línea va semana a semana.</p>
 	<div id="r-tools">
 		{#each grupos as { g, rs } (g)}
 			<div class="sub">{g}</div>
 			{#each rs as r (r.herramienta)}
 				<div class="trow">
 					<span class="nm" title={r.como}>{r.herramienta}</span>
-					<span class="tv" title="antes {pct0(r.antes)} → últimas 2 semanas {pct0(r.ahora)}"><b>{pct0(r.ahora)}</b> {@render dch(r)}</span>
+					<span class="tv" title="antes {pct0(r.antes)} → {M.RECTXT} {pct0(r.ahora)}"><b>{pct0(r.ahora)}</b> {@render dch(r)}</span>
 					<Spark vals={r.sem} />
 				</div>
 			{/each}

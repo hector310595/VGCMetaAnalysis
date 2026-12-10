@@ -339,16 +339,18 @@ def corto_lim(nombre):
                     for w in s.split()).replace('Metavgc', 'MetaVGC')
 
 
-def mons_lim(dl, habilidades=frozenset()):
-    """Lista de Limitless -> [{forma, item, mega, set}]; el id ya viene como forma ('arcanine-hisui')."""
+def mons_lim(dl, habilidades=frozenset(), canon=None):
+    """Lista de Limitless -> [{forma, item, mega, set}]; el id ya viene como forma ('arcanine-hisui').
+    canon: escritura más común de cada habilidad, naturaleza y movimiento ('U-Turn' -> 'U-turn')."""
+    c = (lambda x: (canon or {}).get(' '.join(x.split()).lower(), ' '.join(x.split())))
     out = []
     for m in dl or []:
         forma, item = titulo(m['id']), ' '.join(w[:1].upper() + w[1:] for w in (m.get('item') or '').split())
         if item in habilidades:
             item = ''  # habilidad escrita como ítem
         out.append({'forma': forma, 'item': item, 'mega': mega_de(forma, item),
-                    'set': {'ability': m.get('ability') or '', 'nature': m.get('nature') or '',
-                            'moves': [x for x in (m.get('attacks') or []) if x]}})
+                    'set': {'ability': c(m.get('ability') or ''), 'nature': c(m.get('nature') or ''),
+                            'moves': [c(x) for x in (m.get('attacks') or []) if x and x.strip()]}})
     return out
 
 
@@ -364,11 +366,18 @@ def desde_limitless(a):
     meta = {'evento': ev, 'nombre': T['name'].strip(), 'tier': a.tier or 'Limitless',
             'dia': T['date'][:10], 'att': len(P)}
     hab = set()  # habilidades vistas en todos los torneos de Limitless guardados
+    vistas = collections.Counter()  # escrituras de habilidades, naturalezas y movimientos
     for fn in [f for f in os.listdir(D('fuentes')) if f.startswith('limitless-')]:
         G = F if fn == f'limitless-{a.limitless}.json' else json.load(open(D('fuentes', fn), encoding='utf-8'))
-        hab |= {(m.get('ability') or '').strip() for p in G['jugadores'] for m in (p.get('decklist') or [])}
+        for m in (m for p in G['jugadores'] for m in (p.get('decklist') or [])):
+            hab.add(' '.join((m.get('ability') or '').split()))
+            vistas.update(' '.join(x.split()) for x in [m.get('ability') or '', m.get('nature') or '', *(m.get('attacks') or [])] if x and x.strip())
     hab.discard('')
-    mons = {p['player']: mons_lim(p.get('decklist'), hab) for p in P}
+    canon = {}
+    for x, n in vistas.most_common():
+        canon.setdefault(x.lower(), x)
+    hab |= {canon[h.lower()] for h in hab}
+    mons = {p['player']: mons_lim(p.get('decklist'), hab, canon) for p in P}
     top = [{'place': puesto[p['player']], 'name': p['name'], 'con_sets': bool(mons[p['player']]),
             'paste': f'https://play.limitlesstcg.com/tournament/{a.limitless}/player/{p["player"]}/teamlist',
             'mons': mons[p['player']]} for p in P[:a.top]]

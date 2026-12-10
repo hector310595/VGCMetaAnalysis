@@ -9,5 +9,5 @@
 	const reg = $derived(page.params.reg ?? regs.portada);
 </script>
 
-{#key reg}<Dashboard {reg} portada={!page.params.reg} />{/key}
-{@render children()}
+{#if page.error}{@render children()}{:else}{#key reg}<Dashboard {reg} portada={!page.params.reg} />{/key}
+{@render children()}{/if}

@@ -33,7 +33,8 @@
 		const nombres: { x: number; y: number; t: string; fs: number; few: boolean }[] = [];
 		orden.forEach(({ r, R, x, y }) => {
 			const nm = arqName(r.a), fs = narrow ? 10 : 11, tw = nm.length * fs * 0.58 + 4, th = fs + 3;
-			const cand = [[x - tw / 2, y + R / 2 + 3], [x - tw / 2, y - R / 2 - th - 3], [x + R / 2 + 4, y - th / 2], [x - R / 2 - 4 - tw, y - th / 2], [x - tw / 2, y + R / 2 + th + 4], [x - tw / 2, y - R / 2 - 2 * th - 4]];
+			const cand = [[x - tw / 2, y + R / 2 + 3], [x - tw / 2, y - R / 2 - th - 3], [x + R / 2 + 4, y - th / 2], [x - R / 2 - 4 - tw, y - th / 2], [x - tw / 2, y + R / 2 + th + 4], [x - tw / 2, y - R / 2 - 2 * th - 4],
+				[x + R / 2, y + R / 2 - 2], [x - R / 2 - tw, y + R / 2 - 2], [x + R / 2, y - R / 2 - th + 2], [x - R / 2 - tw, y - R / 2 - th + 2]]; // diagonales si no cabe al lado
 			const c = cand.map(([bx, by]) => ({ x: bx, y: by, w: tw, h: th })).find(free);
 			if (c) {
 				boxes.push(c);

@@ -120,7 +120,8 @@ Campos: `d` fecha ISO, `dt` fecha corta, `t` título, `sh` título corto, `pri` 
 ## Pendientes
 
 - M-C cerrada: 8 regionales + Stuttgart, Las Vegas, LAIC, 8 VR, ESM Q1–Q2 y PBL (Top 32); el ESM Q3 queda solo en el campo de la anatomía, a propósito.
-- El corte temprano/tardío de las tendencias en la anatomía está fijo en '2026-10-18' (web/src/lib/meta/core.ts); para M-D hay que calcularlo.
+- Ventanas de las tendencias (`VT` en web/src/lib/meta/core.ts): en M-C fijas (septiembre vs. desde el 18 oct); en las demás, todo lo anterior a la ventana reciente frente a la ventana reciente (`RECTXT`: últimas 2 semanas, o la última si hay menos de 3). Las semanas se rotulan con `fmtSem` (la última no pasa del último dato).
+- Página 404 (`routes/+error.svelte`, adapter con `fallback: '404.html'`) y `sitemap.xml` (`routes/sitemap.xml/+server.ts`, URLs con `SITIO` de rutas.ts y `BASE_PATH`).
 - M-D lista para el primer torneo (probado con un VR de prueba que después se borró):
   - `agregar_torneo.py <slug>` (sin `--reg`, va a M-D) crea `data/md/site/`; al armar web/ aparece `/md/` y la portada pasa a M-D sola.
   - `sprites.py` baja de VR los sprites de Pokémon e ítems nuevos (Mega Latias, Latios, Heatran, Tatsugiri…).

@@ -29,7 +29,7 @@
 
 {#snippet fila(r: T, oculto: boolean)}
 		<Fila clase={oculto ? 'clamped' : ''} n={r.nombre} label={megaLabel(r.nombre)} dv barras={[[(Math.abs(r.cambio) / mxc) * 50, r.cambio > 0 ? 'pos' : 'neg']]}
-			title="{disp(r.nombre)}: antes {pct(r.antes)}, {fmtDate(M.PREV)} {pct(r.prev)}, {fmtDate(M.LAST)} {pct(r.last)}">
+			title="{disp(r.nombre)}: antes {pct(r.antes)}, {M.PREV >= M.RECW ? M.fmtSem(M.PREV) + ' ' + pct(r.prev) + ', ' : ''}{M.fmtSem(M.LAST)} {pct(r.last)}">
 			{#snippet valor()}<span class={r.cambio > 0 ? 'pos' : 'neg'}>{spp(r.cambio)}</span>{' · ' + pct0(r.antes) + ' → ' + pct0(r.reciente)}{/snippet}
 		</Fila>
 {/snippet}
@@ -48,7 +48,7 @@
 </Tarjeta>
 <div class="grid">
 	<Tarjeta titulo="Suben" pestana="tend-uso">
-		<p class="note" id="tend-note-a">Septiembre (13–27 sep) frente a los dos últimos fines de semana ({fmtDate(M.PREV)} y {fmtDate(M.LAST)}).</p>
+		<p class="note" id="tend-note-a">{M.reg === 'mc' ? 'Septiembre (13–27 sep) frente a los dos últimos fines de semana (' + fmtDate(M.PREV) + ' y ' + fmtDate(M.LAST) + ')' : M.VT.txtTemp + ' frente a ' + M.VT.txtTard}.</p>
 		<Recorte id="r-sube" clase="rows" n={6} lab="Ver todos" total={sube.length}>{#snippet hijo(i, oculto)}{@render fila(sube[i], oculto)}{/snippet}</Recorte>
 	</Tarjeta>
 	<Tarjeta titulo="Bajan" pestana="tend-uso">

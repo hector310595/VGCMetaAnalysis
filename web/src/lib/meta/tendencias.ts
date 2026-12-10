@@ -10,7 +10,6 @@ export const COLORS = ['var(--accent)', 'var(--sun)', 'var(--up)', 'var(--tr)', 
 export type FilaSem = { semana: string; nombre: string; equipos: number; total: number; pct: number };
 
 type SetW = Meta['SETW'];
-const EARLY0 = (w: string) => w <= '2026-10-04', LATE0 = (w: string) => w >= '2026-10-18';
 
 export const pfmt = (p: number) => (p < 0.0001 ? '<0.01%' : p < 0.01 ? (p * 100).toFixed(2) + '%' : p < 0.1 ? (p * 100).toFixed(1) + '%' : Math.round(p * 100) + '%');
 
@@ -85,7 +84,7 @@ export function cambiosFuertes(M: Meta, SCNT: Record<string, number>): Cambio[] 
 			setOpts(p, k, M.SETF)
 				.filter(([nm]) => !(k === 'i' && esPiedra(nm)))
 				.forEach(([nm]) => {
-					const e = pooled(M, p, k, nm, EARLY0, M.SETF), l = pooled(M, p, k, nm, LATE0, M.SETF);
+					const e = pooled(M, p, k, nm, M.VT.temp, M.SETF), l = pooled(M, p, k, nm, M.VT.tard, M.SETF);
 					if (e.t >= 8 && l.t >= 8 && Math.abs(l.v - e.v) >= 0.25) out.push({ p, k, nm, e: e.v, l: l.v, et: e.t, lt: l.t, d: l.v - e.v });
 				})
 		)
@@ -99,7 +98,7 @@ export function cambiosFuertes(M: Meta, SCNT: Record<string, number>): Cambio[] 
 	Object.keys(SCNT).forEach((f) =>
 		SPRF.forEach((nm) => {
 			const rs = M.SPd0.filter((r) => r.forma === f && r.hp !== '');
-			const A = rs.filter((r) => spISO(r) <= '2026-10-05'), B = rs.filter((r) => spISO(r) >= '2026-10-12');
+			const A = rs.filter((r) => M.VT.antes(spISO(r))), B = rs.filter((r) => M.VT.despues(spISO(r)));
 			if (A.length < 8 || B.length < 8) return;
 			const ka = A.filter(sprHas[nm]).length, kb = B.filter(sprHas[nm]).length, e = ka / A.length, l = kb / B.length, pv = fisher(ka, A.length - ka, kb, B.length - kb);
 			if (Math.abs(l - e) >= 0.25 && pv < 0.05) add.push({ p: f, k: 's', nm, e, l, et: A.length, lt: B.length, d: l - e, pv });
@@ -112,8 +111,8 @@ export function cambiosFuertes(M: Meta, SCNT: Record<string, number>): Cambio[] 
 /** Proporción temprana y tardía de una serie (lo que se lee como "antes → ahora"). */
 export function arPooled(M: Meta, x: Serie, e: Noticia): [number, number] {
 	const LE = e.d ? weekKey(e.d) : null;
-	const EARLY = (w: string) => (e.ew ? w >= weekKey(e.ew[0]) && w <= weekKey(e.ew[1]) : EARLY0(w));
-	const LATE = (w: string) => (e.lw ? w >= weekKey(e.lw) : LATE0(w)) && (!LE || w <= LE);
+	const EARLY = (w: string) => (e.ew ? w >= weekKey(e.ew[0]) && w <= weekKey(e.ew[1]) : M.VT.temp(w));
+	const LATE = (w: string) => (e.lw ? w >= weekKey(e.lw) : M.VT.tard(w)) && (!LE || w <= LE);
 	if (x.t === 'mega') {
 		const f = (g: (w: string) => boolean) => {
 			let a = 0, t = 0;
@@ -141,7 +140,7 @@ export function arPooled(M: Meta, x: Serie, e: Noticia): [number, number] {
 		return [f(EARLY), f(LATE)];
 	}
 	if (x.t === 'bulk' || x.t === 'spemax') {
-		const t = M.testAB({ ...x, cut: x.cut || '2026-10-01' }, e.d);
+		const t = M.testAB({ ...x, cut: x.cut || M.VT.corte }, e.d);
 		return [t.ka / (t.na || 1), t.kb / (t.nb || 1)];
 	}
 	const W = x.f ? M.SETF : M.SETW;

@@ -20,7 +20,7 @@ Sneasler,658,1773,1574,objeto,Grassy Seed,208,575,489
 Sneasler,658,1773,1574,movimiento,Gunk Shot,164,477,380
 Sneasler,658,1773,1574,movimiento,Rock Tomb,153,413,381
 Sneasler,658,1773,1574,naturaleza,Jolly,105,304,259
-Sneasler,658,1773,1574,movimiento,Rock Slide,86,196,206
+Sneasler,658,1773,1574,movimiento,Rock Slide,87,200,209
 Sneasler,658,1773,1574,movimiento,Acrobatics,78,265,183
 Sneasler,658,1773,1574,objeto,Psychic Seed,43,104,106
 Sneasler,658,1773,1574,movimiento,Swords Dance,39,117,90
@@ -295,7 +295,7 @@ Tatsugiri-Mega,99,176,240,naturaleza,Timid,51,81,120
 Tatsugiri-Mega,99,176,240,movimiento,Dragon Pulse,47,104,109
 Tatsugiri-Mega,99,176,240,movimiento,Icy Wind,46,73,117
 Tatsugiri-Mega,99,176,240,naturaleza,Modest,40,74,100
-Tatsugiri-Mega,99,176,240,habilidad,Storm Drain,36,67,95
+Tatsugiri-Mega,99,176,240,habilidad,Storm Drain,37,74,97
 Tatsugiri-Mega,99,176,240,movimiento,Hydro Pump,21,25,59
 Tatsugiri-Mega,99,176,240,movimiento,Nasty Plot,19,42,47
 Dondozo,99,174,228,movimiento,Protect,91,166,211
@@ -422,8 +422,8 @@ Terrakion,64,117,150,objeto,Life Orb,26,40,56
 Terrakion,64,117,150,naturaleza,Adamant,14,31,36
 Terrakion,64,117,150,movimiento,Poison Jab,13,26,36
 Terrakion,64,117,150,objeto,Focus Sash,9,23,21
-Gengar-Mega,60,167,144,movimiento,Protect,60,167,144
 Gengar-Mega,60,167,144,movimiento,Shadow Ball,60,167,144
+Gengar-Mega,60,167,144,movimiento,Protect,60,167,144
 Gengar-Mega,60,167,144,objeto,Gengarite,60,167,144
 Gengar-Mega,60,167,144,habilidad,Cursed Body,59,163,141
 Gengar-Mega,60,167,144,movimiento,Sludge Bomb,51,141,123
@@ -432,8 +432,8 @@ Gengar-Mega,60,167,144,movimiento,Perish Song,29,91,62
 Gengar-Mega,60,167,144,naturaleza,Timid,26,69,68
 Gengar-Mega,60,167,144,movimiento,Disable,17,33,38
 Gengar-Mega,60,167,144,movimiento,Substitute,9,34,23
-Excadrill,60,130,148,movimiento,Protect,60,130,148
 Excadrill,60,130,148,movimiento,Iron Head,60,130,148
+Excadrill,60,130,148,movimiento,Protect,60,130,148
 Excadrill,60,130,148,habilidad,Sand Rush,59,128,145
 Excadrill,60,130,148,objeto,Focus Sash,58,128,146
 Excadrill,60,130,148,movimiento,High Horsepower,57,119,139
@@ -479,10 +479,10 @@ Latias,54,108,135,objeto,Haban Berry,28,55,65
 Latias,54,108,135,movimiento,Recover,13,27,36
 Latias,54,108,135,movimiento,Dragon Pulse,12,22,32
 Latias,54,108,135,objeto,Sitrus Berry,11,25,28
-Camerupt-Mega,53,151,134,movimiento,Protect,53,151,134
 Camerupt-Mega,53,151,134,movimiento,Earth Power,53,151,134
-Camerupt-Mega,53,151,134,movimiento,Ancient Power,53,151,134
 Camerupt-Mega,53,151,134,movimiento,Heat Wave,53,151,134
+Camerupt-Mega,53,151,134,movimiento,Protect,53,151,134
+Camerupt-Mega,53,151,134,movimiento,Ancient Power,53,151,134
 Camerupt-Mega,53,151,134,objeto,Cameruptite,53,151,134
 Camerupt-Mega,53,151,134,naturaleza,Quiet,51,141,129
 Camerupt-Mega,53,151,134,habilidad,Solid Rock,42,122,109
@@ -515,8 +515,8 @@ Grimmsnarl,50,105,112,movimiento,Spirit Break,46,104,105
 Grimmsnarl,50,105,112,naturaleza,Careful,20,47,51
 Grimmsnarl,50,105,112,naturaleza,Impish,13,19,27
 Grimmsnarl,50,105,112,naturaleza,Sassy,11,36,27
-Gardevoir-Mega,45,101,114,movimiento,Hyper Voice,45,101,114
 Gardevoir-Mega,45,101,114,movimiento,Protect,45,101,114
+Gardevoir-Mega,45,101,114,movimiento,Hyper Voice,45,101,114
 Gardevoir-Mega,45,101,114,objeto,Gardevoirite,45,101,114
 Gardevoir-Mega,45,101,114,movimiento,Expanding Force,42,98,105
 Gardevoir-Mega,45,101,114,habilidad,Trace,29,60,69
@@ -595,8 +595,8 @@ Swampert-Mega,32,71,79,habilidad,Torrent,23,48,52
 Swampert-Mega,32,71,79,habilidad,Damp,8,23,25
 Volcarona,30,69,75,habilidad,Flame Body,30,69,75
 Volcarona,30,69,75,movimiento,Protect,20,46,50
-Volcarona,30,69,75,movimiento,Rage Powder,20,37,46
 Volcarona,30,69,75,movimiento,Struggle Bug,20,51,49
+Volcarona,30,69,75,movimiento,Rage Powder,20,37,46
 Volcarona,30,69,75,naturaleza,Timid,14,28,28
 Volcarona,30,69,75,movimiento,Overheat,14,21,28
 Volcarona,30,69,75,movimiento,Quiver Dance,11,33,32
@@ -633,13 +633,13 @@ Raichu-Mega-X,27,52,65,movimiento,Feint,14,20,33
 Raichu-Mega-X,27,52,65,movimiento,Protect,8,12,20
 Registeel,26,53,69,movimiento,Body Press,26,53,69
 Registeel,26,53,69,habilidad,Clear Body,26,53,69
-Registeel,26,53,69,movimiento,Protect,23,48,60
 Registeel,26,53,69,movimiento,Iron Defense,23,46,63
+Registeel,26,53,69,movimiento,Protect,23,48,60
 Registeel,26,53,69,objeto,Leftovers,23,48,62
 Registeel,26,53,69,movimiento,Heavy Slam,18,40,51
 Registeel,26,53,69,naturaleza,Impish,13,31,34
-Meganium-Mega,26,62,68,movimiento,Protect,26,62,68
 Meganium-Mega,26,62,68,movimiento,Solar Beam,26,62,68
+Meganium-Mega,26,62,68,movimiento,Protect,26,62,68
 Meganium-Mega,26,62,68,objeto,Meganiumite,26,62,68
 Meganium-Mega,26,62,68,movimiento,Weather Ball,23,57,61
 Meganium-Mega,26,62,68,naturaleza,Modest,21,50,55

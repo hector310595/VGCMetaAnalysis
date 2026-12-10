@@ -104,7 +104,7 @@
 		<span class="muted" id="mx-n">{me ? me.n.toLocaleString('es') + ' partidas' + (d2 ? ' de día 2' : '') + ' · ' + pct(me.wr) + ' · ' + sppMx(me.adj) + ' vs esperado' : ''}</span>
 	</div>
 	<p class="note">Puntos sobre o bajo lo esperado contra cada rival, descontado el nivel de los jugadores. <button class="qm" type="button" aria-label="Más detalle" aria-expanded="false">?</button></p>
-	<p class="note qmx" hidden>Puntos sobre o bajo lo esperado contra cada rival (15+ partidas; 10+ en solo día 2), ya descontado el nivel de los jugadores. Si la línea fina cruza el centro, el cruce puede ser parejo.</p>
+	<p class="note qmx" hidden>Puntos sobre o bajo lo esperado contra cada rival (15+ partidas{MX.m2n ? '; 10+ en solo día 2' : ''}), ya descontado el nivel de los jugadores. Si la línea fina cruza el centro, el cruce puede ser parejo.</p>
 	<MxBarras a={fam} rows={barras} min={d2 ? 10 : 15} {elegir} />
 </Tarjeta>
 

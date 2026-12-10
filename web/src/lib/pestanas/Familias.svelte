@@ -104,18 +104,18 @@
 </Tarjeta>
 
 <Tarjeta titulo="Ranking completo" pestana="arquetipos" plegada>
-	<p class="note">"Sep" y "Oct" = % de los equipos del Top 32 de ese mes que son de esta familia.</p>
+	<p class="note">"Antes" y "Ahora" = % de los equipos del Top 32 que son de esta familia antes del {fmtDate(M.RECINI)} y desde entonces.</p>
 	<Tabla id="t-rank" filas={M.rank} cols={[
 		{ k: 'arquetipo', t: 'Familia', celda: cFam }, { k: 'nucleo', t: 'Núcleo' },
 		{ k: 'equipos', t: 'Equipos', n: true }, { k: 'top8', t: 'Top 8', n: true }, { k: 'titulos', t: 'Títulos', n: true },
 		{ k: 'indice', t: 'Índice', n: true, f: (r) => f0(r.indice) }, { k: 'indice_medio', t: 'Por equipo', n: true, f: (r) => r.indice_medio.toFixed(1) },
-		{ k: 'cuota_sep', t: 'Sep', n: true, f: (r) => pct(r.cuota_sep) }, { k: 'cuota_oct', t: 'Desde oct', n: true, f: (r) => pct(r.cuota_oct) },
+		{ k: 'cuota_sep', t: 'Antes', n: true, f: (r) => pct(r.cuota_sep) }, { k: 'cuota_oct', t: 'Ahora', n: true, f: (r) => pct(r.cuota_oct) },
 		{ k: 'mejor', t: 'Mejor resultado' }, { k: 'paste', t: 'Paste', celda: cPaste }
 	] satisfies Col<R>[]} />
 </Tarjeta>
 
 <Tarjeta titulo="Equipos destacados" pestana="arquetipos">
-	<p class="note">Primero internacionales, luego regionales y VR. Los equipos repetidos se agrupan.</p>
+	<p class="note">{M.reg === 'mdl' ? 'Por puesto y tamaño del torneo.' : 'Primero internacionales, luego regionales y VR.'} Los equipos repetidos se agrupan.</p>
 	<div class="tops" id="g-top">
 		{#each TOPG.slice(0, topN) as r, i (r.rs[0].team_id)}
 			{@const b = r.rs[0]}
