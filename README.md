@@ -19,11 +19,11 @@ Cualquier equipo se puede tocar para ver sus sets completos. Hay un buscador glo
 
 ## Cómo se arma
 
-La página se genera con `python3 scripts/build.py` a partir de `src/` (plantilla, estilos y código) y `data/<reg>/site/` (datos en JSON de cada regulación). Genera `mc.html`, `md.html` (cuando haya datos) e `index.html` (la regulación más nueva). No se editan a mano. Más detalles en `CLAUDE.md`.
+La página vive en `web/` (SvelteKit): `cd web && npm run build` toma los datos de `data/<reg>/site/` y arma un sitio estático con una ruta por sección (`/mc/familias/rain/`, `/mc/pokemon/garchomp/`…). GitHub Actions la arma, la prueba y la publica en cada push a `main`. Más detalles en `CLAUDE.md`.
 
 ## Cómo verlo
 
-Abre `index.html` en cualquier navegador; no hace falta cuenta ni instalar nada. Si GitHub Pages está activado, también se puede ver en `https://hector310595.github.io/VGCMetaAnalysis/`.
+En `https://hector310595.github.io/VGCMetaAnalysis/`. En local: `cd web && npm install && npm run dev`.
 
 ## Fuentes
 
@@ -46,7 +46,6 @@ Los datos crudos de M-C están en `data/mc/` (los de M-D irán en `data/md/`):
 - `sets.csv`: un registro por Pokémon con objeto, habilidad, naturaleza y movimientos, leído de VR Pastes. Los pastes de torneo son Open Team List y no incluyen stat points.
 - `winrates_vr.csv`: uso y win rate del campo completo por Pokémon y torneo (6 VR Challenges, 2 clasificatorios ESM y 8 regionales).
 - `partidas_vr.csv`: 3,973 partidas de los VR Challenges de septiembre y octubre, con el equipo de cada jugador (Pokémon y mega) y el marcador en juegos.
-- `matchups_equipos.csv`: récord de los tres equipos recomendados (`equipos.html`) contra rivales que llevan cada Pokémon o estilo (psyspam, lluvia, sol, arena, nieve, Prankster). Fijo, no se regenera.
 - `matchups_familias.csv`: partidas, victorias reales y esperadas entre cada par de familias (campo completo de los regionales y el LAIC). Sale de `scripts/campo.py`.
 - `anatomia_arquetipos.csv`: núcleo, combinaciones de megas y piezas de cada familia, con win rate frente al resto de la familia (campo de regionales, LAIC, VR y ESM). Sale de `scripts/anatomia.py`.
 - `familias_por_torneo.csv`: por regional o internacional, inscritos, Top 32, Top 8 y partidas de cada familia en el campo completo.
@@ -65,7 +64,7 @@ Cada equipo cae en UNA sola familia: se recorre esta lista y gana la primera reg
 8. Y-Chu Balance: Mega Raichu Y
 9. Delphox Balance: Delphox
 10. Scovillain Froslass: Mega Scovillain
-11. Glimmora Salamence: Mega Glimmora, o Glimmora + Salamence
+11. Glimmora HO: Mega Glimmora, o Glimmora + Salamence (hyper offense con Tailwind: 78% lleva Tailwind, solo 33% Salamence)
 12. Froslass Balance: Mega Froslass (Salamence Froslass y demás; no es el mismo arquetipo que Scovillain)
 13. Floette Balance: Floette
 14. Otros

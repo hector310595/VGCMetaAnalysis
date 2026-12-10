@@ -25,3 +25,33 @@ def D(*p):
 
 
 os.makedirs(os.path.join(R, 'data', REG, 'site'), exist_ok=True)  # la primera vez que se carga un torneo
+
+
+def leer_torneos():
+    """data/<reg>/torneos.json: {'pokedata': [[nombre, id, fecha]], 'vr': [[nombre, slug, fecha]], 'esm': [...]}"""
+    import json
+    p = D('torneos.json')
+    if not os.path.exists(p):
+        return {'pokedata': [], 'vr': [], 'esm': []}
+    return json.load(open(p, encoding='utf-8'))
+
+
+def registrar_torneo(tipo, nombre, clave, fecha):
+    """Agrega (o actualiza) el torneo en data/<reg>/torneos.json, ordenado por fecha. Devuelve True si es nuevo."""
+    T = leer_torneos()
+    lista = T.setdefault(tipo, [])
+    nuevo = not any(x[0] == nombre for x in lista)
+    lista[:] = [x for x in lista if x[0] != nombre] + [[nombre, clave, fecha]]
+    lista.sort(key=lambda x: x[2])
+    guardar_torneos(T)
+    return nuevo
+
+
+def guardar_torneos(T):
+    import json
+    lineas = []
+    for k in ('pokedata', 'vr', 'esm'):
+        filas = ',\n'.join('  ' + json.dumps(x, ensure_ascii=False) for x in T.get(k, []))
+        lineas.append(f' "{k}": [\n{filas}\n ]' if filas else f' "{k}": []')
+    with open(D('torneos.json'), 'w', encoding='utf-8') as f:
+        f.write('{\n' + ',\n'.join(lineas) + '\n}\n')

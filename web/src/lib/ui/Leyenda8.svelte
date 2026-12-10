@@ -1,0 +1,1 @@
+<div class="legend"><span><i></i>Top 32</span><span><i class="lm up"></i>Top 8, más presente</span><span><i class="lm down"></i>Top 8, menos presente</span><span><i class="lm eq"></i>Top 8, parecido</span></div>

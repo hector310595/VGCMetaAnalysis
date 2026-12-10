@@ -1,8 +1,9 @@
-"""Prueba rápida de las páginas por regulación (mc.html, md.html…) con Playwright (Chromium sin ventana).
+"""Prueba rápida de la página (web/, ya armada con `npm run build`) con Playwright (Chromium sin ventana).
 
-    python3 scripts/probar.py              escritorio y celular
+    python3 scripts/probar.py              levanta vite preview y prueba la portada y cada regulación con datos
     python3 scripts/probar.py --fotos      además guarda capturas en .prueba/
-    python3 scripts/probar.py mc.html      solo esa página
+    python3 scripts/probar.py http://localhost:4173/ http://localhost:4173/mc/   esas URL (servidor ya levantado)
+    python3 scripts/probar.py mc.html      la página vieja (mientras exista)
 
 Revisa:
   - que no haya pageerror ni errores de consola
@@ -13,7 +14,7 @@ Sale con código 1 si algo falla.
 
 Requiere una vez: python -m pip install playwright && python -m playwright install chromium
 """
-import os, pathlib, re, sys, time
+import json, os, pathlib, re, shutil, socket, subprocess, sys, time, urllib.request
 from playwright.sync_api import sync_playwright
 
 R = pathlib.Path(__file__).resolve().parent.parent
@@ -38,7 +39,7 @@ def probar(pw, nombre, viewport, movil):
     carga = time.time() - t0
     upd = pg.text_content('#upd') or ''
     lede = re.sub(r'\s+', ' ', pg.text_content('#lede') or '')
-    m = re.search(r'(\d+) equipos.*?(\d+) torneos?', lede)
+    m = re.search(r'(\d+) torneos?.*?(\d+) equipos', lede)
     if not m:
         fallas.append(f'resumen sin equipos/torneos: "{lede[:80]}"')
 
@@ -68,22 +69,56 @@ def probar(pw, nombre, viewport, movil):
     b.close()
     fallas += errores
     estado = 'OK' if not fallas else 'FALLA'
-    print(f'[{nombre}] {estado} · {upd} · {m.group(1) if m else "?"} equipos, {m.group(2) if m else "?"} torneos · '
+    print(f'[{nombre}] {estado} · {upd} · {m.group(2) if m else "?"} equipos, {m.group(1) if m else "?"} torneos · '
           f'{vistas} vistas · carga {carga:.1f} s')
     for f in fallas[:30]:
         print('   -', f)
     return not fallas
 
 
+def servidor():
+    """vite preview de web/build en un puerto libre; devuelve (proceso, url base)."""
+    W = R / 'web'
+    if not (W / 'build' / 'index.html').exists():
+        sys.exit('No está armada la página: cd web && npm run build')
+    with socket.socket() as so:
+        so.bind(('127.0.0.1', 0))
+        port = so.getsockname()[1]
+    node = shutil.which('node') or sys.exit('falta node')
+    pr = subprocess.Popen([node, 'node_modules/vite/bin/vite.js', 'preview', '--port', str(port), '--strictPort', '--host', '127.0.0.1', '--bypass-lock'],
+                          cwd=W, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    base = f'http://127.0.0.1:{port}/'
+    for _ in range(100):
+        try:
+            urllib.request.urlopen(base, timeout=1)
+            return pr, base
+        except Exception:
+            time.sleep(0.2)
+    pr.kill()
+    sys.exit('vite preview no arrancó')
+
+
 if __name__ == '__main__':
-    pags = [a for a in sys.argv[1:] if a.endswith('.html')] or         [p.name for p in sorted(R.glob('m?.html'))]
+    urls = [a for a in sys.argv[1:] if a.startswith('http')]
+    pags = urls or [a for a in sys.argv[1:] if a.endswith('.html')]
+    proc = None
     if not pags:
-        sys.exit('No hay páginas: corre antes python3 scripts/build.py')
+        proc, base = servidor()
+        regs = json.load(open(R / 'web' / 'src' / 'lib' / 'generated' / 'regs.json', encoding='utf-8'))
+        pags = [base] + [f'{base}{r["id"]}/' for r in regs['todas'] if r['datos']]
     ok = True
-    with sync_playwright() as pw:
+    try:
+      with sync_playwright() as pw:
         for pag in pags:
-            URL = (R / pag).as_uri()
-            print(f'{pag}: {os.path.getsize(R / pag) // 1024} KB')
+            if pag.startswith('http'):
+                URL = pag
+                print(pag)
+            else:
+                URL = (R / pag).as_uri()
+                print(f'{pag}: {os.path.getsize(R / pag) // 1024} KB')
             ok = probar(pw, 'escritorio', {'width': 1280, 'height': 900}, False) and ok
             ok = probar(pw, 'celular', {'width': 390, 'height': 844}, True) and ok
+    finally:
+        if proc:
+            proc.kill()
     sys.exit(0 if ok else 1)

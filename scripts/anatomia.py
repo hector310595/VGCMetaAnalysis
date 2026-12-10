@@ -187,7 +187,7 @@ def anatomia(T):
         # núcleo fijo por especie base
         bc = collections.Counter(b for t in ts for b in {base(m) for m in t['mons']})
         fixed, fijas_b = [], set()
-        for b, n in bc.most_common():
+        for b, n in sorted(bc.items(), key=lambda z: (-z[1], z[0])):  # empates por nombre (determinista)
             if n / K < FIJO:
                 break
             fc = collections.Counter(m for t in ts for m in t['mons'] if base(m) == b)
@@ -222,7 +222,7 @@ def anatomia(T):
         pc = collections.Counter(m for t in ts for m in set(t['mons']) if '-Mega' not in m and base(m) not in fijas_b)
         uso = {m: n / K for m, n in pc.items()}
         frec, var = [], []
-        for m, n in pc.most_common():
+        for m, n in sorted(pc.items(), key=lambda z: (-z[1], z[0])):
             if n < 3:
                 continue
             (frec if n / K >= FREC else var).append(m)
@@ -244,11 +244,11 @@ def anatomia(T):
                     o['rol'] = rl
                 # suele ir con
                 co = collections.Counter(x for t in con for x in set(t['mons']) if x != m and base(x) not in fijas_b)
-                o['con'] = [{'s': x, 'p': round(c / len(con), 2)} for x, c in co.most_common()
+                o['con'] = [{'s': x, 'p': round(c / len(con), 2)} for x, c in sorted(co.items(), key=lambda z: (-z[1], z[0]))
                             if c / len(con) >= 0.6 and c / len(con) >= 1.3 * (sum(1 for t in ts if x in t['mons']) / K)][:2]
                 # casi nunca con
                 sus = []
-                for x in piezas | {mm for t in ts for mm in t['mons'] if '-Mega' in mm}:
+                for x in sorted(piezas | {mm for t in ts for mm in t['mons'] if '-Mega' in mm}):
                     if x == m:
                         continue
                     kx = sum(1 for t in ts if x in t['mons'])
@@ -256,7 +256,7 @@ def anatomia(T):
                     both = sum(1 for t in con if x in t['mons'])
                     if esp >= 5 and both <= 0.35 * esp:
                         sus.append((both / esp, {'s': x, 'both': both}))
-                o['sus'] = [s for _, s in sorted(sus, key=lambda z: z[0])[:3]]
+                o['sus'] = [s for _, s in sorted(sus, key=lambda z: (z[0], z[1]['s']))[:3]]
                 # contra familias
                 gana, pierde = [], []
                 for rv in ORDEN:

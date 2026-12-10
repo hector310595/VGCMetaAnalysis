@@ -26,7 +26,7 @@ Convenciones (las mismas de los datos ya publicados):
 import argparse, collections, csv, datetime, json, os, re, sys, unicodedata, urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from reg import R, REG, D  # noqa: E402  (--reg mc|md, por defecto md)
+from reg import R, REG, D, leer_torneos, registrar_torneo  # noqa: E402  (--reg mc|md, por defecto md)
 from familias import familia, sets_por_equipo, base  # noqa: E402
 
 URL = 'https://circuit.victoryroad.pro/tournament/'
@@ -442,6 +442,8 @@ def main():
         escribir(D(fn), cols, rows)
         return rows
 
+    if registrar_torneo('pokedata' if a.pokedata else 'vr', evento, int(a.pokedata) if a.pokedata else a.slug, meta['dia']):
+        print(f'registrado en data/{REG}/torneos.json')
     E = reemplazar('equipos.csv', eq, 'event', evento)
     S = reemplazar('sets.csv', st, 'event', evento)
     WR = reemplazar('winrates_vr.csv', wr, 'event', evento)

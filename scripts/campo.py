@@ -5,7 +5,7 @@
     python3 scripts/campo.py --comparar   compara con data/site/matchups.json sin escribir
     python3 scripts/campo.py --crudo      cruza nombre|país sin normalizar espacios (como el pipeline viejo)
 
-Torneos: TORNEOS (abajo). Las fuentes se bajan una vez a data/fuentes/pokedata-<id>.json.
+Torneos: data/<reg>/torneos.json (los registra agregar_torneo.py). Las fuentes se bajan una vez a data/fuentes/pokedata-<id>.json.
 
 Modelo (CLAUDE.md):
   - cada equipo del campo cae en una familia con el árbol de scripts/familias.py ("Otros" fuera de las familias)
@@ -25,26 +25,12 @@ import agregar_torneo as A  # noqa: E402
 from familias import familia, base, ORDEN  # noqa: E402
 
 D = A.D
-# Torneos por regulación.
-#   TORNEOS: nombre corto -> id de pokedata (regionales e internacionales, en orden de fecha)
-#   VR: nombre corto -> slug de circuit.victoryroad.pro · ESM: nombre corto -> (slug, fecha del domingo)
-_TORNEOS = {
-    'mc': {'Baltimore': 1000034, 'Frankfurt': 1000070, 'Brisbane': 1000068, 'Recife': 1000072,
-           'Louisville': 1000074, 'Nice': 1000076, 'Puebla': 1000078, 'Gdańsk': 1000080,
-           'LAIC': 1000088, 'Stuttgart': 1000090, 'Las Vegas': 1000093},
-    'md': {},
-}
-_VR = {
-    'mc': {'VR Sep #1': 'vr-sep26', 'VR Sep #2': 'vr-sep26-2', 'VR Oct #1': 'vr-oct26', 'VR Oct #2': 'vr-oct26-2',
-           'VR Oct #3': 'vr-oct26-3', 'VR Oct #4': 'vr-oct26-4', 'VR Nov #1': 'vr-nov26', 'VR Nov #2': 'vr-nov26-2'},
-    'md': {},
-}
-_ESM = {
-    'mc': {'ESM Madrid Q1': ('esm26-q1', '2026-10-11'), 'ESM Madrid Q2': ('esm26-q2', '2026-10-25'),
-           'ESM Madrid Q3': ('esm26-q3', '2026-11-08')},
-    'md': {},
-}
-TORNEOS, VR, ESM = _TORNEOS[A.REG], _VR[A.REG], _ESM[A.REG]
+# Torneos de la regulación activa, en orden de fecha (data/<reg>/torneos.json; agregar_torneo.py los registra):
+#   TORNEOS: nombre corto -> id de pokedata · VR: nombre corto -> slug · ESM: nombre corto -> (slug, fecha del domingo)
+_T = A.leer_torneos()
+TORNEOS = {n: i for n, i, _ in _T['pokedata']}
+VR = {n: s for n, s, _ in _T['vr']}
+ESM = {n: (s, d) for n, s, d in _T['esm']}
 
 
 def cargar_esm(slug_t, refrescar=False):

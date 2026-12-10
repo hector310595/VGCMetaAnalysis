@@ -1,0 +1,62 @@
+# Arma la página nueva (web/, SvelteKit), la prueba con Playwright y la publica en GitHub Pages.
+# Requiere una vez: Settings → Pages → Source: "GitHub Actions".
+name: Página
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      BASE_PATH: /${{ github.event.repository.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+        working-directory: web
+      - run: npm run check
+        working-directory: web
+      - run: npm run build
+        working-directory: web
+      - name: Prueba (escritorio y celular)
+        run: |
+          python -m pip install --quiet playwright
+          python -m playwright install --with-deps chromium
+          npm --prefix web run preview -- --port 4173 --strictPort &
+          npx --yes wait-on http://localhost:4173$BASE_PATH/
+          python scripts/probar.py http://localhost:4173$BASE_PATH/ http://localhost:4173$BASE_PATH/mc/
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: web/build
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -18,12 +18,13 @@ Dashboard del meta competitivo de Pokémon Champions (dobles VGC). Hoy cubre la 
 ```
 index.html           portada = página de la regulación más nueva con datos (se genera)
 mc.html, md.html     una página por regulación (se generan; M-C queda como archivo)
-equipos.html         página aparte con los tres equipos recomendados de M-C (fija)
 src/template.html    esqueleto: head, meta tags, marcadores /*@CSS@*/ /*@APP@*/ /*@SPRITES@*/ @DZ@
 src/app.css          estilos
-src/app.js           toda la app; las noticias están en el arreglo `const AR=[...]`
+src/app.js           app vieja (se va pasando a web/ pestaña por pestaña)
+data/noticias.json   noticias (un objeto por línea; campo reg, sin él = M-C)
 data/<reg>/site/*.json  datos que lee la página de esa regulación (data/mc, data/md) (equipos, sets, spreads, matchups, anatomía, gc2, ff…)
-data/<reg>/site/sprites.json  sprites e íconos de ítems en WebP base64
+data/<reg>/site/sprites.json  sprites e íconos de ítems en base64 (fuente; build.py los escribe en img/)
+img/                 sprites como archivos <hash>.webp|png (se generan; carga diferida)
 data/<reg>/*.csv     datos tabulares publicados (equipos.csv, sets.csv, arquetipos.csv…; ver README)
 data/fuentes/        fuentes guardadas de VR, ESM y pokedata (compartidas)
 scripts/build.py     arma <reg>.html por cada regulación con datos e index.html
@@ -32,16 +33,31 @@ scripts/probar.py    prueba la página (escritorio y celular)
 scripts/agregar_torneo.py, scripts/familias.py   pipeline de torneos y familias
 scripts/campo.py      campo completo de pokedata: matchups.json, ff.json y sus CSV
 scripts/anatomia.py   anatomía de familias (pokedata + VR + ESM)
+scripts/post_torneo.py todo el flujo de un torneo nuevo en un paso (skill /post-torneo)
 scripts/sprites.py    sprites de Pokémon e ítems de cada regulación (baja de VR los que falten)
 ```
 
-Build y prueba rápida:
+Armar y probar la página publicada (web/):
 
 ```
-python3 scripts/build.py
+cd web && npm run build      # corre antes scripts/web_datos.py
+python3 scripts/probar.py    # levanta vite preview y prueba / y cada /<reg>/
 ```
 
-Después, `python3 scripts/probar.py` (Playwright, Chromium sin ventana): abre cada mc.html/md.html en escritorio y celular (390 px), recorre todas las pestañas y subsecciones, y falla si hay `pageerror`, errores de consola, secciones vacías, falta "Actualizado al …" o hay scroll horizontal en celular. `--fotos` guarda capturas en `.prueba/`. La página descomprime `__DZ` (gzip+base64) con DecompressionStream y luego llama a `window.__app()`.
+`probar.py` (Playwright, Chromium sin ventana) abre cada página en escritorio y celular (390 px), recorre todas las pestañas y subsecciones, y falla si hay `pageerror`, errores de consola, secciones vacías, falta "Actualizado al …" o hay scroll horizontal en celular. `--fotos` guarda capturas en `.prueba/`. `python3 scripts/build.py` todavía arma la página vieja (mc.html), que ya no se publica.
+
+## Migración a SvelteKit (web/)
+
+La página nueva vive en `web/` (SvelteKit 3 + TypeScript + Vite, adapter-static, una ruta por regulación: `/` portada, `/mc/`, `/md/`). Se publica con GitHub Actions (`.github/workflows/pagina.yml`: check, build, prueba con Playwright y deploy a Pages; en Settings → Pages la fuente tiene que ser "GitHub Actions").
+
+- Etapa 1 (hecha): la app vieja corría dentro de SvelteKit. Cada sección de datos es un JSON aparte en `web/static/data/<reg>/` y los sprites son archivos en `web/static/img/`; los arma `scripts/web_datos.py` (lo corre `npm run build` / `npm run dev`; son generados y no se commitean).
+- Etapa 2 (hecha): web/ es Svelte entero y ya no usa `src/app.js` ni `src/template.html` (solo `src/app.css`). El layout raíz (`routes/+layout.svelte`) monta `Dashboard.svelte`, que carga los datos y arma `crearMeta` una sola vez; `Pagina.svelte` es la página (cabecera, periodo, tema, pestañas, secciones, pie). Cálculos en `web/src/lib/meta/` (core.ts = núcleo puro; un archivo por pestaña), pestañas en `web/src/lib/pestanas/`, piezas en `web/src/lib/ui/` (Tarjeta plegable, Tabla ordenable, Fila, Recorte "Ver todos", Lineas, Sprite, Equipo, Fam, Spark, Dispersion, Buscador, Dialogos, Glosario). Desde los componentes se navega con `ir` (contexto.ts): pestaña, familia, Pokémon, noticia, y los diálogos de equipo, jugador, grupo de resultados y GC (estado en `dialogos.svelte.ts`). Cada pestaña se monta la primera vez que se muestra. La salida se comparó con mc.html (texto y píxeles, escritorio y celular).
+- Rutas (hecho): `/<reg>/<sección>/<detalle>/`, p. ej. `/mc/familias/rain/`, `/mc/matchups/rain/`, `/mc/torneos/vr-nov-2/`, `/mc/pokemon/garchomp/`, `/mc/noticias/3/`, `/mc/velocidad/`, `/mc/tendencias/`, `/mc/tendencias-sets/`, `/mc/global-challenge/`; `/` es el Resumen de la regulación más nueva y `/mc/` el de M-C. Tramos en `lib/rutas.ts` (`TRAMO`, `slug`: minúsculas, sin tildes, guiones); navegación en `lib/navegacion.svelte.ts` (`detalle(id, lista)` lee el detalle, `ponerDetalle(id, k)` lo escribe sin sumar historial). Se prerenderizan todas (196 en M-C) desde `routes/[reg=reg]/[...ruta]/+page.server.ts`, que falla si dos nombres dan el mismo slug; el parámetro `reg` se valida en `src/params.ts` (SvelteKit 3: `defineParams`). Los enlaces viejos con hash (`#arquetipos/Rain`, `#sets/Garchomp`…) se pasan solos a la ruta nueva.
+- Datos por pestaña: no se separaron. Con gzip son ~280 KB; solo ~50 KB (ff, matchups, ladder, GC) son de pestañas puntuales y el resto lo usa el arranque. Vale la pena si M-D crece mucho.
+  Pages ya publica web/ (Source: GitHub Actions). `src/app.js` y `src/template.html` solo sirven para mc.html, que ya no se publica.
+- Etapa 3 (pendiente): borrar `src/app.js`, `src/template.html`, `build.py`, `mc.html`, `index.html` e `img/` de la raíz (y mover `src/app.css` a web/).
+
+Local: `cd web && npm install && npm run dev`. Prueba: `npm run build` y `python scripts/probar.py`. En Git Bash, para probar con la ruta de Pages: `MSYS_NO_PATHCONV=1 BASE_PATH=/VGCMetaAnalysis npm run build`.
 
 ## Estado del pipeline (importante)
 
@@ -49,10 +65,10 @@ Los scripts que generaban los datos (unir torneos, árbol de familias, matchups,
 
 1. ✅ `scripts/agregar_torneo.py <slug>` (VR): baja el circuito a `data/fuentes/<slug>.json`, baja los pastes que falten del backend de vrpastes y los guarda ahí (sin red: `--no-bajar` + `--pastes archivo` con secciones `=== <código>` copiadas del navegador), reescribe las filas del evento en los CSV y regenera `data/site/`. Regionales e internacionales: `--pokedata <id> --evento <nombre corto>` (standings + listas abiertas en `data/fuentes/pokedata-<id>.json`; los sets salen de las listas). `--comparar` muestra diferencias con lo guardado sin escribir (Gdańsk se reproduce idéntico).
 2. ✅ `scripts/familias.py`: árbol de familias; `python3 scripts/familias.py` revisa que `familia_override.csv` coincida.
-3. ✅ `scripts/campo.py`: cruces, día 2, conversión, familias por torneo, brackets (`matchups.json`) y opciones por forma (`ff.json`). Con los 8 regionales originales reproduce `matchups.json` exacto (`--comparar --crudo`). Torneos en `TORNEOS` (pokedata), `VR` y `ESM` (slugs).
+3. ✅ `scripts/campo.py`: cruces, día 2, conversión, familias por torneo, brackets (`matchups.json`) y opciones por forma (`ff.json`). Con los 8 regionales originales reproduce `matchups.json` exacto (`--comparar --crudo`). Torneos en `data/<reg>/torneos.json`.
 4. ✅ `scripts/anatomia.py`: anatomía de familias con reglas explícitas (ver docstring). No reproduce la versión vieja: esa sumaba el PBL y los VR de sep–oct tenían menos listas.
 
-Después de agregar un torneo: `agregar_torneo.py` → `campo.py` (si es de pokedata) → `anatomia.py` → `sprites.py` (si hay Pokémon o ítems nuevos) → `build.py` → `probar.py`. Todos los scripts de datos aceptan `--reg mc|md` (por defecto md); los torneos de cada regulación están en `_TORNEOS`, `_VR` y `_ESM` de campo.py y el árbol en familias.py (`familia_mc`; `familia_md` todavía manda todo a Otros).
+Después de agregar un torneo: `agregar_torneo.py` → `campo.py` (si es de pokedata) → `anatomia.py` → `sprites.py` (si hay Pokémon o ítems nuevos) → `cd web && npm run build` → `probar.py`. Todo eso lo hace `python scripts/post_torneo.py <slug>` (o `--pokedata <id> --evento X`, `--esm <slug> --evento X --fecha D`); el skill `post-torneo` agrega la verificación y la propuesta de noticias. Todos los scripts de datos aceptan `--reg mc|md` (por defecto md); los torneos de cada regulación están en `data/<reg>/torneos.json` (agregar_torneo.py los registra solo; los ESM, post_torneo.py) y el árbol en familias.py (`familia_mc`; `familia_md` todavía manda todo a Otros).
 
 ## Familias (árbol, M-C)
 
@@ -68,12 +84,12 @@ Cada equipo cae en una sola familia: gana la primera regla que cumple.
 8. Y-Chu Balance: Mega Raichu Y
 9. Delphox Balance: Delphox
 10. Scovillain Froslass: Mega Scovillain
-11. Glimmora Salamence: Mega Glimmora, o Glimmora + Salamence
+11. Glimmora HO: Mega Glimmora, o Glimmora + Salamence (hyper offense con Tailwind: 78% lleva Tailwind, solo 33% Salamence)
 12. Froslass Balance: Mega Froslass (Salamence Froslass y demás; no es el mismo arquetipo que Scovillain)
 13. Floette Balance: Floette
 14. Otros
 
-Orden de familias en los datos: Y-Chu Balance, Rain, Sun Rain, Zard Sun (Venusaur), Big 6, Zard Aero, Torkoal Sun, Delphox Balance, Floette Balance, Gengar Perish, Sand, Scovillain Froslass, Froslass Balance, Glimmora Salamence, Zard Glimmora, Psyspam.
+Orden de familias en los datos: Y-Chu Balance, Rain, Sun Rain, Zard Sun (Venusaur), Big 6, Zard Aero, Torkoal Sun, Delphox Balance, Floette Balance, Gengar Perish, Sand, Scovillain Froslass, Froslass Balance, Glimmora HO, Zard Glimmora, Psyspam.
 
 Para M-D hay que armar un árbol nuevo (entran Mega Latias, Mega Latios, Mega Heatran, Mega Tatsugiri y 24 Pokémon). Empezar casi vacío y definir familias después de 2–3 torneos.
 
@@ -82,9 +98,9 @@ Para M-D hay que armar un árbol nuevo (entran Mega Latias, Mega Latios, Mega He
 - Los cruces salen solo del campo completo de los regionales (pokedata), sin VR ni ESM. Hay vista "todo el campo" y "solo día 2".
 - Victorias esperadas por partida: e = clamp(0.5 + (mi − mo)/2, 0.05, 0.95), con mi = (w − win + 1)/(n − 1 + 2) calculado del récord de cada jugador sin esa partida.
 
-## Noticias (`AR` en src/app.js)
+## Noticias (`data/noticias.json`)
 
-Campos: `d` fecha ISO, `dt` fecha corta, `t` título, `sh` título corto, `pri` prioridad, `test` (tipo `pre` = proporciones antes/después o grupo/resto con `ka,na,kb,nb,ev,ta,tb,l`; tipo `wr` = win rate), `s` series para los gráficos, `ew`/`lw` ventanas temprana y tardía, y los textos `dato`, `hip`, `no`. La solidez (sólido / probable / débil) se calcula sola; "Dato sólido" pide al menos 3 torneos. Las noticias nuevas van al inicio de `AR`. Advertir cuando un grupo que testea junto lleva el mismo equipo, porque infla los conteos.
+Campos: `d` fecha ISO, `dt` fecha corta, `t` título, `sh` título corto, `pri` prioridad, `test` (tipo `pre` = proporciones antes/después o grupo/resto con `ka,na,kb,nb,ev,ta,tb,l`; tipo `wr` = win rate), `s` series para los gráficos, `ew`/`lw` ventanas temprana y tardía, y los textos `dato`, `hip`, `no`. La solidez (sólido / probable / débil) se calcula sola; "Dato sólido" pide al menos 3 torneos. Las noticias nuevas van al inicio de `data/noticias.json`. Advertir cuando un grupo que testea junto lleva el mismo equipo, porque infla los conteos.
 
 ## Fuentes
 
@@ -103,14 +119,12 @@ Campos: `d` fecha ISO, `dt` fecha corta, `t` título, `sh` título corto, `pri` 
 ## Pendientes
 
 - M-C cerrada: 8 regionales + Stuttgart, Las Vegas, LAIC, 8 VR, ESM Q1–Q2 y PBL (Top 32); el ESM Q3 queda solo en el campo de la anatomía, a propósito.
-- `equipos.html` (tres equipos recomendados) y `matchups_equipos.csv` son fijos de M-C y no se regeneran.
 - El corte temprano/tardío de las tendencias en la anatomía está fijo en '2026-10-18' (src/app.js); para M-D hay que calcularlo.
 - M-D lista para el primer torneo (probado con un VR de prueba que después se borró):
-  - `agregar_torneo.py <slug>` (sin `--reg`, va a M-D) crea `data/md/site/`; `build.py` arma `md.html` y la portada pasa a M-D sola.
-  - Registrar cada torneo en `_TORNEOS['md']`, `_VR['md']` o `_ESM['md']` de campo.py para que entre al campo y la anatomía.
+  - `agregar_torneo.py <slug>` (sin `--reg`, va a M-D) crea `data/md/site/`; al armar web/ aparece `/md/` y la portada pasa a M-D sola.
   - `sprites.py` baja de VR los sprites de Pokémon e ítems nuevos (Mega Latias, Latios, Heatran, Tatsugiri…).
   - Noticias de M-D: agregar `reg:'md'` a cada una; las que no lo dicen son de M-C.
-  - Spreads, ladder y GC de M-D salen vacíos hasta que haya datos (build.py usa las columnas de M-C).
+  - Spreads, ladder y GC de M-D salen vacíos hasta que haya datos (web_datos.py usa las columnas de M-C).
   - El periodo "Desde el…" y el corte de la anatomía se calculan en la mitad de las semanas de M-D (en M-C quedan fijos).
-- Optimizar la carga: los sprites en base64 pesan ~1 MB de los 1.6 MB; pasarlos a archivos WebP con carga diferida, separar los datos por sección y minificar JS y CSS.
+- Carga: los sprites ya van como archivos en img/ con carga diferida (la página bajó de 1.1 MB a 354 KB con gzip; al abrir baja ~100 KB de sprites). Minificar JS/CSS ahorra ~3 KB con gzip y no se hizo. Separar los datos por sección pide reescribir el arranque (sets y spreads se usan al cargar); solo vale la pena si los datos crecen mucho con M-D.
 - Empezar M-D.

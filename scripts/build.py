@@ -3,14 +3,17 @@
   src/template.html     esqueleto (marcadores /*@CSS@*/, /*@APP@*/, /*@SPRITES@*/, @DZ@, @REG@, @REGSEL@)
   src/app.css           estilos
   src/app.js            código de la app (incluye las noticias)
-  data/<reg>/site/*.json  datos que lee la página; sprites.json va sin comprimir, el resto con gzip
+  data/<reg>/site/*.json  datos que lee la página (con gzip); sprites.json se escribe como archivos en img/
+
+Los sprites salen a img/<hash>.webp|png (nombre por contenido: se comparten entre regulaciones y el
+navegador los guarda en caché); la página solo lleva el mapa nombre → archivo y los carga con loading=lazy.
 
 Salida: <reg>.html por cada regulación con datos (mc.html, md.html…) e index.html = la más nueva con datos.
 M-C queda como archivo en mc.html; index.html pasa a M-D apenas data/md/site tenga datos.
 
 Uso: python3 scripts/build.py
 """
-import base64, gzip, json, os, shutil
+import base64, gzip, hashlib, json, os, shutil
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 rd = lambda p: open(os.path.join(R, p), encoding='utf-8').read()
@@ -20,6 +23,7 @@ REGS = [('mc', 'M-C'), ('md', 'M-D')]
 # una regulación tiene página cuando ya tiene equipos (agregar_torneo.py escribe data/<reg>/site/equipos.json)
 con_datos = [(r, n) for r, n in REGS if os.path.exists(os.path.join(R, 'data', r, 'site', 'equipos.json'))]
 ORDEN = json.loads(rd('data/mc/site/_orden.json'))
+NOTICIAS = json.loads(rd('data/noticias.json'))  # noticias de todas las regulaciones (campo reg; sin él = M-C)
 
 
 def cargar(reg, k):
@@ -47,14 +51,38 @@ def selector(actual):
     return '<span class="regsel" aria-label="Regulación">' + ''.join(out) + '</span>'
 
 
+IMG = os.path.join(R, 'img')
+os.makedirs(IMG, exist_ok=True)
+usados = set()
+
+
+def a_archivos(m):
+    """{nombre: data URI} → {nombre: 'img/<hash>.<ext>'}; escribe el archivo si no existe."""
+    out = {}
+    for k, uri in m.items():
+        cab, b64 = uri.split(',', 1)
+        ext = cab.split('/')[1].split(';')[0]
+        b = base64.b64decode(b64)
+        f = hashlib.sha1(b).hexdigest()[:12] + '.' + ext
+        if not os.path.exists(os.path.join(IMG, f)):
+            with open(os.path.join(IMG, f), 'wb') as fh:
+                fh.write(b)
+        usados.add(f)
+        out[k] = 'img/' + f
+    return out
+
+
 for reg, nombre in con_datos:
+    spr = json.loads(rd(f'data/{reg}/site/sprites.json'))
+    spr = {k: a_archivos(v) for k, v in spr.items()}
     datos = {k: cargar(reg, k) for k in ORDEN}
+    datos['noticias'] = [n for n in NOTICIAS if n.get('reg', 'mc') == reg]
     dz = base64.b64encode(gzip.compress(json.dumps(datos, ensure_ascii=False, separators=(',', ':')).encode('utf-8'),
                                         9, mtime=0)).decode()
     html = (rd('src/template.html')
             .replace('/*@CSS@*/', rd('src/app.css'), 1)
             .replace('/*@APP@*/', rd('src/app.js'), 1)
-            .replace('/*@SPRITES@*/', rd(f'data/{reg}/site/sprites.json'), 1)
+            .replace('/*@SPRITES@*/', json.dumps(spr, ensure_ascii=False, separators=(',', ':')), 1)
             .replace('@REGSEL@', selector(reg), 1)
             .replace('@REGID@', reg)
             .replace('@REG@', nombre)
@@ -67,5 +95,9 @@ for reg, nombre in con_datos:
 for r, _ in REGS:  # páginas viejas de regulaciones que ya no tienen datos
     if r not in dict(con_datos) and os.path.exists(os.path.join(R, f'{r}.html')):
         os.remove(os.path.join(R, f'{r}.html'))
+for f in os.listdir(IMG):  # sprites que ya ninguna página usa
+    if f not in usados:
+        os.remove(os.path.join(IMG, f))
+print(f'img/: {len(usados)} sprites, {sum(os.path.getsize(os.path.join(IMG, f)) for f in usados) // 1024} KB')
 shutil.copyfile(os.path.join(R, f'{portada}.html'), os.path.join(R, 'index.html'))
 print(f'index.html = {portada}.html')

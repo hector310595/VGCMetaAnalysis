@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Meta de la Regulación @REG@ · Pokémon Champions">
+<meta property="og:title" content="Meta de Pokémon Champions · Regulación @REG@">
 <meta property="og:description" content="Familias, matchups, sets, stat points y tendencias del Top 32 de regionales, VR Challenges y ESM.">
 <meta property="og:image" content="https://raw.githubusercontent.com/hector310595/VGCMetaAnalysis/main/og.png">
 <meta property="og:image:width" content="1200">
@@ -12,7 +12,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0f1013">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%233d6bff%22/%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2218%22 fill=%22none%22 stroke=%22white%22 stroke-width=%226%22/%3E%3Cpath d=%22M14 32h36%22 stroke=%22white%22 stroke-width=%226%22/%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%226%22 fill=%22%233d6bff%22 stroke=%22white%22 stroke-width=%224%22/%3E%3C/svg%3E">
-<title>Meta Regulación @REG@</title>
+<title>Meta de Pokémon Champions · @REG@</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="Meta de la Regulación @REG@ de Pokémon Champions: familias, matchups, sets, stat points y tendencias del Top 32 de regionales, VR Challenges y ESM Madrid.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -24,8 +24,9 @@
   <header class="hero">
     <div class="orb" aria-hidden="true"><canvas id="orb" width="33" height="33"></canvas><img id="orb-img" alt=""></div>
     <div style="min-width:0">
-      <div class="brand"><b>Pokémon Champions</b> · VGC dobles · Regulación @REGSEL@ · <span id="upd"></span></div>
-      <h1>Meta de la Regulación @REG@</h1>
+      <div class="brand">VGC dobles · <span id="upd"></span></div>
+      <h1>Meta de Pokémon Champions</h1>
+      <div class="regline"><span>Regulación</span>@REGSEL@</div>
       <p class="lede" id="lede">Cargando…</p>
       <div class="perctl"><label for="f-per">Periodo</label><select id="f-per"><option value="">Todo</option><option value="oct">Desde el 1 de octubre</option><option value="2w">Últimos 2 fines de semana</option></select><span class="perbadge" id="per-badge" hidden></span></div>
       <div class="gtools"><div class="gsearch"><input id="gs" type="search" placeholder="Buscar Pokémon, familia, jugador o torneo" aria-label="Buscar" autocomplete="off"><div class="gsres" id="gs-res" role="listbox" hidden></div></div><button type="button" class="ghelp" id="gl-btn">Glosario</button><button type="button" class="themebtn" id="th-btn" aria-label="Cambiar tema"></button></div>
@@ -53,8 +54,8 @@
     <div class="sumgrid" id="sum-kpi"></div>
     <div class="card"><h2>Otras noticias</h2><div class="sumnews" id="sum-news"></div></div>
     <div class="grid">
-      <div class="card"><h2>Pokémon que suben</h2><div class="rows" id="sum-up"></div></div>
-      <div class="card"><h2>Pokémon que bajan</h2><div class="rows" id="sum-down"></div></div>
+      <div class="card"><h2>Pokémon que suben</h2><p class="note">% de equipos del Top 32 · antes → últimas 2 semanas</p><div class="rows" id="sum-up"></div></div>
+      <div class="card"><h2>Pokémon que bajan</h2><p class="note">% de equipos del Top 32 · antes → últimas 2 semanas</p><div class="rows" id="sum-down"></div></div>
     </div>
   </section>
 
@@ -73,7 +74,7 @@
     <div class="card"><h2>¿Qué familias de equipos dominan?</h2>
       
       <details class="how"><summary>¿Cómo se calcula el índice?</summary>
-        <p class="note">Cada equipo suma puntos por puesto (1.º 100 · 2.º 75 · 3–4 55 · 5–8 40 · 9–16 22 · 17–32 10), multiplicados por el tamaño del torneo (√(jugadores / 256): un regional de ~1,000 pesa ×2, un VR de ~250 ×1) y por la recencia (vale la mitad cada 3 semanas antes del <span id="ref-date"></span>). El índice de la familia es la suma de sus equipos. <b>Núcleo</b>: Pokémon presentes en el 75% o más de sus equipos. Big 6, Y-Chu Balance, Delphox Balance, Sun Rain y Gengar Perish son nombres de la comunidad; el resto son descriptivos.</p></details>
+        <p class="note">Índice: puntos por puesto × tamaño del torneo × recencia (hasta el <span id="ref-date"></span>). <button class="qm" type="button" aria-label="Más detalle" aria-expanded="false">?</button></p><p class="note qmx" hidden>Cada equipo suma puntos por puesto (1.º 100 · 2.º 75 · 3–4 55 · 5–8 40 · 9–16 22 · 17–32 10), multiplicados por el tamaño del torneo (√(jugadores / 256): un regional de ~1,000 pesa ×2, un VR de ~250 ×1) y por la recencia (vale la mitad cada 3 semanas antes de la última fecha). El índice de la familia es la suma de sus equipos. <b>Núcleo</b>: Pokémon presentes en el 75% o más de sus equipos. Big 6, Y-Chu Balance, Delphox Balance, Sun Rain y Gengar Perish son nombres de la comunidad; el resto son descriptivos.</p></details>
       <p class="note glow-key"><span><i style="background:var(--core)"></i>Brillo dorado: núcleo de la familia (va en casi todos sus equipos)</span><span><i style="background:var(--accent)"></i>Brillo azul: mega</span></p>
       <div class="arqs" id="g-arq"></div></div>
     <div class="card" id="anat-card"><h2>Ficha de familia</h2><p class="pernote">Usa todo el periodo: no le aplica el filtro.</p>
@@ -87,9 +88,9 @@
       <div class="anat-sum" id="anat-sum"></div>
       <div id="anat"></div>
       <details class="how"><summary>¿Cómo leerlo?</summary>
-        <p class="note"><b>Núcleo</b>: en el 85%+ de los equipos. <b>Megas</b>: cada equipo lleva una combinación, así que se comparan entre sí. <b>Piezas</b>: se suman, no compiten por un hueco.</p>
-        <p class="note"><b>Vs resto</b>: puntos de win rate frente a los equipos de la familia sin esa opción, descontando el nivel de los jugadores. Solo se marca "mejor" o "peor" si la diferencia difícilmente es azar (menos de 5% de probabilidad). Aun así no prueba que la pieza sea la causa.</p>
-        <p class="note"><b>Suele ir con</b>: en el 60%+ de sus equipos. <b>Casi nunca con</b>: coinciden mucho menos de lo normal; suelen cumplir el mismo papel.</p>
+        <p class="note"><b>Núcleo</b>: en el 85%+ de los equipos. <button class="qm" type="button" aria-label="Más detalle" aria-expanded="false">?</button></p><p class="note qmx" hidden><b>Núcleo</b>: en el 85%+ de los equipos. <b>Megas</b>: cada equipo lleva una combinación, así que se comparan entre sí. <b>Piezas</b>: se suman, no compiten por un hueco.</p>
+        <p class="note"><b>Vs resto</b>: win rate frente a la familia sin esa opción, descontando el nivel de los jugadores. <button class="qm" type="button" aria-label="Más detalle" aria-expanded="false">?</button></p><p class="note qmx" hidden><b>Vs resto</b>: puntos de win rate frente a los equipos de la familia sin esa opción, descontando el nivel de los jugadores. Solo se marca "mejor" o "peor" si la diferencia difícilmente es azar (menos de 5% de probabilidad). Aun así no prueba que la pieza sea la causa.</p>
+        <p class="note"><b>Suele ir con</b>: en el 60%+ de sus equipos. <b>Casi nunca con</b>: menos de lo normal. <button class="qm" type="button" aria-label="Más detalle" aria-expanded="false">?</button></p><p class="note qmx" hidden><b>Suele ir con</b>: en el 60%+ de sus equipos. <b>Casi nunca con</b>: coinciden mucho menos de lo normal; suelen cumplir el mismo papel.</p>
         <p class="note"><b>Mejor / peor contra</b>: solo cruces con diferencia clara (8+ partidas).</p></details>
       </details></div>
     <div class="card fold"><h2>Ranking completo</h2><p class="note">"Sep" y "Oct" = % de los equipos del Top 32 de ese mes que son de esta familia.</p>
@@ -101,14 +102,14 @@
 
   <section class="pg" id="p-matchups" hidden>
     <div class="card"><h2>Mapa del meta: ¿gana partidas o llega lejos?</h2><p class="note" id="mx-src"></p>
-      <p class="note">Horizontal: cuánto gana sobre lo esperado. Vertical: cuánto llega al Top 32 frente a la media. Toca una familia para ver sus cruces.</p>
+      <p class="note">Horizontal: gana sobre lo esperado. Vertical: llega al Top 32. Toca una familia para ver sus cruces.</p>
       <div class="chart" id="ch-mxmap"></div></div>
     <div class="card" id="mx-pick"><h2>¿Contra quién gana cada familia?</h2>
       <div class="mxmode" role="group" aria-label="Qué partidas"><button type="button" class="fchip" data-m="all">Todo el campo</button><button type="button" class="fchip" data-m="d2" title="Solo partidas entre dos jugadores que pasaron al día 2 de los regionales y el LAIC">Solo día 2</button></div>
       <div class="mxhead"><select id="f-mx" aria-label="Familia"></select><div class="team" id="mx-team"></div><span class="muted" id="mx-n"></span></div>
-      <p class="note">Puntos sobre o bajo lo esperado contra cada rival (15+ partidas; 10+ en solo día 2), ya descontado el nivel de los jugadores. Si la línea fina cruza el centro, el cruce puede ser parejo.</p>
+      <p class="note">Puntos sobre o bajo lo esperado contra cada rival, descontado el nivel de los jugadores. <button class="qm" type="button" aria-label="Más detalle" aria-expanded="false">?</button></p><p class="note qmx" hidden>Puntos sobre o bajo lo esperado contra cada rival (15+ partidas; 10+ en solo día 2), ya descontado el nivel de los jugadores. Si la línea fina cruza el centro, el cruce puede ser parejo.</p>
       <div class="chart" id="ch-mxbar"></div></div>
-    <div class="card fold"><h2>Resumen por familia</h2><p class="note">Atenuado: menos de 300 partidas (o menos de 40 equipos en "Llega al Top 32").</p><div class="tbox"><table id="t-mxsum"><thead><tr><th data-f="a">Familia</th><th class="n" data-f="eq">Equipos</th><th class="n" data-f="n">Partidas</th><th class="n" data-f="wr">Win rate</th><th class="n" data-f="adj">Vs esperado</th><th class="n" data-f="conv" title="Cuántas veces llega al Top 32 de los regionales frente a la media de las familias, ya descontado el tamaño de cada torneo">Llega al Top 32</th></tr></thead><tbody></tbody></table></div><p class="note">"Llega al Top 32": en los regionales y el LAIC con campo completo, cuántos equipos de la familia entraron al Top 32 frente a lo esperado por el tamaño de cada torneo, comparado con la media de las familias (1,0× = la media). Separa ganar partidas de llegar lejos.</p></div>
+    <div class="card fold"><h2>Resumen por familia</h2><p class="note">Atenuado: menos de 300 partidas (o menos de 40 equipos en "Llega al Top 32").</p><div class="tbox"><table id="t-mxsum"><thead><tr><th data-f="a">Familia</th><th class="n" data-f="eq">Equipos</th><th class="n" data-f="n">Partidas</th><th class="n" data-f="wr">Win rate</th><th class="n" data-f="adj">Vs esperado</th><th class="n" data-f="conv" title="Cuántas veces llega al Top 32 de los regionales frente a la media de las familias, ya descontado el tamaño de cada torneo">Llega al Top 32</th></tr></thead><tbody></tbody></table></div><p class="note">"Llega al Top 32": cuántos de sus equipos entraron frente a lo esperado (1,0× = la media). <button class="qm" type="button" aria-label="Más detalle" aria-expanded="false">?</button></p><p class="note qmx" hidden>"Llega al Top 32": en los regionales y el LAIC con campo completo, cuántos equipos de la familia entraron al Top 32 frente a lo esperado por el tamaño de cada torneo, comparado con la media de las familias (1,0× = la media). Separa ganar partidas de llegar lejos.</p></div>
     <div class="card" id="mx-card"><h2>Quién le gana a quién</h2><div class="mxmode" role="group" aria-label="Qué partidas"><button type="button" class="fchip" data-m="all">Todo el campo</button><button type="button" class="fchip" data-m="d2" title="Solo partidas entre dos jugadores que pasaron al día 2 de los regionales y el LAIC">Solo día 2</button></div><p class="pernote">Usa todo el periodo: no le aplica el filtro.</p>
       <p class="note" id="mx-note"></p><div class="mxleg"><span>pierde</span><i></i><span>gana</span><em>Color más intenso = diferencia más clara (no solo más grande). Gris: menos de 8 partidas.</em></div>
       <div class="legend" hidden><span><i style="background:var(--up)"></i>gana más de la mitad</span><span><i style="background:var(--down)"></i>pierde más de la mitad</span><span><i style="background:color-mix(in srgb,var(--up) 30%,var(--panel-2))"></i>tenue: pocas partidas</span><span><i style="background:var(--track)"></i>– menos de 8 partidas</span></div>
@@ -118,8 +119,8 @@
 
   <section class="pg" id="p-tendencias" hidden>
     <div class="card" id="ar-card"><h2>Acción y reacción: cómo se ha movido el meta</h2><p class="pernote">Usa todo el periodo para comparar antes y después.</p>
-      <details class="how"><summary>Cómo leer las noticias</summary><p class="note">Cada noticia trae el dato, una posible explicación y lo que falta comprobar. La etiqueta indica qué tan sólido es el dato.</p>
-        <p class="note"><b>1. Orden:</b> la reacción tiene que llegar después de la amenaza, no antes ni a la vez por casualidad. <b>2. Lugar:</b> el cambio debería verse en los equipos que sufren esa amenaza. <b>3. Tamaño:</b> con 5–10 sets por semana un 20% de diferencia puede ser una sola persona. <b>4. Copia:</b> tras ganar un torneo grande un equipo se copia entero; sus movimientos suben por arrastre, no necesariamente porque respondan a algo.</p></details>
+      <details class="how"><summary>Cómo leer las noticias</summary><p class="note">Cada noticia trae el dato, una explicación posible y qué tan sólido es.</p>
+        <p class="note">Cuatro pruebas antes de creer una reacción del meta: orden, lugar, tamaño y copia. <button class="qm" type="button" aria-label="Más detalle" aria-expanded="false">?</button></p><p class="note qmx" hidden><b>1. Orden:</b> la reacción tiene que llegar después de la amenaza, no antes ni a la vez por casualidad. <b>2. Lugar:</b> el cambio debería verse en los equipos que sufren esa amenaza. <b>3. Tamaño:</b> con 5–10 sets por semana un 20% de diferencia puede ser una sola persona. <b>4. Copia:</b> tras ganar un torneo grande un equipo se copia entero; sus movimientos suben por arrastre, no necesariamente porque respondan a algo.</p></details>
       <div class="arfilt" id="ar-filt"><div class="chips" id="ar-lv"></div><input id="ar-q" type="search" placeholder="Filtrar por Pokémon, familia o palabra" aria-label="Filtrar noticias"></div><div class="artitles" id="ar-titles" role="tablist" aria-label="Noticias" hidden></div>
       <div class="ar" id="ar" tabindex="0" aria-label="Noticias del meta"></div>
       <div class="arnav" hidden><button class="nb" type="button" id="ar-prev" aria-label="Anterior">‹</button><div class="ardots" id="ar-dots"></div><span class="arcnt" id="ar-cnt"></span><button class="nb" type="button" id="ar-next" aria-label="Siguiente">›</button></div>
@@ -161,16 +162,13 @@
 
   <section class="pg" id="p-megas" hidden>
     <div class="card"><h2>¿Qué megas se juegan?</h2>
-      <p class="note">Solo una mega evoluciona por combate. Llevar dos megapiedras te deja elegir cuál usar al ver el equipo rival.</p>
-      <div class="legend"><span><i></i>tramo intenso: es la única mega del equipo</span><span><i class="b2"></i>tramo suave: el equipo lleva otra mega más</span></div>
-      <div class="rows" id="r-megas"></div></div>
+      <p class="note">Uso: % de equipos del Top 32 (tramo intenso: única mega del equipo). A Top 8: % de sus equipos que llegan (media 25%).</p>
+      <div class="mtab" id="r-megas"></div>
+      <button type="button" class="more" id="megas-more" hidden></button></div>
     <div class="card"><h2>¿Con qué pareja de megas?</h2><p class="note">Cada equipo cuenta una vez, con su mega o su pareja de megas.</p>
         <div class="ctrl"><select id="f-pares" aria-label="Filtro"><option value="">Todas</option><option value="Única mega">Solo única mega</option><option value="Doble mega">Solo doble mega</option></select></div>
-        <div class="tbox"><table id="t-pares"><thead><tr><th data-f="pareja">Megas del equipo</th><th class="n" data-f="equipos">Equipos</th><th class="n" data-f="top8">Top 8</th><th class="n" data-f="campeon">Títulos</th><th data-f="ganados">Torneos ganados</th></tr></thead><tbody></tbody></table></div></div>
-    <div class="card"><h2>¿Cuáles llegan al Top 8?</h2><p class="note">% de sus equipos que llegó al Top 8. La línea es la media (25%).</p>
-        <div class="rows two" id="r-megaconv"></div></div>
-    <div class="card fold"><h2>Tabla de megas</h2>
-      <div class="tbox"><table id="t-megas"><thead><tr><th data-f="mega">Mega</th><th class="n" data-f="equipos">Equipos</th><th class="n" data-f="pct">% Top 32</th><th class="n" data-f="sola">Sola</th><th class="n" data-f="con_otra">Con otra</th><th data-f="companera">Compañera más común</th><th class="n" data-f="top8">Top 8</th><th class="n" data-f="conv_top8">% a Top 8</th><th class="n" data-f="campeon">Títulos</th><th data-f="ganados">Torneos ganados</th></tr></thead><tbody></tbody></table></div></div>
+        <div class="tbox"><table id="t-pares"><thead><tr><th data-f="pareja">Megas del equipo</th><th class="n" data-f="equipos">Equipos</th><th class="n" data-f="top8">Top 8</th><th class="n" data-f="campeon">Títulos</th><th data-f="ganados">Torneos ganados</th></tr></thead><tbody></tbody></table></div>
+        <button type="button" class="more" id="pares-more" hidden></button></div>
   </section>
 
   <section class="pg" id="p-rendimiento" hidden>
@@ -193,7 +191,7 @@
       <p class="note" id="set-core"></p>
       </div>
     <div class="card"><h2>¿Qué set lleva?</h2>
-      <div class="legend"><span><i></i>Top 32</span><span><i class="lm up"></i>Top 8 (más)</span><span><i class="lm down"></i>Top 8 (menos)</span><span title="Cambio de 12+ puntos entre septiembre y desde el 12 oct">sep → ahora: cambio claro</span></div>
+      <div class="legend"><span><i></i>Top 32</span><span><i class="lm up"></i>Top 8 (más)</span><span><i class="lm down"></i>Top 8 (menos)</span><span title="Cambio de 12+ puntos entre la primera y la segunda mitad de la regulación">antes → ahora: cambio claro</span></div>
       <div class="setgrid"><div><div class="sub">Movimientos</div><div class="rows" id="r-set-mov"></div></div><div><div class="rows" id="r-set-otros"></div></div></div></div>
     <div class="card" id="role-card"><h2>¿Qué roles cumple?</h2>
       <p class="note" id="role-n"></p>
@@ -202,7 +200,7 @@
       <p class="note" id="ff-n"></p>
       
       <div id="r-ff"></div>
-      <details class="how"><summary>¿Cómo leerlo?</summary><p class="note">Win rate de quienes llevan la opción frente a quienes no, en los regionales y el LAIC. Gris: puede ser azar. También refleja qué tipo de jugador la elige.</p></details></div>
+      <details class="how"><summary>¿Cómo leerlo?</summary><p class="note">Win rate con la opción frente a sin ella (regionales y LAIC). Gris: puede ser azar. <button class="qm" type="button" aria-label="Más detalle" aria-expanded="false">?</button></p><p class="note qmx" hidden>Win rate de quienes llevan la opción frente a quienes no, en los regionales y el LAIC. Gris: puede ser azar. También refleja qué tipo de jugador la elige.</p></details></div>
     <div class="card"><h2>¿Con quién va?</h2>
       <p class="note" id="comp-n"></p>
       <div class="rows two" id="r-comp"></div></div>
@@ -225,39 +223,32 @@
 
 
   <section class="pg" id="p-herramientas" hidden>
-    <div class="card"><h2>¿Qué herramientas suben o bajan?</h2><p class="pernote">Compara siempre septiembre con octubre.</p>
-      <p class="note">% de equipos del Top 32 con al menos un Pokémon que la lleva.</p>
-      <div class="legend"><span><i class="dl s"></i>septiembre</span><span><i class="dl o"></i>octubre</span><span><i style="background:var(--up);height:4px"></i>sube 2+ pts</span><span><i style="background:var(--down);height:4px"></i>baja 2+ pts</span><span><i style="background:var(--muted);height:4px"></i>cambio menor</span></div>
+    <div class="card"><h2>Lo que más cambió</h2><p class="note">% de equipos del Top 32 que la llevan · antes → últimas 2 semanas.</p>
+      <div class="tchg" id="r-tchg"></div></div>
+    <div class="card"><h2>Todas las herramientas</h2><p class="note">Ahora = últimas 2 semanas. La línea va semana a semana.</p>
       <div id="r-tools"></div></div>
     <div class="card fold"><h2>Detalle</h2>
-      <div class="tbox"><table id="t-tools"><thead><tr><th data-f="grupo">Tipo</th><th data-f="herramienta">Herramienta</th><th data-f="como">Cuenta si lleva</th><th class="n" data-f="pct">% total</th><th class="n" data-f="pct_top8">% Top 8</th><th class="n" data-f="pct_sep">Sep</th><th class="n" data-f="pct_oct">Desde oct</th><th class="n" data-f="cambio">Cambio</th></tr></thead><tbody></tbody></table></div></div>
+      <div class="tbox"><table id="t-tools"><thead><tr><th data-f="grupo">Tipo</th><th data-f="herramienta">Herramienta</th><th data-f="como">Cuenta si lleva</th><th class="n" data-f="pct">% total</th><th class="n" data-f="pct_top8">% Top 8</th><th class="n" data-f="pct_sep">Antes</th><th class="n" data-f="pct_oct">Últimas 2 sem.</th><th class="n" data-f="cambio">Cambio</th></tr></thead><tbody></tbody></table></div></div>
   </section>
 
   <section class="pg" id="p-stat-points" hidden>
-    <div class="card"><h2>De dónde salen estos spreads</h2>
-      <p class="note" id="sp-src"></p></div>
     <div class="card"><h2>¿Quién es más rápido?</h2>
-      <p class="note">Rango de velocidad de cada Pokémon; el punto es el valor más repetido. Elige el escenario arriba. Atenuados: pocos spreads.</p>
-      <div class="ctrl"><select id="f-lad" aria-label="Escenario"><option value="eff">En combate (con su objeto)</option><option value="ab">Con su habilidad activa</option><option value="raw">En sus stats</option><option value="tw">Con Tailwind (equipos que lo llevan)</option><option value="tr">Trick Room (equipos que lo llevan)</option></select></div>
-      <div id="r-ladder"></div></div>
+      <p class="note" id="sp-src"></p>
+      <div class="ladctl"><div class="seg" id="lad-mode" role="tablist" aria-label="Escenario">
+        <button type="button" data-m="eff" aria-selected="true">Normal</button><button type="button" data-m="tw">Tailwind</button><button type="button" data-m="tr">Trick Room</button><button type="button" data-m="ab">Con habilidad</button></div>
+        <input id="lad-q" type="search" placeholder="Buscar Pokémon" aria-label="Buscar Pokémon" autocomplete="off"></div>
+      <p class="note" id="lad-hint"></p>
+      <div id="r-ladder"></div>
+      <button type="button" class="more ladmore" id="lad-more" hidden></button></div>
     <div class="card" id="duel-card"><h2>¿Quién se mueve primero?</h2>
-      <p class="note">Elige dos Pokémon y mira quién se mueve primero en cada situación, cruzando todos sus spreads.</p>
       <div class="duelhd">
         <div class="dside" id="duel-a"><select id="f-duA" aria-label="Pokémon 1"></select><div class="dmon"></div></div>
         <button class="nb dswap" type="button" id="duel-swap" aria-label="Intercambiar" title="Intercambiar">⇄</button>
         <div class="dside" id="duel-b"><select id="f-duB" aria-label="Pokémon 2"></select><div class="dmon"></div></div>
       </div>
       <p class="dsum" id="duel-sum"></p>
-      <div class="dsc" id="r-duel"></div>
+      <div class="dtab" id="r-duel"></div>
       <p class="note" id="duel-ctx"></p></div>
-    <div class="card"><h2>Control de velocidad por familia</h2>
-      <p class="note">% de equipos de cada familia con cada forma de controlar la velocidad.</p>
-      <div class="tbox"><table id="t-ctrl"><thead><tr><th data-f="arquetipo">Familia</th><th class="n" data-f="equipos">Equipos</th><th class="n" data-f="p_tw">Tailwind</th><th class="n" data-f="p_tr">Trick Room</th><th class="n" data-f="p_icy">Icy Wind / Electroweb</th><th class="n" data-f="p_scarf">Scarf</th><th class="n" data-f="p_abil">Habilidad</th><th class="n" data-f="p_nada">Nada</th></tr></thead><tbody></tbody></table></div>
-</div>
-    <div class="card"><h2>Velocidades del meta</h2>
-      <p class="note">Velocidad final de sus spreads a nivel 50, sin objeto, habilidad ni Tailwind.</p>
-      <div class="tbox"><table id="t-vel"><thead><tr><th data-f="forma">Pokémon</th><th class="n" data-f="n" title="Cuántos spreads publicados hay">Spreads</th><th class="n" data-f="base" title="Velocidad base de la especie (o de la mega)">Vel. base</th><th class="n" data-f="min" title="La velocidad final más baja que aparece">Más lento</th><th class="n" data-f="moda" title="La velocidad final que más se repite">Más usada</th><th class="n" data-f="max" title="La velocidad final más alta que aparece">Más rápido</th><th class="n" data-f="pct_max" title="% de spreads con 30 o más de 32 puntos en Velocidad">% casi al máximo</th><th class="n" data-f="pct_tr" title="% de spreads con 0 puntos en Velocidad y naturaleza que la baja (Brave, Relaxed, Quiet o Sassy)">% para Trick Room</th><th data-f="comunes" title="Velocidad final (número de spreads)">Velocidades frecuentes (spreads)</th></tr></thead><tbody></tbody></table></div>
-      <p class="note">"Casi al máximo" = 30+ puntos. "Para Trick Room" = 0 puntos y naturaleza que baja la Velocidad. <span class="mono">189 (30)</span> = 30 spreads a 189.</p></div>
   </section>
 
   <section class="pg" id="p-equipos" hidden>
@@ -267,7 +258,7 @@
       <div class="sub">Top 8</div><div class="evtop" id="evd-top"></div>
       <div class="sub" id="evd-bh">Corte final</div><div class="brk" id="evd-br"></div>
       <div class="sub" id="evd-fh"></div><p class="note" id="evd-fn"></p><div class="rows" id="evd-fam"></div></div>
-    <div class="card" id="eq-card"><h2>Todos los equipos</h2><p class="note">Top 32 de cada torneo con su paste de VR Pastes (Gdańsk enlaza a las listas abiertas de pokedata). El brillo azul marca las megas.</p>
+    <div class="card" id="eq-card"><h2>Todos los equipos</h2><p class="note">Top 32 de cada torneo con su paste. El brillo azul marca las megas.</p>
       <div class="ctrl"><select id="f-ev" aria-label="Torneo"><option value="">Todos los torneos</option></select><input id="f-q" type="search" placeholder="Buscar jugador o Pokémon" aria-label="Buscar"></div>
       <div class="tbox"><table id="t-eq"><thead><tr><th data-f="team_id">Torneo · puesto</th><th data-f="player">Jugador</th><th data-f="mons">Equipo</th><th data-f="arquetipo">Familia</th><th data-f="paste">Paste</th></tr></thead><tbody></tbody></table></div></div>
   </section>

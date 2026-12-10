@@ -9,7 +9,7 @@ Baltimore,2026-09-20,1081,Sun Rain,37,1,1,168,303,153.5
 Baltimore,2026-09-20,1081,Rain,88,1,0,294,650,319.1
 Baltimore,2026-09-20,1081,Floette Balance,70,1,0,228,497,244.3
 Baltimore,2026-09-20,1081,Zard Aero,26,1,0,142,238,123.4
-Baltimore,2026-09-20,1081,Glimmora Salamence,24,1,0,108,197,100.7
+Baltimore,2026-09-20,1081,Glimmora HO,24,1,0,108,197,100.7
 Baltimore,2026-09-20,1081,Big 6,12,1,0,58,102,52.5
 Baltimore,2026-09-20,1081,Torkoal Sun,9,1,0,43,80,40.3
 Baltimore,2026-09-20,1081,Scovillain Froslass,7,1,0,29,57,27.8
@@ -20,7 +20,7 @@ Frankfurt,2026-09-27,1129,Y-Chu Balance,311,11,1,1024,1906,967.1
 Frankfurt,2026-09-27,1129,Floette Balance,72,4,2,318,592,298.6
 Frankfurt,2026-09-27,1129,Gengar Perish,46,3,1,194,369,183.5
 Frankfurt,2026-09-27,1129,Rain,95,3,0,347,714,358.0
-Frankfurt,2026-09-27,1129,Glimmora Salamence,31,2,1,160,279,142.2
+Frankfurt,2026-09-27,1129,Glimmora HO,31,2,1,160,279,142.2
 Frankfurt,2026-09-27,1129,Sun Rain,57,2,0,241,466,232.0
 Frankfurt,2026-09-27,1129,Otros,174,1,1,544,1208,599.3
 Frankfurt,2026-09-27,1129,Torkoal Sun,24,1,1,85,184,91.7
@@ -48,7 +48,7 @@ Brisbane,2026-09-27,327,Zard Glimmora,1,1,0,7,10,5.3
 Brisbane,2026-09-27,327,Torkoal Sun,5,0,0,15,36,17.3
 Brisbane,2026-09-27,327,Zard Aero,3,0,0,14,27,13.4
 Brisbane,2026-09-27,327,Zard Sun (Venusaur),2,0,0,6,13,6.7
-Brisbane,2026-09-27,327,Glimmora Salamence,1,0,0,4,8,4.3
+Brisbane,2026-09-27,327,Glimmora HO,1,0,0,4,8,4.3
 Brisbane,2026-09-27,327,Scovillain Froslass,1,0,0,3,8,3.8
 Recife,2026-10-04,222,Y-Chu Balance,63,7,1,169,344,167.7
 Recife,2026-10-04,222,Sun Rain,19,6,1,80,140,70.7
@@ -61,7 +61,7 @@ Recife,2026-10-04,222,Torkoal Sun,8,1,1,25,55,27.0
 Recife,2026-10-04,222,Zard Sun (Venusaur),3,1,1,18,24,13.3
 Recife,2026-10-04,222,Zard Aero,4,1,0,23,35,19.0
 Recife,2026-10-04,222,Zard Glimmora,2,1,0,11,18,9.3
-Recife,2026-10-04,222,Glimmora Salamence,2,1,0,9,18,9.2
+Recife,2026-10-04,222,Glimmora HO,2,1,0,9,18,9.2
 Recife,2026-10-04,222,Otros,29,0,0,72,170,85.8
 Recife,2026-10-04,222,Gengar Perish,9,0,0,29,64,31.5
 Recife,2026-10-04,222,Froslass Balance,3,0,0,8,21,9.8
@@ -80,7 +80,7 @@ Louisville,2026-10-11,1014,Psyspam,75,1,0,278,543,274.8
 Louisville,2026-10-11,1014,Delphox Balance,75,1,0,305,572,287.5
 Louisville,2026-10-11,1014,Sand,51,1,0,165,359,178.7
 Louisville,2026-10-11,1014,Froslass Balance,21,1,0,81,164,80.5
-Louisville,2026-10-11,1014,Glimmora Salamence,19,1,0,84,157,79.3
+Louisville,2026-10-11,1014,Glimmora HO,19,1,0,84,157,79.3
 Louisville,2026-10-11,1014,Big 6,12,1,0,59,103,52.3
 Louisville,2026-10-11,1014,Zard Glimmora,7,0,0,36,64,31.8
 Louisville,2026-10-11,1014,Scovillain Froslass,4,0,0,16,33,16.6
@@ -95,7 +95,7 @@ Nice,2026-10-18,862,Sun Rain,84,2,0,300,597,301.4
 Nice,2026-10-18,862,Zard Sun (Venusaur),45,2,0,208,369,189.4
 Nice,2026-10-18,862,Zard Aero,17,2,0,79,142,71.6
 Nice,2026-10-18,862,Froslass Balance,21,1,0,87,166,83.5
-Nice,2026-10-18,862,Glimmora Salamence,18,1,0,73,143,73.0
+Nice,2026-10-18,862,Glimmora HO,18,1,0,73,143,73.0
 Nice,2026-10-18,862,Torkoal Sun,18,1,0,56,128,62.2
 Nice,2026-10-18,862,Zard Glimmora,4,1,0,26,39,20.8
 Nice,2026-10-18,862,Otros,87,0,0,271,628,305.1
@@ -116,7 +116,7 @@ Puebla,2026-10-25,333,Psyspam,13,0,0,50,99,49.8
 Puebla,2026-10-25,333,Gengar Perish,7,0,0,26,55,28.0
 Puebla,2026-10-25,333,Scovillain Froslass,2,0,0,9,16,8.0
 Puebla,2026-10-25,333,Froslass Balance,2,0,0,8,16,8.0
-Puebla,2026-10-25,333,Glimmora Salamence,1,0,0,5,8,4.3
+Puebla,2026-10-25,333,Glimmora HO,1,0,0,5,8,4.3
 Gdańsk,2026-11-01,758,Big 6,69,7,3,297,536,274.5
 Gdańsk,2026-11-01,758,Gengar Perish,26,6,0,112,211,104.7
 Gdańsk,2026-11-01,758,Floette Balance,57,3,2,233,441,221.0
@@ -129,7 +129,7 @@ Gdańsk,2026-11-01,758,Delphox Balance,41,1,1,145,312,153.0
 Gdańsk,2026-11-01,758,Sun Rain,55,1,0,200,394,202.8
 Gdańsk,2026-11-01,758,Zard Sun (Venusaur),23,1,0,105,195,99.3
 Gdańsk,2026-11-01,758,Zard Aero,16,1,0,72,131,65.3
-Gdańsk,2026-11-01,758,Glimmora Salamence,13,1,0,46,94,48.2
+Gdańsk,2026-11-01,758,Glimmora HO,13,1,0,46,94,48.2
 Gdańsk,2026-11-01,758,Rain,88,0,0,298,629,311.1
 Gdańsk,2026-11-01,758,Psyspam,50,0,0,168,365,181.2
 Gdańsk,2026-11-01,758,Torkoal Sun,17,0,0,65,137,67.2
@@ -148,7 +148,7 @@ LAIC,2026-11-22,652,Zard Sun (Venusaur),20,1,0,96,173,88.2
 LAIC,2026-11-22,652,Zard Aero,13,1,0,49,99,49.2
 LAIC,2026-11-22,652,Psyspam,47,0,0,172,351,175.0
 LAIC,2026-11-22,652,Otros,42,0,0,116,287,141.9
-LAIC,2026-11-22,652,Glimmora Salamence,11,0,0,30,69,33.3
+LAIC,2026-11-22,652,Glimmora HO,11,0,0,30,69,33.3
 LAIC,2026-11-22,652,Zard Glimmora,7,0,0,29,57,28.8
 LAIC,2026-11-22,652,Scovillain Froslass,2,0,0,10,16,8.8
 Stuttgart,2026-11-29,982,Floette Balance,74,8,1,321,599,302.0
@@ -160,7 +160,7 @@ Stuttgart,2026-11-29,982,Big 6,73,2,0,282,558,280.2
 Stuttgart,2026-11-29,982,Psyspam,56,2,0,228,434,217.4
 Stuttgart,2026-11-29,982,Sun Rain,49,2,0,208,400,200.1
 Stuttgart,2026-11-29,982,Delphox Balance,42,2,0,154,318,158.3
-Stuttgart,2026-11-29,982,Glimmora Salamence,28,1,1,138,246,125.4
+Stuttgart,2026-11-29,982,Glimmora HO,28,1,1,138,246,125.4
 Stuttgart,2026-11-29,982,Rain,86,1,0,280,613,307.3
 Stuttgart,2026-11-29,982,Gengar Perish,30,1,0,125,249,122.3
 Stuttgart,2026-11-29,982,Zard Aero,8,1,0,41,70,36.2
@@ -178,7 +178,7 @@ Las Vegas,2026-12-06,984,Zard Sun (Venusaur),45,1,1,171,321,162.5
 Las Vegas,2026-12-06,984,Torkoal Sun,30,1,1,123,228,117.1
 Las Vegas,2026-12-06,984,Floette Balance,75,1,0,288,543,273.2
 Las Vegas,2026-12-06,984,Big 6,53,1,0,186,388,194.5
-Las Vegas,2026-12-06,984,Glimmora Salamence,21,1,0,104,183,94.7
+Las Vegas,2026-12-06,984,Glimmora HO,21,1,0,104,183,94.7
 Las Vegas,2026-12-06,984,Zard Glimmora,8,1,0,35,62,31.6
 Las Vegas,2026-12-06,984,Sand,63,0,0,185,435,211.3
 Las Vegas,2026-12-06,984,Sun Rain,44,0,0,149,322,161.1

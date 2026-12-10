@@ -15,7 +15,7 @@ from reg import R, REG, D  # noqa: E402
 OTROS = 'Otros (fuera de las familias)'
 ORDEN_MC = ['Y-Chu Balance', 'Rain', 'Sun Rain', 'Zard Sun (Venusaur)', 'Big 6', 'Zard Aero', 'Torkoal Sun',
          'Delphox Balance', 'Floette Balance', 'Gengar Perish', 'Sand', 'Scovillain Froslass', 'Froslass Balance',
-         'Glimmora Salamence', 'Zard Glimmora', 'Psyspam']
+         'Glimmora HO', 'Zard Glimmora', 'Psyspam']
 
 
 def base(m):
@@ -73,7 +73,7 @@ def familia_mc(mons, sets=None):
     if mega('Scovillain'):
         return 'Scovillain Froslass'
     if mega('Glimmora') or ('Glimmora' in b and 'Salamence' in b):
-        return 'Glimmora Salamence'
+        return 'Glimmora HO'
     if mega('Froslass'):
         return 'Froslass Balance'
     if 'Floette' in b:

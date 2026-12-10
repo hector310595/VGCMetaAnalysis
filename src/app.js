@@ -1,8 +1,9 @@
+// @ts-nocheck -- app vieja; se reemplaza por componentes Svelte en web/ pestaña por pestaña
 
 window.__app=(function(){
 const D=window.__DATA__;Object.keys(D).forEach(k=>{const v=D[k];if(v&&v._c&&v._r)D[k]=v._r.map(r=>{const o={};v._c.forEach((c,i)=>o[c]=r[i]);return o;});});const SPR=D.sprites||{}, ISPR=D.items_spr||{};
-function itemImg(n){const i=document.createElement('img');i.className='it';i.alt='';i.width=30;i.height=30;const s=ISPR[n];if(s)i.src=s;else i.style.visibility='hidden';return i;}
-const pct=v=>v==null||isNaN(v)?'—':(v*100).toFixed(1)+'%', pct0=v=>v==null||isNaN(v)?'—':Math.round(v*100)+'%';
+function itemImg(n){const i=document.createElement('img');i.className='it';i.alt='';i.width=30;i.height=30;i.loading='lazy';i.decoding='async';const s=ISPR[n];if(s)i.src=s;else i.style.visibility='hidden';return i;}
+const pct=v=>v==null||isNaN(v)?'—':(v*100).toFixed(1).replace('.',',')+'%', pct0=v=>v==null||isNaN(v)?'—':Math.round(v*100)+'%';
 const spp=v=>(v>0?'+':'')+(v*100).toFixed(1)+' pts', f1=v=>v.toFixed(1), f0=v=>Math.round(v).toLocaleString('es');
 const baseOf=m=>{const b=m.split('-Mega')[0];return b==='Floette'?'Floette-Eternal':b;};
 const DISP={'Floette-Eternal':'Floette','Indeedee':'Indeedee ♂','Indeedee-F':'Indeedee ♀','Basculegion':'Basculegion ♂','Basculegion-F':'Basculegion ♀','Meowstic':'Meowstic ♂','Meowstic-F':'Meowstic ♀'};
@@ -14,7 +15,8 @@ const tierRank=(tier,ev)=>{const t=(tier||'')+' '+(ev||'');return /internacional
 const ETI={};E0.forEach(r=>ETI[r.team_id]=r);
 const resKey=r=>{const e=ETI[r.team_id]||r;return [tierRank(e.tier,e.event),+(r.place||e.place),-(+e.attendance||0),-(Date.parse(e.date)||0)];};
 const cmpRes=(a,b)=>{const x=resKey(a),y=resKey(b);for(let i=0;i<4;i++)if(x[i]!==y[i])return x[i]-y[i];return 0;};
-const isOct=d=>d>='2026-10-01';
+/* "reciente" = últimos 2 fines de semana; "antes" = todo lo anterior (sube/baja, herramientas, ranking) */
+const isOct=d=>weekKey(d)>=RECW;
 const weekKey=d=>{const t=new Date(d+'T00:00:00Z');const add=(7-t.getUTCDay())%7;t.setUTCDate(t.getUTCDate()+add);return t.toISOString().slice(0,10);};
 const REF=E0.reduce((m,r)=>r.date>m?r.date:m,'');
 /* regulación de esta página (build.py la pone en window.__REG) */
@@ -22,6 +24,7 @@ const REG=window.__REG||'mc',INI=E0.reduce((m,r)=>!m||r.date<m?r.date:m,'');
 const WKS0=[...new Set(E0.map(r=>weekKey(r.date)))].sort();
 /* corte medio de la regulación: periodo "desde…" y tendencias temprano/tardío de la anatomía (en M-C, fijos) */
 const MID=REG==='mc'?'2026-10-01':(WKS0[Math.floor(WKS0.length/2)]||INI),CORTE_ANAT=REG==='mc'?'2026-10-18':(WKS0[Math.floor(WKS0.length/2)]||INI);
+const RECW=WKS0.length>=3?WKS0[WKS0.length-2]:(WKS0[WKS0.length-1]||INI);
 /* Periodo: filtra los datos del Top 32, de win rates y de spreads; Tendencias y Herramientas usan siempre todo */
 const PER=(()=>{let v='';try{v=localStorage.getItem('vgc-'+REG+'-periodo')||'';}catch(e){}if(!v&&(window.name||'').startsWith('periodo='))v=window.name.slice(8);return ['oct','2w'].includes(v)?v:'';})();
 const PCUT=(()=>{if(PER==='oct')return MID;if(PER==='2w'){const ws=WKS0;if(ws.length<2)return '';const t=new Date(ws[ws.length-2]+'T00:00:00Z');t.setUTCDate(t.getUTCDate()-6);return t.toISOString().slice(0,10);}return '';})();
@@ -35,9 +38,10 @@ const daysBack=(d,ref)=>{const t=new Date((ref||REF)+'T00:00:00Z');t.setUTCDate(
 const SPREF=SPd0.map(spISO).filter(d=>d&&d<=REF).sort().pop()||REF;
 const W2=daysBack(14,SPREF),SPCUT=daysBack(28,SPREF);
 const WLAB=c=>(c===W2?'últimas 2 semanas':c===SPCUT?'últimas 4 semanas':'desde el '+fmtDate(INI))+(c!==W2&&c!==SPCUT||SPREF>=REF?'':' hasta el '+fmtDate(SPREF));
-const SPRC=SPd0.filter(r=>spISO(r)>=SPCUT);
-/* por forma: 2 semanas si hay 5+ spreads, si no 4 semanas */
-const SPW=(()=>{const n2={};SPRC.forEach(r=>{if(spISO(r)>=W2)n2[r.forma]=(n2[r.forma]||0)+1;});return SPRC.filter(r=>spISO(r)>=W2||(n2[r.forma]||0)<5);})();
+/* Regla única de spreads (ficha del Pokémon, sets de familia, velocidad): por forma, las últimas 4 semanas si hay 5 o más;
+   si no, todos los de la regulación. */
+const SPRC=(()=>{const n4={};SPd0.forEach(r=>{if(spISO(r)>=SPCUT)n4[r.forma]=(n4[r.forma]||0)+1;});return SPd0.filter(r=>spISO(r)>=SPCUT||(n4[r.forma]||0)<5);})();
+const SPW=SPRC;
 const E=E0.filter(r=>inP(r.date)), S=S0.filter(r=>inP(r.date)), WR=WR0.filter(r=>inP(r.date)), SPd=SPW.filter(r=>inP(spISO(r)));
 /* Ladder in-game (pokemon-zone): por especie, sin separar formas */
 const LAD={};(D.ladder||[]).forEach(r=>LAD[r.pokemon]=r);
@@ -66,7 +70,7 @@ const fmtDate=d=>{const t=new Date(d+'T00:00:00Z');return t.getUTCDate()+' '+['e
 const formCount={};E.forEach(r=>r.mons.split(' / ').forEach(m=>{const b=baseOf(m);(formCount[b]=formCount[b]||{})[m]=(formCount[b][m]||0)+1;}));
 const FORM={};Object.entries(formCount).forEach(([b,c])=>FORM[b]=Object.entries(c).sort((x,y)=>y[1]-x[1])[0][0]);
 function sprite(n){if(!n)return '';return SPR[n]||SPR[FORM[n]]||SPR[n.replace(/-Eternal$|-F$/,'')]||SPR[baseOf(n)]||'';}
-function img(n,cls){const i=document.createElement('img');const s=sprite(n);if(s)i.src=s;i.alt=n;i.title=n;i.loading='lazy';i.width=40;i.height=40;if(cls)i.className=cls;return i;}
+function img(n,cls){const i=document.createElement('img');const s=sprite(n);if(s)i.src=s;i.alt=n;i.title=n;i.loading='lazy';i.decoding='async';i.width=40;i.height=40;if(cls)i.className=cls;return i;}
 function teamEl(mons,core,tid){const d=document.createElement('div');d.className='team';if(tid&&window.openTeam){d.classList.add('clk');d.tabIndex=0;d.setAttribute('role','button');d.title='Ver equipo completo';const go=e=>{e.stopPropagation();e.preventDefault();window.openTeam(tid);};d.addEventListener('click',go);d.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')go(e);});}let ms=mons.split(' / ');const isC=m=>core&&(core.has(m)||core.has(m.split('-Mega')[0]));if(core)ms=ms.filter(isC).concat(ms.filter(m=>!isC(m)));ms.forEach(m=>{const c=[m.includes('-Mega')?'mega':'',isC(m)?'core':''].filter(Boolean).join(' ');d.appendChild(img(m,c));});return d;}
 const CORE={};(window.__DATA__.anatomia||[]).forEach(o=>{CORE[o.a]=new Set(o.fixed.flatMap(x=>[x.f].concat(x.alt||[])));});
 function pk(n,label){const s=document.createElement('span');s.className='pk';s.appendChild(img(n));s.appendChild(document.createTextNode(label&&label!==n?label:disp(n)));return s;}
@@ -104,9 +108,9 @@ C.semana=(()=>{const byW={},out=[];E0.forEach(r=>{(byW[weekKey(r.date)]=byW[week
     Object.keys(c).forEach(k=>out.push({semana:w,tipo:k[0]==='P'?'pokemon':'mega',nombre:k.slice(2),equipos:c[k],total:t.length,pct:c[k]/t.length}));});
   return out;})();
 const WEEKS=[...new Set(C.semana.map(r=>r.semana))].sort(), LAST=WEEKS[WEEKS.length-1], PREV=WEEKS[WEEKS.length-2];
-C.tend=(()=>{const sepT={};C.semana.forEach(r=>{if(r.semana<'2026-10-01')sepT[r.semana]=r.total;});const sepTotal=Object.values(sepT).reduce((a,b)=>a+b,0);
+C.tend=(()=>{const sepT={};C.semana.forEach(r=>{if(r.semana<RECW)sepT[r.semana]=r.total;});const sepTotal=Object.values(sepT).reduce((a,b)=>a+b,0);
   const g={};C.semana.forEach(r=>{const k=r.tipo+'|'+r.nombre;g[k]=g[k]||{nombre:r.nombre,tipo:r.tipo,sep_e:0,prev:0,last:0};
-    if(r.semana<'2026-10-01')g[k].sep_e+=r.equipos;if(r.semana===PREV)g[k].prev=r.pct;if(r.semana===LAST)g[k].last=r.pct;});
+    if(r.semana<RECW)g[k].sep_e+=r.equipos;if(r.semana===PREV)g[k].prev=r.pct;if(r.semana===LAST)g[k].last=r.pct;});
   return Object.values(g).map(o=>{const sep=o.sep_e/sepTotal,rec=(o.prev+o.last)/2;return {nombre:o.nombre,tipo:o.tipo,septiembre:sep,prev:o.prev,last:o.last,reciente:rec,cambio:rec-sep};}).filter(o=>Math.max(o.septiembre,o.reciente)>=0.06);})();
 const WR_EV=[...new Set(WR.map(r=>r.event))];
 C.wr=(()=>{const g={};WR.forEach(r=>{g[r.pokemon]=g[r.pokemon]||{pokemon:r.pokemon,wins:0,losses:0};g[r.pokemon].wins+= +r.wins;g[r.pokemon].losses+= +r.losses;});
@@ -150,12 +154,13 @@ C.tools=(()=>{const T=[
   ['Disrupción','Sueño','Sleep Powder, Spore, Yawn, Hypnosis o Sing',r=>['Sleep Powder','Spore','Yawn','Hypnosis','Sing'].some(m=>r.mv.has(m))],
   ['Disrupción','Perish Song','Perish Song',r=>r.mv.has('Perish Song')],['Disrupción','Snarl','Snarl',r=>r.mv.has('Snarl')],['Disrupción','Imprison','Imprison',r=>r.mv.has('Imprison')],
   ['Prioridad','Prioridad ofensiva','Cualquier ataque con prioridad (desglose en la columna de la derecha)',r=>PRIO.some(m=>r.mv.has(m))]];
-  const tm={};E0.forEach(r=>tm[r.team_id]={place:+r.place,mes:isOct(r.date)?'oct':'sep',mv:new Set(),ab:new Set(),it:new Set()});
+  const tm={};E0.forEach(r=>tm[r.team_id]={place:+r.place,mes:isOct(r.date)?'oct':'sep',wk:weekKey(r.date),mv:new Set(),ab:new Set(),it:new Set()});
   S0.forEach(r=>{const t=tm[r.team_id];if(!t)return;[r.move1,r.move2,r.move3,r.move4].forEach(m=>m&&t.mv.add(m));t.ab.add(r.ability);t.it.add(r.item);});
   const teams=Object.values(tm),n=teams.length,n8=teams.filter(t=>t.place<=8).length,ns=teams.filter(t=>t.mes==='sep').length,no=n-ns;
   return T.map(([grupo,herramienta,como,f])=>{const h=teams.filter(f);const s=h.filter(t=>t.mes==='sep').length/ns,o=h.filter(t=>t.mes==='oct').length/no;
     let como2=como;if(herramienta==='Prioridad ofensiva'){como2=PRIO.map(m=>[m,teams.filter(t=>t.mv.has(m)).length]).filter(e=>e[1]).sort((a,b)=>b[1]-a[1]).map(e=>e[0]+' '+Math.round(e[1]/n*100)+'%').join(', ');}
-    return {grupo,herramienta,como:como2,pct:h.length/n,pct_top8:h.filter(t=>t.place<=8).length/n8,pct_sep:s,pct_oct:o,cambio:o-s};});})();
+    const sem=WKS0.map(w=>{const tw=teams.filter(t=>t.wk===w);return tw.length>=8?tw.filter(f).length/tw.length:null;}).filter(v=>v!=null);
+    return {grupo,herramienta,como:como2,pct:h.length/n,pct_top8:h.filter(t=>t.place<=8).length/n8,pct_sep:s,pct_oct:o,cambio:o-s,sem};});})();
 function techsOf(g){const out=[];
   Object.entries(g).forEach(([p,rs])=>{const t8=rs.filter(r=>+r.place<=8),re=rs.filter(r=>+r.place>8);if(rs.length<15||t8.length<5||re.length<5)return;
     const c={};const add=(cat,v,top,i)=>{if(!v)return;const k=cat+'|'+v;c[k]=c[k]||{cat,opcion:v,a:0,b:0,m:new Set()};top?c[k].a++:c[k].b++;c[k].m.add(i);};
@@ -221,17 +226,17 @@ const FAMINFO={
  'Sand':{face:'Tyranitar-Mega',tag:'Arena',src:'descriptivo',desc:'Tyranitar con Excadrill (Sand Rush); Salamence o Staraptor de segunda mega.'},
  'Scovillain Froslass':{face:'Scovillain-Mega',tag:'',src:'descriptivo',desc:'Mega Scovillain, normalmente con Froslass.'},
  'Froslass Balance':{face:'Froslass-Mega',tag:'',src:'descriptivo',desc:'Froslass con Kingambit y Sneasler; Salamence, Garchomp Z o Dragonite de segunda mega.'},
- 'Glimmora Salamence':{face:'Glimmora-Mega',tag:'',src:'descriptivo',desc:'Glimmora o Salamence con Kingambit, Rillaboom y Volcarona.'}};
+ 'Glimmora HO':{face:'Glimmora-Mega',tag:'',src:'descriptivo',desc:'Glimmora con Tailwind (Salamence, Whimsicott, Volcarona o Talonflame) y una segunda mega ofensiva.'}};
 function tagClass(a){if(FAMINFO[a]){const t=FAMINFO[a].tag;return t==='Sol y lluvia'||t==='Sol'?'sol':t==='Lluvia'?'lluvia':t==='Arena'?'arena':'';}return /^Sol y lluvia/.test(a)?'sol':/^Sol/.test(a)?'sol':/^Lluvia/.test(a)?'lluvia':/^Arena/.test(a)?'arena':/^Trick Room/.test(a)?'tr':/Froslass|Nieve/.test(a)?'nieve':'';}
 
 /* ---------------- cabecera ---------------- */
 const nEv=new Set(E.map(r=>r.event)).size, m0=C.megas[0], p0=C.uso[0];
 const ra=C.rank.filter(r=>!r.otros);
-document.getElementById('lede').innerHTML='<strong>'+E.length+' equipos</strong> del Top 32 de <strong>'+nEv+(nEv===1?' torneo':' torneos')+'</strong>, '+((PCUT||INI)===REF?'el '+fmtDate(REF):'del '+fmtDate(PCUT||INI)+' al '+fmtDate(REF))+'.';document.getElementById('upd').textContent='Actualizado al '+fmtDate(REF);
+document.getElementById('lede').innerHTML='<strong>'+nEv+'</strong>'+(nEv===1?' torneo':' torneos')+' · <strong>'+E.length+'</strong> equipos del Top 32 · <span style="white-space:nowrap">'+((PCUT||INI)===REF?fmtDate(REF):fmtDate(PCUT||INI)+' – '+fmtDate(REF))+'</span>';document.getElementById('upd').textContent='Actualizado al '+fmtDate(REF);
 (()=>{const ps=document.getElementById('f-per');const ds=E0.map(r=>r.date).sort();if(ds.length)ps.options[0].textContent='Todo ('+fmtDate(ds[0])+' – '+fmtDate(ds[ds.length-1])+')';ps.options[1].textContent='Desde el '+fmtDate(MID);if(WKS0.length<3){ps.options[1].hidden=ps.options[2].hidden=true;}ps.value=PER;ps.addEventListener('change',()=>{const v=ps.value;try{localStorage.setItem('vgc-'+REG+'-periodo',v);}catch(e){}window.name='periodo='+v;location.reload();});
   if(PER){const b=document.getElementById('per-badge');b.hidden=false;b.textContent='Filtrado desde el '+fmtDate(PCUT)+' · '+E.length+' equipos';document.body.classList.add('filtered');}})();
 const statsEl=document.getElementById('stats');
-[['Equipos',E.length,'Top 32',null],['Torneos',nEv,PCUT?'desde el '+fmtDate(PCUT):[...new Set([INI,REF].map(d=>fmtDate(d).split(' ')[1]))].join('–'),null],['Mega más usada',megaLabel(m0.mega).replace('Mega ',''),pct0(m0.pct),m0.mega],['Pokémon más usado',p0.pokemon,pct0(p0.pct),p0.pokemon]].forEach(([k,v,s,n])=>{
+[['Mega más usada',megaLabel(m0.mega).replace('Mega ',''),pct0(m0.pct),m0.mega],['Pokémon más usado',p0.pokemon,pct0(p0.pct),p0.pokemon]].forEach(([k,v,s,n])=>{
   const d=document.createElement('div');d.className='stat';if(n)d.appendChild(img(n));const t=document.createElement('div');t.style.minWidth='0';
   t.innerHTML='<div class="k">'+k+'</div><div class="v">'+esc(v)+'<small>'+esc(s)+'</small></div>';d.appendChild(t);statsEl.appendChild(d);});
 document.getElementById('ref-date').textContent=fmtDate(REF);
@@ -286,6 +291,8 @@ function arqLabel(el,a){const t=arqTag(a);if(t){const c=document.createElement('
 const arqTeam=a=>{const r=C.rank.find(x=>x.arquetipo===a);return r?r.bestMons:'';};
 const FORM_A=a=>{if(FAMINFO[a]&&FAMINFO[a].face)return FAMINFO[a].face;const t=arqTeam(a);const megas=t?t.split(' / ').filter(x=>x.includes('-Mega')):[];return megas[0]||(t?t.split(' / ')[0]:'');};
 
+/* las pestañas que ya están en Svelte (web/) las dibuja el componente; aquí no se tocan */
+const SV_=id=>window.__SVELTE&&window.__SVELTE.includes(id);
 /* Uso */
 function drawObjTot(){  const ot=document.getElementById('r-objtot');if(!ot.childElementCount){const mx=C.objt[0].veces,N=S.length;
     const hd=document.createElement('div');hd.className='ihd';hd.innerHTML='<span></span><span>Objeto</span><span>Pokémon que lo llevan</span><span>Quién lo lleva (nº de veces)</span>';ot.appendChild(hd);
@@ -294,7 +301,7 @@ function drawObjTot(){  const ot=document.getElementById('r-objtot');if(!ot.chil
       const tr=document.createElement('div');tr.className='itrk';tr.innerHTML='<span class="bar"><i style="width:'+(r.veces/mx*100).toFixed(1)+'%"></i></span><span class="iv"><b>'+r.veces+'</b> · '+pct0(r.veces/N)+'</span>';d.appendChild(tr);
       const cr=document.createElement('div');cr.className='icar';r.por.forEach(([p,k])=>{const c=document.createElement('span');c.title=disp(p)+': '+k;c.appendChild(img(setFormName(p)));const b=document.createElement('b');b.textContent=k;c.appendChild(b);cr.appendChild(c);});
       if(r.resto>0){const m=document.createElement('span');m.className='mas';m.textContent='+'+r.resto;m.title=r.resto+' más entre otros Pokémon';cr.appendChild(m);}d.appendChild(cr);ot.appendChild(d);});}}
-draws.uso=()=>{drawObjTot();const el=document.getElementById('r-uso');el.textContent='';const mx=C.uso[0].pct;
+draws.uso=()=>{if(SV_('uso'))return;drawObjTot();const el=document.getElementById('r-uso');el.textContent='';const mx=C.uso[0].pct;
   C.uso.slice(0,24).forEach(r=>el.appendChild(rowEl(r.pokemon,r.pokemon,[[r.pct/mx*100],[r.pct_top8/mx*100,'m8 '+t8dir(r.pct,r.pct_top8)]],t8val(r.pct,r.pct_top8,pct),{title:disp(r.pokemon)+': '+r.equipos+' equipos, '+r.top8+' en Top 8'})));
   table('t-uso',C.uso,[['pokemon',{pk:1}],['equipos',{n:1}],['pct',{n:1,f:pct}],['top8',{n:1}],['pct_top8',{n:1,f:pct}],['delta',{n:1,html:(td,r)=>{td.textContent=spp(r.delta);td.className='n '+(r.delta>0.02?'pos':r.delta<-0.02?'neg':'');}}]]);};
 sortable('t-uso',draws.uso);
@@ -353,7 +360,7 @@ function openTg(r,i){const dl=document.getElementById('tg-dlg');document.getElem
       const lg=document.createElement('p');lg.className='tg-lg';lg.innerHTML='<span class="ad">verde</span> lo que lleva ese equipo · <span class="rm">tachado</span> lo que cambia del primero';box.appendChild(lg);
       d.appendChild(box);}
   if(dl.showModal)dl.showModal();else dl.setAttribute('open','');}
-draws.arquetipos=()=>{const g=document.getElementById('g-arq');g.textContent='';const FMX=Math.max(0.05,...ra.slice(0,12).map(r=>Math.max(...ARQW(r.arquetipo))));
+draws.arquetipos=()=>{if(SV_('arquetipos'))return;const g=document.getElementById('g-arq');g.textContent='';const FMX=Math.max(0.05,...ra.slice(0,12).map(r=>Math.max(...ARQW(r.arquetipo))));
   ra.slice(0,12).forEach((r,i)=>{const d=document.createElement('article');d.className='arq';
     const top=document.createElement('div');top.className='top';top.innerHTML='<span class="rk">#'+(i+1)+'</span>';const tg=arqTag(r.arquetipo);if(tg){const c=document.createElement('span');c.className='chip '+tagClass(r.arquetipo);c.textContent=tg;top.appendChild(c);}d.appendChild(top);
     const h=document.createElement('h3');h.textContent=arqName(r.arquetipo);d.appendChild(h);
@@ -407,7 +414,7 @@ function drawAnat(o){const box=document.getElementById('anat'),sum=document.getE
     const t=document.createElement('span');t.textContent=x.f.includes('-Mega')?megaLabel(x.f):disp(x.f);c.appendChild(t);
     const sm=document.createElement('small');sm.textContent=pct0(x.p)+(x.rol&&x.rol.length?' · '+x.rol.join(', '):'')+(x.alt&&x.alt.length?' · a veces '+x.alt.map(a=>a.includes('-Mega')?megaLabel(a):disp(a)+' sin mega').join(', '):'');c.appendChild(sm);cc.appendChild(c);});
   core.appendChild(cc);box.appendChild(core);
-  if(!o.slots.length){const p=document.createElement('p');p.className='note';p.textContent='Lista casi cerrada: los seis Pokémon se repiten en el 85% o más de los equipos, así que no hay huecos con alternativas reales.';box.appendChild(p);return;}
+  if(!o.slots.length){const p=document.createElement('p');p.className='note';p.textContent='Lista casi cerrada: los seis van en el 85%+ de los equipos.';box.appendChild(p);return;}
   o.slots.forEach((sl,i)=>{const sec=document.createElement('section');sec.className='slot';
     const hd=document.createElement('header');const h3=document.createElement('h3');h3.textContent=sl.label||('Hueco '+(i+1));hd.appendChild(h3);
     const cv=document.createElement('span');cv.className='muted';cv.style.fontSize='.88rem';cv.textContent=sl.tipo==='mega'?'cada equipo lleva una':sl.tipo==='frecuente'?'50–85% de los equipos · se suman, no compiten':sl.tipo==='variable'?'menos del 50% · se suman, no compiten':'se llena en el '+pct0(sl.cover)+' de los equipos';hd.appendChild(cv);sec.appendChild(hd);
@@ -475,7 +482,7 @@ const MXS=(()=>{const t={};MX.m.forEach(([a,b,n,w,e])=>{if(a===b)return;const o=
 function mxZ(wr,n){return (wr-0.5)/Math.sqrt(0.25/n)/Math.sqrt(1.5);}
 function mxColor2(wr,n){const z=mxZ(wr,n);const p=Math.min(1,Math.abs(z)/3)*80;return 'color-mix(in srgb,'+(z>0?'var(--up)':'var(--down)')+' '+p.toFixed(0)+'%,var(--panel-2))';}
 function mxColor(v,n){const c=v>0?'var(--up)':'var(--down)';const p=Math.min(85,Math.abs(v)/0.25*85)*(n==null?1:Math.min(1,0.35+0.65*n/40));return 'color-mix(in srgb,'+c+' '+p.toFixed(0)+'%,var(--panel-2))';}
-draws.matchups=()=>{const ms=document.getElementById('mx-src');if(ms&&MX.mn)ms.textContent=MX.mn.partidas.toLocaleString('es')+' partidas de los '+(MX.mn.torneos-1)+' regionales y el LAIC con campo completo. Cada equipo cuenta en una sola familia.';const tot=MXS.reduce((s,o)=>s+o.n,0)/2;
+draws.matchups=()=>{if(SV_('matchups'))return;const ms=document.getElementById('mx-src');if(ms&&MX.mn)ms.textContent=MX.mn.partidas.toLocaleString('es')+' partidas de los '+(MX.mn.torneos-1)+' regionales y el LAIC con campo completo. Cada equipo cuenta en una sola familia.';const tot=MXS.reduce((s,o)=>s+o.n,0)/2;
   document.querySelectorAll('.mxmode button').forEach(b=>b.classList.toggle('on',b.dataset.m===MXMODE));const d2=MXMODE==='d2';
   document.getElementById('mx-note').textContent=(d2?'Solo día 2: '+MX.m2n.partidas.toLocaleString('es')+' partidas entre los '+MX.m2n.jugadores+' jugadores que pasaron al día 2 de los '+(MX.mn.torneos-1)+' regionales y el LAIC (sin VR). ':'')+'Fila = tu familia, columna = rival. Cada celda es el win rate de la fila contra la columna. Toca una celda para ver el detalle, o el nombre de una familia para ver todos sus cruces arriba.';
   const arqs=MXS.filter(o=>o.a!=='Otros'&&o.n>=120).map(o=>o.a).slice(0,16);const cols=[...arqs,'Otros'];
@@ -643,150 +650,7 @@ C.shifts=(()=>{const base=C.shifts.map(x=>{const t=testAB({t:x.k,p:x.p,n:x.nm,f:
 
 /* --- acción y reacción --- */
 /* noticias: cada una lleva reg:'md' etc.; las que no lo dicen son de M-C */
-const AR=[
- {d:'2026-12-06',sh:'Malaviya gana Las Vegas',pri:3,ew:['2026-11-15','2026-11-29'],lw:'2026-12-06',dt:'6 dic',t:'Raghav Malaviya gana Las Vegas con Torkoal Sun',test:{t:'wr',ka:552,na:1167,kb:123,nb:228,teams:180,ev:11,ta:'10 torneos anteriores',tb:'Las Vegas',l:'Partidas ganadas por Torkoal Sun contra otras familias'},
-  s:[{t:'arq',n:'Torkoal Sun',l:'Torkoal Sun (% del Top 32)'},{t:'mega',n:'Garchomp-Mega-Z',l:'Mega Garchomp Z (% de equipos)'},{t:'mega',n:'Delphox-Mega',l:'Mega Delphox (% de equipos)'}],
-  dato:'Raghav Malaviya gana el regional de Las Vegas (984 jugadores, 15-2) con Mega Garchomp Z y Mega Delphox, junto a Torkoal, Venusaur, Kingambit y Farigiraf. En el corte eliminó a Ben Grissmer, Benny Vasquez y Conner Pietrusinski, y ganó la final a Ian Holdeman. Es el primer título de Torkoal Sun en M-C; antes había llegado a 2.º en Frankfurt y 2.º en el LAIC. Froslass Balance se quedó con el 2.º y el 3.º puesto: 4 equipos en el Top 32 de 65 que la jugaron.',
-  hip:'Torkoal Sun junta sol y Trick Room con Farigiraf: Garchomp Z y Venusaur rinden en cualquiera de los dos modos, y Delphox da una segunda mega especial.',
-  no:'Un título habla sobre todo del jugador. En Las Vegas Torkoal Sun era el 3% del campo (30 equipos) y solo Malaviya llegó al Top 32; en toda la temporada la familia gana menos de la mitad de sus partidas.'},
- {d:'2026-12-06',sh:'Psyspam en Las Vegas',pri:2,ew:['2026-11-15','2026-11-29'],lw:'2026-12-06',dt:'6 dic',t:'Psyspam mete 7 equipos en el Top 32 de Las Vegas',test:{t:'pre',ka:25,na:903,kb:7,nb:71,ev:1,ta:'resto del campo',tb:'Psyspam',l:'Equipos que entraron al Top 32 de Las Vegas'},
-  s:[{t:'arq',n:'Psyspam',l:'Psyspam (% del Top 32)'},{t:'mega',n:'Gardevoir-Mega',l:'Mega Gardevoir (% de equipos)'}],
-  dato:'En Las Vegas 71 jugadores llevaron Psyspam y 7 llegaron al Top 32 (10%), frente al 3% del resto del campo (25 de 903). Ethan Rauchwerk fue 6.º y Ben Grissmer 9.º. Contra otras familias ganó el 53% de sus partidas (291 de 548), cuando en los 10 torneos anteriores iba 48% (2,123 de 4,420). Las versiones son variadas: Gardevoir con Blastoise, Gengar o Raichu Y, y también Raichu Y con Froslass o Salamence con Abomasnow.',
-  hip:'El campo se llenó de balance lento (Y-Chu, Floette, Froslass) y el Trick Room con Psychic Terrain de Indeedee encuentra más rivales que no pueden frenarlo.',
-  no:'Es un solo torneo. Ben Grissmer (9.º) y Zachary Carlson (26.º) llevaron el mismo equipo. En toda la temporada Psyspam llegó al Top 32 menos de lo esperado.'},
- {d:'2026-11-29',sh:'Balance de M-C',pri:3,ew:['2026-09-13','2026-10-25'],lw:'2026-11-01',dt:'13 sep → 29 nov',t:'Balance de M-C al 29 nov: Y-Chu fue la más jugada; Zard Sun, Gengar y Floette, las que más rindieron',test:{t:'wr',ka:691,na:1207,kb:197,nb:355,teams:190,ev:10,ta:'8 regionales',tb:'LAIC y Stuttgart',l:'Partidas ganadas por Zard Sun (Venusaur) contra otras familias'},
-  s:[{t:'arq',n:'Y-Chu Balance',l:'Y-Chu Balance (% del Top 32)'},{t:'arq',n:'Floette Balance',l:'Floette Balance (% del Top 32)'},{t:'arq',n:'Zard Sun (Venusaur)',l:'Zard Sun (Venusaur) (% del Top 32)'}],
-  dato:'En los 10 torneos de pokedata hay 7,334 equipos con lista y 29,731 partidas, más los Top 32 de 21 torneos. Y-Chu Balance fue el 23% del campo, con 116 Top 32, 30 Top 8 y 5 títulos (Frankfurt, Stuttgart y 3 VR), pero ganó el 50% de sus partidas y llegó al Top 32 menos de lo esperado (0.7×). Rindieron más familias chicas: Zard Sun (Venusaur) ganó el 57% (888 de 1,562), llegó 2.1× al Top 32 y sumó 3 títulos (Louisville, Recife y ESM Q2); Gengar Perish, 54% y 1.8×, con el título del LAIC; Floette Balance, 1.7× al Top 32 y 15 Top 8 en los regionales donde se esperaban 6. En los Top 32, la mega más usada fue Charizard Y (171 de 653 equipos), seguida de Floette (147), Raichu Y (127) y Salamence (114).',
-  hip:'M-C terminó como un meta de balance: Raichu Y y Fake Out marcaron el ritmo, y en las últimas semanas Floette y Salamence fueron las piezas que más llegaban.',
-  no:'Psyspam y Rain fueron muy jugadas (8% y 10% del campo) y rindieron por debajo: 48% de partidas ganadas y 0.6–0.8× al Top 32. El campo completo solo sale de pokedata (regionales y LAIC).'},
- {d:'2026-11-29',sh:'Salamence Froslass',pri:2,ew:['2026-10-12','2026-11-22'],lw:'2026-11-29',dt:'29 nov',t:'Salamence Froslass sube en Stuttgart',test:{t:'pre',ka:46,na:6353,kb:28,nb:981,ev:1,ta:'9 torneos anteriores de pokedata',tb:'Stuttgart',l:'Equipos con Mega Froslass y Mega Salamence'},
-  s:[{t:'mega',n:'Froslass-Mega',l:'Mega Froslass (% de equipos)'},{t:'mega',n:'Salamence-Mega',l:'Mega Salamence (% de equipos)'}],
-  dato:'La pareja Mega Salamence + Mega Froslass pasa del 0.7% del campo (46 de 6,353 en los 9 torneos anteriores de pokedata) al 2.9% en Stuttgart (28 de 981), casi siempre con Sneasler y Kingambit, y a veces con Basculegion o Volcarona. Ganó el 51% de sus partidas contra otros equipos (120 de 235). Federico Camporesi llegó 4.º con el mismo núcleo con el que ganó el VR Nov #1, cambiando Floette por Froslass.',
-  hip:'Es un balance con dos megas que elige según el rival: Salamence pone Intimidate y Tailwind, y Froslass entra como respuesta a la ola de Floette y Salamence.',
-  no:'De 28 equipos, solo Camporesi llegó al Top 32. Es un solo torneo, europeo.'},
- {d:'2026-11-29',sh:'Floette se confirma',pri:3,ew:['2026-11-01','2026-11-08'],lw:'2026-11-15',dt:'15 → 29 nov',t:'Floette Balance se confirma: 18 equipos en el Top 32 de los últimos tres torneos',test:{t:'pre',ka:78,na:1654,kb:18,nb:167,ev:3,ta:'resto del campo',tb:'Floette Balance',l:'Equipos que entraron al Top 32 (VR Nov #2, LAIC y Stuttgart)'},
-  s:[{t:'arq',n:'Floette Balance',l:'Floette Balance (% del Top 32)'},{t:'famhas',a:'Floette Balance',p:'Salamence',l:'Con Salamence (% de los Floette Balance)'},{t:'mega',n:'Floette-Mega',l:'Mega Floette (% de equipos)'}],
-  dato:'Floette Balance mete 5 equipos en el Top 32 del VR Nov #2, 5 en el LAIC y 8 en Stuttgart, su máximo en un regional. Entre los tres torneos llegó al Top 32 el 11% de quienes la jugaron (18 de 167), frente al 5% del resto (78 de 1,654). En el LAIC y Stuttgart ganó el 54% de sus partidas contra otras familias (587 de 1,091), frente al 51% de los 8 regionales (1,539 de 3,018), y contra Y-Chu Balance 142 de 246 (58%), cuando antes iba 374 de 739 (51%). Mega Salamence va en 13 de esos 18 Top 32.',
-  hip:'Confirma lo que asomaba el 8 nov: la familia llega a los cortes más de lo que dice su win rate promedio. La versión que llega es la de Floette con Salamence, Sneasler, Basculegion y Rillaboom.',
-  no:'Hay equipos idénticos que inflan el conteo: 4 iguales en el Top 32 del LAIC, y en Stuttgart un grupo de 3 y otro de 2. Kandai Nagatome cuenta dos veces (3.º VR Nov #2 y 5.º LAIC). La mejora contra Y-Chu todavía puede ser azar (6%).'},
- {d:'2026-11-29',sh:'Big 6 se frena',pri:2,ew:['2026-10-12','2026-11-01'],lw:'2026-11-22',dt:'22 → 29 nov',t:'Big 6 se frena en los regionales grandes',test:{t:'pre',ka:699,na:1252,kb:483,nb:977,ev:2,ta:'8 regionales (hasta el 1 nov)',tb:'LAIC y Stuttgart',l:'Partidas ganadas por Big 6 contra otras familias'},
-  s:[{t:'arq',n:'Big 6',l:'Big 6 (% del Top 32)'},{t:'famhas',a:'Big 6',p:'Salamence',l:'Con Salamence (% de los Big 6)'},{t:'mega',n:'Charizard-Mega-Y',l:'Mega Charizard Y (% de equipos)'}],
-  dato:'Big 6 ganaba el 56% de sus partidas contra otras familias en los 8 regionales (699 de 1,252); en el LAIC baja al 48% (201 de 419) y en Stuttgart al 51% (282 de 558). Entre los dos torneos lo jugaron 130 equipos y solo 4 llegaron al Top 32 (3%), cuando en Gdańsk fueron 7 de 69. Contra Y-Chu Balance ganó 106 de 224 (47%), frente a 152 de 269 antes (57%).',
-  hip:'Al volverse popular lo juega más gente, con menos experiencia promedio, y el campo se prepara para él: Y-Chu, el rival que más se cruza, ahora le gana más.',
-  no:'Ko Tsukide ganó el VR Nov #2 con Big 6 (Charizard Y y Salamence), así que bien jugado sigue rindiendo. Son 2 torneos.'},
- {d:'2026-11-22',sh:'Taoka gana el LAIC',pri:3,ew:['2026-10-12','2026-11-01'],lw:'2026-11-22',dt:'22 nov',t:'Masahiro Taoka gana el LAIC con Gengar Perish',test:{t:'wr',ka:929,na:1708,kb:140,nb:251,teams:244,ev:9,ta:'8 regionales',tb:'LAIC',l:'Partidas ganadas por Gengar Perish contra otras familias'},
-  s:[{t:'arq',n:'Gengar Perish',l:'Gengar Perish (% del Top 32)'},{t:'mega',n:'Gengar-Mega',l:'Mega Gengar (% de equipos)'},{t:'mega',n:'Swampert-Mega',l:'Mega Swampert (% de equipos)'}],
-  dato:'Masahiro Taoka gana el LAIC (652 jugadores, 14-2) con Mega Gengar y Mega Swampert, junto a Politoed (Drizzle, Perish Song, Hypnosis), Archaludon, Incineroar y Rillaboom. En el corte eliminó a Muthukumar, Nagatome y Pereira, y ganó la final a Emilio Forbes. Es el primer título de Gengar Perish en un regional o internacional; antes había llegado a 2.º en Nice, 3.º en Baltimore y 5.º en Frankfurt. En el LAIC la familia era el 5% del campo (32 equipos), metió 3 en el Top 32 y ganó el 56% contra otras familias (140 de 251).',
-  hip:'Con dos Perish Song (Gengar y Politoed) y lluvia de fondo, el equipo fuerza cambios y cierra partidas largas. Swampert da una segunda mega física para cuando el plan Perish no conviene.',
-  no:'Un título habla sobre todo del jugador. Gengar Perish gana más de la mitad de sus partidas toda la temporada, pero sigue siendo una familia chica (3–5% de cada torneo).'},
- {d:'2026-11-08',sh:'Floette gana el VR',pri:3,ew:['2026-10-12','2026-10-25'],lw:'2026-11-01',dt:'8 nov',t:'Floette Balance gana el VR Nov #1 y mete 4 en el Top 8',test:{t:'pre',ka:4,na:198,kb:4,nb:26,ev:1,ta:'resto del campo',tb:'Floette Balance',l:'Equipos que entraron al Top 8 del VR Nov #1'},
-  s:[{t:'arq',n:'Floette Balance',l:'Floette Balance (% del Top 32)'},{t:'mega',n:'Floette-Mega',l:'Mega Floette (% de equipos)'},{t:'famhas',a:'Floette Balance',p:'Salamence',l:'Con Salamence (% de los Floette Balance)'}],
-  dato:'Federico Camporesi gana el VR Nov #1 (224 jugadores, 9-1 en suizo) con Mega Floette y Mega Salamence, junto a Basculegion, Incineroar, Sneasler y Rillaboom. Floette Balance era el 12% del torneo (26 equipos) y metió 7 en el Top 32, su máximo de la temporada, y 4 en el Top 8: el 15% de los que lo jugaron llegó al Top 8, frente al 2% del resto. Contra otras familias ganó el 58% (92 de 158) y 19 de 32 contra Y-Chu Balance.',
-  hip:'No sale de la nada: en los 8 regionales Floette Balance ya llegaba al Top 8 más de lo esperado por su uso (13 equipos donde se esperaban 4), aunque contra otras familias ganaba solo el 51% (1,539 de 3,018). La familia rinde más en los cortes que en el promedio de partidas.',
-  no:'El 1.º, el 4.º y el 8.º llevaron exactamente el mismo equipo: lo más probable es un grupo que testea junto y comparte el paste, así que 3 de esos 4 Top 8 valen casi como un solo dato. Es un solo VR de 224 jugadores.'},
- {d:'2026-11-08',sh:'Mega Salamence sube',pri:2,dt:'8 nov',t:'Mega Salamence llega a 10 equipos del Top 32, su máximo de la temporada',test:{t:'pre',ka:7,na:173,kb:16,nb:64,ev:2,ta:'12–25 oct',tb:'Gdańsk y VR Nov #1',l:'Equipos del Top 32 con Mega Salamence'},ew:['2026-10-12','2026-10-25'],lw:'2026-11-01',
-  s:[{t:'mega',n:'Salamence-Mega',l:'Mega Salamence (% de equipos)'},{t:'m',p:'Salamence',n:'Tailwind',l:'Salamence con Tailwind'},{t:'m',p:'Salamence',n:'Flamethrower',l:'Salamence con Flamethrower'}],
-  dato:'Mega Salamence pasa de 7 de 173 equipos del Top 32 (4%, 12–25 oct) a 6 de 32 en Gdańsk y 10 de 32 en el VR Nov #1, 3 de ellos en el Top 8. En el VR lo llevaron 32 de 224 equipos (14%) y ganó el 60% de sus partidas contra equipos sin Salamence (129 de 214). Se reparte entre familias: Big 6 (4), Floette Balance (3), Y-Chu Balance (2) y Otros (1).',
-  hip:'Se repite lo de Gdańsk: con Whimsicott, Salamence cambia Tailwind por Flamethrower o Heat Wave (los 4 Big 6); sin Whimsicott, los otros 6 llevan Tailwind. Intimidate, Draco Meteor y Hyper Voice le sirven en casi cualquier equipo, por eso entra en varias familias.',
-  no:'Los 4 Big 6 con Salamence del Top 32 son el mismo equipo, y los 3 Floette Balance también: dos grupos que testean juntos pesan mucho en el conteo. Son 2 torneos; la regla del dashboard pide 3 para dato sólido.'},
- {d:'2026-11-01',sh:'Big 6 en Gdańsk',pri:3,ew:['2026-10-12','2026-10-25'],lw:'2026-11-01',dt:'1 nov',t:'Big 6 se consolida: gana el 57% en Gdańsk y mete 3 en el Top 8',test:{t:'wr',ka:584,na:1030,kb:304,nb:536,teams:206,ev:15,ta:'VR, ESM y regionales (13 sep–25 oct)',tb:'Gdańsk',l:'Partidas ganadas por Big 6 contra otras familias'},
-  s:[{t:'arq',n:'Big 6',l:'Big 6 (% del Top 32)'},{t:'famhas',a:'Big 6',p:'Sneasler',not:'Floette',l:'Con Sneasler y sin Floette (% de los Big 6)'},{t:'famhas',a:'Big 6',p:'Salamence',l:'Con Salamence (% de los Big 6)'}],
-  dato:'En Gdańsk (758 jugadores) Big 6 era el 9% de los equipos y ganó el 57% de sus partidas contra otras familias (304 de 536), en línea con lo que ya ganaba en VR, ESM y los regionales anteriores (57%, 584 de 1,030). Metió 7 equipos en el Top 32 (10% de los que lo jugaron, frente a 4% del resto) y 3 en el Top 8: Kelsch (3.º), Ko Tsukide (4.º) y Komen (7.º). Dentro de la familia, Floette baja al 28% de los equipos y Sneasler sube al 58%, siempre con White Herb.',
-  hip:'Sigue la línea del New Big 6: Charizard Y como mega fija y Whimsicott con Tailwind dan un plan rápido y simple. Contra Y-Chu Balance, la familia más jugada, ganó 54 de 90 partidas en Gdańsk.',
-  no:'Ganar muchas partidas no garantiza el título: el campeón fue Sand, que eliminó a dos Big 6 en el corte final. El 54-36 contra Y-Chu en un solo torneo todavía puede ser azar (7%).'},
- {d:'2026-11-01',sh:'Salamence + Whimsicott',pri:2,dt:'1 nov',t:'Mega Salamence vuelve, y junto a Whimsicott deja Tailwind',test:{t:'pre',ka:7,na:173,kb:6,nb:32,ev:1,ta:'12–25 oct',tb:'Gdańsk',l:'Equipos del Top 32 con Mega Salamence'},ew:['2026-10-12','2026-10-25'],lw:'2026-11-01',
-  s:[{t:'mega',n:'Salamence-Mega',l:'Mega Salamence (% de equipos)'},{t:'m',p:'Salamence',n:'Tailwind',l:'Salamence con Tailwind'},{t:'m',p:'Salamence',n:'Flamethrower',l:'Salamence con Flamethrower'}],
-  dato:'Mega Salamence pasa del 4% del Top 32 (12–25 oct) al 19% en Gdańsk (6 de 32); en todo el torneo lo llevaron 66 equipos (9%). Su set depende del compañero: los 10 que van con Whimsicott son todos Modest con Flamethrower y ninguno lleva Tailwind; de los 56 sin Whimsicott, el 79% sí lo lleva. Antes casi nunca iban juntos: 2 de 66 Salamence del Top 32 hasta el 25 oct.',
-  hip:'Si Whimsicott pone el Tailwind, Salamence libera ese hueco para Flamethrower (contra Kingambit y Gholdengo) y puede ir Modest, porque ya no necesita ser el más rápido. Es la variante de Kelsch y Komen, idéntica entre ambos: un Big 6 con Salamence en lugar de Garchomp.',
-  no:'La subida viene de un solo torneo; por la regla del dashboard (verse en 3 torneos) queda como probable. Falta saber si mantiene el spread bulky de octubre: pokedata no publica stat points.'},
- {d:'2026-11-01',sh:'Sand campeón',ew:['2026-10-12','2026-10-25'],lw:'2026-11-01',dt:'1 nov',t:'Sand gana Gdańsk con dos megas, sin que la familia rinda más',test:{t:'pre',ka:913,na:1866,kb:164,nb:307,ev:1,ta:'VR, ESM y regionales (13 sep–25 oct)',tb:'Gdańsk',l:'Partidas ganadas por Sand contra otras familias'},
-  s:[{t:'arq',n:'Sand',l:'Sand (% del Top 32)'},{t:'mega',n:'Staraptor-Mega',l:'Mega Staraptor (% de equipos)'},{t:'mega',n:'Tyranitar-Mega',l:'Mega Tyranitar (% de equipos)'}],
-  dato:'Javier Varela gana Gdańsk (14-2) con Mega Tyranitar y Mega Staraptor en el mismo equipo, junto a Gholdengo, Excadrill, Sinistcha y Milotic. Como familia, Sand ganó el 53% de sus partidas en Gdańsk (164 de 307), frente al 49% que ya ganaba en VR, ESM y regionales anteriores (913 de 1,866): una diferencia que puede ser azar. En el torneo, el 62% de los Sand llevan Mega Staraptor y el 35% Mega Salamence.',
-  hip:'Con dos megas, Varela elige en cada partida entre Tyranitar (arena y Dragon Dance) y Staraptor (Intimidate y Tailwind). Milotic con Icy Wind y Sinistcha con Rage Powder aportan control de velocidad y redirección.',
-  no:'Contra Big 6, Sand ganó solo 14 de 41 partidas en el torneo; Varela eliminó a dos Big 6 en el corte final, pero eso habla del jugador más que de la familia. Una victoria grande puede hacer que se copie el equipo (ver "Las victorias se copian").'},
- {d:'2026-11-01',sh:'Gengar llega lejos',ew:['2026-10-12','2026-10-25'],lw:'2026-11-01',dt:'1 nov',home:false,t:'Gengar Perish llega mucho al Top 32, pero no gana más partidas',test:{t:'pre',ka:26,na:728,kb:6,nb:29,ev:1,ta:'resto de equipos',tb:'Gengar Perish',l:'Equipos que entraron al Top 32 de Gdańsk'},
-  s:[{t:'arq',n:'Gengar Perish',l:'Gengar Perish (% del Top 32)'},{t:'mega',n:'Gengar-Mega',l:'Mega Gengar (% de equipos)'}],
-  dato:'29 equipos (4% del torneo) y 6 en el Top 32: el 21% de los que lo jugaron, frente al 4% del resto. Pero contra otras familias ganó el 53% (126 de 239), por debajo de su 55% previo en VR, ESM y regionales (1,356 de 2,452).',
-  hip:'Perish Song castiga a quien no sabe jugarle. En manos de jugadores con experiencia convierte bien, sin que el arquetipo en sí gane más partidas.',
-  no:'Entrar al Top 32 depende de pocas partidas decisivas y de quién lo jugó: con 6 equipos, el dato puede ser de jugadores más que de arquetipo. El win rate no acompaña.'},
- {d:'2026-11-01',sh:'Zard Glimmora',pri:1,ew:['2026-10-12','2026-10-25'],lw:'2026-11-01',dt:'1 nov',t:'Zard Glimmora: pocos equipos, pero gana el 61% de sus partidas',test:{t:'wr',ka:112,na:182,kb:63,nb:105,teams:33,ev:12,ta:'VR y regionales (hasta el 25 oct)',tb:'Gdańsk',l:'Partidas ganadas por Zard Glimmora contra otras familias'},
-  s:[{t:'arq',n:'Zard Glimmora',l:'Zard Glimmora (% del Top 32)'},{t:'i',p:'Glimmora',n:'Life Orb',l:'Glimmora con Life Orb'}],
-  dato:'La familia de Charizard Y, Glimmora, Indeedee, Whimsicott y Garchomp gana el 61% de sus partidas contra otras familias: 112 de 182 en VR y regionales hasta el 25 oct, y 63 de 105 en Gdańsk, donde Liam Chatterjee llegó al Top 8 (5.º). Son solo 33 equipos en total, pero el resultado se repite en 12 torneos.',
-  hip:'Indeedee con Psychic Surge anula Fake Out y Sucker Punch sobre los Pokémon que tocan el suelo, y el equipo puede elegir entre Trick Room y Tailwind según el rival.',
-  no:'Con 33 equipos, el win rate alto puede reflejar en parte a unos pocos buenos jugadores que repiten. Antes se llamaba "Zard Staraptor": Mega Staraptor es una opción (67% en Gdańsk), no parte del núcleo.'},
- {d:'2026-10-25',sh:'New Big 6',dt:'11 → 25 oct',t:'El New Big 6: Sneasler reemplaza a Floette',test:{t:'pre',ka:1,na:14,kb:18,nb:41,ev:3,cut:'2026-10-12',l:'Big 6 con Sneasler y sin Floette (todas las partidas)'},
-  s:[{t:'arq',n:'Big 6',l:'Big 6 (% del Top 32)'},{t:'famhas',a:'Big 6',p:'Sneasler',not:'Floette',l:'Con Sneasler (% de los Big 6)'},{t:'mega',n:'Floette-Mega',l:'Mega Floette (% de equipos)'}],
-  dato:'El Big 6 que dominó M-A y M-B (Charizard Y, Floette, Whimsicott, Garchomp, Kingambit y Basculegion) reaparece en octubre, y la versión con Sneasler en lugar de Floette pasa a ser la más común: 9 de los 13 Big 6 del Top 32 del 25 oct. En todas las partidas de VR y ESM: 1 de 14 antes del 12 oct, 18 de 41 desde entonces. Todos estos equipos caen en la familia Big 6, incluido el campeón de Puebla, que además cambia Basculegion por Mega Froslass.',
-  hip:'Charizard Y queda como única mega, así que no hay que decidir cuál megaevolucionar, y Sneasler aporta un atacante físico rápido contra Kingambit e Incineroar, muy presentes en octubre.',
-  no:'Gana algo más que la versión con Floette (+7.7 frente a +4.2 pts sobre lo esperado, en todas las partidas), pero con 19 y 25 equipos esa diferencia puede ser azar. El dominio del Big 6 en M-A y M-B es contexto de la comunidad: estos datos empiezan el 13 sep.'},
- {d:'2026-10-25',sh:'Lluvia → Raichu X',dt:'11 → 25 oct',t:'La lluvia cambia Mega Floette por Mega Raichu X',test:{t:'i',p:'Sneasler',n:'Electric Seed',l:'Sneasler con Electric Seed'},
-  s:[{t:'mega',n:'Raichu-Mega-X',l:'Mega Raichu X (% de equipos)'},{t:'i',p:'Sneasler',n:'Electric Seed',l:'Sneasler con Electric Seed'},{t:'m',p:'Pelipper',n:'Tailwind',l:'Pelipper con Tailwind'},{t:'i',p:'Pelipper',n:'Damp Rock',l:'Pelipper con Damp Rock'},{t:'m',p:'Golisopod',n:'Sucker Punch',l:'Golisopod con Sucker Punch'}],
-  dato:'En la lluvia de Golisopod (todas las partidas de VR y ESM): Mega Floette iba en 7 de 10 equipos el 11 oct; Mega Raichu X en 12 de 14 el 18 oct y en 20 de 21 el 25 oct. 17 de los 18 Sneasler que juegan junto a Raichu X llevan Electric Seed. En el mismo equipo, Pelipper cambia Tailwind (90% → 55%) por Helping Hand y Damp Rock, y Mega Golisopod sube Sucker Punch (40% → 79%).',
-  hip:'Mega Raichu X entra con Electric Surge. El campo eléctrico activa la Electric Seed de Sneasler (Unburden le dobla la velocidad y además sube su Defensa) y deja inmunes al sueño a los Pokémon que tocan el suelo, justo cuando Sleep Powder está en ~80% de los Venusaur. Con Unburden y Swift Swim ya hay velocidad de sobra: Tailwind sobra y entran Helping Hand y Damp Rock.',
-  no:'El cambio aparece el 18 oct en el VR, el mismo fin de semana en que la lluvia con Raichu X gana Nice (862 jugadores): ya circulaba antes de la victoria, y la victoria lo aceleró. La protección contra el sueño es un motivo razonable, pero los datos no la miden: el uso de Venusaur no bajó.'},
- {d:'2026-10-25',sh:'Salamence se cae',dt:'sep → 25 oct',t:'Mega Salamence se cae del meta',test:{t:'mega',n:'Salamence-Mega',l:'Equipos con Mega Salamence'},
-  s:[{t:'mega',n:'Salamence-Mega',l:'Mega Salamence (% de equipos)'},{t:'mega',n:'Charizard-Mega-Y',l:'Mega Charizard Y (% de equipos)'},{t:'m',p:'Archaludon',n:'Snarl',l:'Archaludon con Snarl'}],
-  dato:'Mega Salamence pasa de 21% de los equipos del Top 32 (hasta el 5 oct) a 4% (12–25 oct). Es una caída que se ve en todos los torneos, no en uno solo.',
-  hip:'Coincide con más atacantes especiales, más Snarl y más Rock Slide en Garchomp: un Salamence Timid sin nada de bulk, el estándar de septiembre, queda muy expuesto. A la vez, Charizard Y y Raichu X ocupan el sitio de mega ofensiva.',
-  no:'El dato es sólido, la causa no: es probable que sea una mezcla de amenazas y de megas que cumplen mejor su papel. Los cálculos de daño ayudarían a ver qué golpes concretos lo sacan.'},
- {d:'2026-10-25',sh:'Salamence bulky',dt:'sep → oct',t:'El Salamence que sobrevive es más bulky y más lento',test:{t:'bulk',f:'Salamence-Mega',min:20,cut:'2026-10-01',l:'Salamence con 20+ puntos en bulk'},
-  s:[{t:'bulk',f:'Salamence-Mega',min:20,l:'20+ puntos en HP/Def/DefEsp'},{t:'spemax',f:'Salamence-Mega',l:'Vel. máx (32)'}],
-  dato:'Septiembre: 2 de 37 Salamence con 20+ puntos en HP, Defensa y Def. Especial (mediana: 2 puntos). Octubre: 6 de 9 (mediana: 24). Velocidad al máximo: 86% → 44%. Pasa de Timid 32 At. Esp. / 32 Vel. a Modest con 17–24 en Velocidad (velocidad final 157–180 en vez de 189) y puntos en HP y Def. Especial.',
-  hip:'Las velocidades no son al azar. 157–158 deja a Salamence justo por encima de Arcanine Hisui, que va a 156 en 30 de sus 31 spreads (Jolly al máximo) y cuyo Head Smash le puede hacer OHKO: lo justo para golpear primero, y el resto de puntos va a HP y Def. Especial para aguantar a los atacantes especiales que dominan octubre. 180 supera a Mega Staraptor (178). Es la otra cara de la noticia anterior: el Salamence Timid de septiembre dejó de funcionar y sobrevive una versión ajustada a amenazas concretas.',
-  no:'Solo 9 sets en octubre (de 7 torneos distintos, incluidos locales; fuente: spreads públicos de VGCPastes y Victory Road). El OHKO de Head Smash y qué golpes especiales aguanta con ese bulk se confirman con cálculos de daño. Compáralo en "¿Quién se mueve primero?" (pestaña Stat points).'},
- {d:'2026-10-25',sh:'Charizard Y y Rock Slide',dt:'sep → 25 oct',t:'Charizard Y sube y el Garchomp sin mega va siempre con Rock Slide',test:{t:'mega',n:'Charizard-Mega-Y',l:'Equipos con Mega Charizard Y'},
-  s:[{t:'mega',n:'Charizard-Mega-Y',l:'Mega Charizard Y (% de equipos)'},{t:'m',p:'Garchomp',f:1,n:'Rock Slide',l:'Garchomp sin mega con Rock Slide'},{t:'m',p:'Garchomp-Mega-Z',f:1,n:'Rock Slide',l:'Mega Garchomp Z con Rock Slide'}],
-  dato:'Charizard Y pasa de 17% a 36% de los equipos del Top 32. El Garchomp sin mega pasa de 69% a 95% con Rock Slide; ningún Mega Garchomp Z lo lleva (0 de 52 sets). Conviven dos Garchomp con papeles distintos.',
-  hip:'Rock Slide hace daño x4 a Charizard Y y a Volcarona, y súper eficaz a Staraptor y Salamence. El Garchomp sin mega (Choice Scarf o Life Orb) se especializa en ese papel; el Mega Garchomp Z juega otro (ver la noticia de Earth Power).',
-  no:'Parte del aumento viene de los propios equipos de Charizard, que llevan Garchomp en el núcleo: es difícil separar "respuesta a Charizard" de "más gente jugando Charizard con el mismo set".'},
- {d:'2026-10-25',sh:'Garchomp Z: Earth Power',dt:'sep → 25 oct',t:'Mega Garchomp Z: siempre Earth Power, adiós Flamethrower',test:{t:'m',p:'Garchomp-Mega-Z',f:1,n:'Earth Power',l:'Mega Garchomp Z con Earth Power'},
-  s:[{t:'m',p:'Garchomp-Mega-Z',f:1,n:'Earth Power',l:'Mega Garchomp Z con Earth Power'},{t:'m',p:'Garchomp-Mega-Z',f:1,n:'Flamethrower',l:'Mega Garchomp Z con Flamethrower'},{t:'mega',n:'Garchomp-Mega-Z',l:'Mega Garchomp Z (% de equipos)'}],
-  dato:'Earth Power pasa de 56% a 100% de los Mega Garchomp Z y Flamethrower de 41% a 0%. Su uso como mega, en cambio, apenas varía (15% → 10%, puede ser casualidad).',
-  hip:'Con Charizard Y y Volcarona por todas partes, el fuego aporta poco: ambos lo resisten, y el sol ya lo cubre en los equipos de Charizard. Earth Power golpea a Raichu, Gholdengo, Archaludon y Kingambit, todos débiles a Tierra.',
-  no:'Es un set que se afina, no un Pokémon que crece. Hay 18 sets recientes: suficiente para el cambio de movimientos, poco para conclusiones más finas.'},
- {d:'2026-10-25',sh:'Snarl en Archaludon',dt:'sep → 25 oct',t:'Archaludon cambia Flash Cannon por Snarl',test:{t:'m',p:'Archaludon',n:'Snarl',l:'Archaludon con Snarl'},
-  s:[{t:'m',p:'Archaludon',n:'Snarl',l:'Archaludon con Snarl'},{t:'m',p:'Archaludon',n:'Flash Cannon',l:'Archaludon con Flash Cannon'},{t:'mega',n:'Charizard-Mega-Y',l:'Mega Charizard Y (% de equipos)'}],
-  dato:'Snarl pasa del 21% al 68% de los Archaludon y Flash Cannon cae del 67% al 21%. La mayoría de los Snarl van en la lluvia de Golisopod.',
-  hip:'Más atacantes especiales en el meta (Charizard Y, Raichu Y, Delphox, Floette): Snarl baja el Ataque Especial de los dos rivales a la vez. Flash Cannon servía sobre todo contra Floette y las hadas, cuyo uso no ha subido.',
-  no:'Coincide con la llegada de Raichu X a la lluvia: el cambio puede venir del nuevo plan de juego del equipo más que de una amenaza concreta.'},
- {d:'2026-10-25',sh:'Cadenas de velocidad',dt:'sep → oct',t:'Las velocidades se persiguen en cadena',test:null,pill:'Patrón estable (no es un cambio en el tiempo)',s:[],bench:'Arcanine-Hisui',
-  dato:'Arcanine Hisui va a 156 en 30 de 31 spreads, y es la velocidad más perseguida del meta: Sneasler (158 ×8), Charizard Y (157–158 ×7), Floette (158 ×3), Froslass, Metagross y Salamence se colocan justo por encima. Hay más cadenas: Garchomp sin mega a 169 ← Sneasler a 170/172 (48 spreads) ← Mega Metagross a 173. Mega Salamence a 189 ← Raichu Y a 190–192 (24 spreads) ← Mega Garchomp Z a 203 por encima del Raichu Y a 200. Dragonite a 152 supera al Gholdengo de 149.',
-  hip:'Cada jugador invierte solo lo necesario para golpear antes que la amenaza que más le preocupa y gasta el resto en bulk o daño. Cuando un Pokémon se vuelve popular, su velocidad típica se convierte en un listón; y quien supera ese listón crea uno nuevo.',
-  no:'Que una velocidad quede 1–3 puntos por encima de otra puede ser casualidad cuando ambos Pokémon rara vez se enfrentan. El motivo concreto (evitar un OHKO, ganar un intercambio) hay que confirmarlo con cálculos de daño.'},
- {d:'2026-10-25',sh:'Tailwind y benchmarks',dt:'sep → oct',t:'Con Tailwind, los lentos también persiguen velocidades',test:null,pill:'Patrón estable (no es un cambio en el tiempo)',s:[],
-  dato:'En equipos con Tailwind, Kingambit sí invierte velocidad (11 de 32 puntos de media, frente a 3 sin Tailwind) y se queda en 79–80: doblado son 158–160, justo por encima de Arcanine Hisui (156). Charizard Y a 133–134 con Tailwind (266–268) supera al Venusaur con Chlorophyll al sol (264), clave en el espejo de sol. Rillaboom a 112–113 con Tailwind (224–226) supera a Mega Aerodactyl (222). En cambio, los rápidos se ahorran puntos: Sneasler va al máximo en el 42% de los equipos con Tailwind y en el 69% sin él.',
-  hip:'Tailwind no solo acelera: cambia cuánto hay que invertir. Los rápidos ahorran velocidad para meter bulk o daño, y los lentos ajustan su número para que, doblado, supere a una amenaza concreta.',
-  no:'Son coincidencias numéricas de 5–15 spreads. Si de verdad apuntan ahí se confirma con el cálculo de daño de esa amenaza. Compruébalo en "¿Quién se mueve primero?" (pestaña Stat points).'},
- {d:'2026-10-25',sh:'Sylveon: Moonblast',dt:'sep → 25 oct',t:'Sylveon deja Hyper Beam por Moonblast',test:{t:'m',p:'Sylveon',n:'Hyper Beam',l:'Sylveon con Hyper Beam'},
-  s:[{t:'m',p:'Sylveon',n:'Hyper Beam',l:'Sylveon con Hyper Beam'},{t:'m',p:'Sylveon',n:'Moonblast',l:'Sylveon con Moonblast'}],
-  dato:'Hyper Beam pasa de 83% a 35% de los Sylveon y Moonblast de 0% a 38%.',
-  hip:'Pregunta abierta. Hyper Beam obliga a recargar un turno; con más amenazas rápidas en el meta, ese turno perdido puede costar más que el daño extra. Moonblast pega menos pero no deja a Sylveon vendido.',
-  no:'No hay un rival concreto que explique el cambio en el orden temporal. También podría ser que un set con Moonblast obtuvo buenos resultados y se copió.'},
- {d:'2026-10-25',sh:'Glimmora sin mega',dt:'sep → 25 oct',t:'Glimmora deja de ser mega',test:{t:'i',p:'Glimmora',n:'Life Orb',l:'Glimmora con Life Orb'},
-  s:[{t:'i',p:'Glimmora',n:'Glimmoranite',l:'Glimmora con Glimmoranite'},{t:'i',p:'Glimmora',n:'Life Orb',l:'Glimmora con Life Orb'}],
-  dato:'Glimmoranite cae de 75% a 22% de los Glimmora y Life Orb sube de 0% a 67%.',
-  hip:'Igual que con Garchomp: el equipo prefiere gastar su mega en otro Pokémon y deja a Glimmora como atacante con Life Orb.',
-  no:'Solo 9 sets recientes. El cambio es claro, pero son pocos jugadores.'},
- {d:'2026-10-25',sh:'Volcarona ataca',dt:'sep → 25 oct',t:'Volcarona deja de redirigir y pasa a atacar',test:{t:'m',p:'Volcarona',n:'Heat Wave',l:'Volcarona con Heat Wave'},
-  s:[{t:'m',p:'Volcarona',n:'Heat Wave',l:'Volcarona con Heat Wave'},{t:'m',p:'Volcarona',n:'Rage Powder',l:'Volcarona con Rage Powder'},{t:'m',p:'Volcarona',n:'Quiver Dance',l:'Volcarona con Quiver Dance'}],
-  dato:'Heat Wave pasa de 35% a 75% y Quiver Dance de 46% a 75%; Rage Powder cae de 54% a 25% y Rocky Helmet de 35% a 6%.',
-  hip:'Con más sol (Charizard Y), Heat Wave golpea a los dos rivales con más fuerza: Volcarona pasa de proteger a su compañero a ser atacante.',
-  no:'La caída de Rage Powder, por sí sola, podría ser casualidad (11%). 16 sets recientes.'},
- {d:'2026-10-25',sh:'Milotic soporte',dt:'sep → 25 oct',t:'Milotic pasa de "setup" a soporte',test:{t:'m',p:'Milotic',n:'Icy Wind',l:'Milotic con Icy Wind'},
-  s:[{t:'m',p:'Milotic',n:'Icy Wind',l:'Milotic con Icy Wind'},{t:'m',p:'Milotic',n:'Hypnosis',l:'Milotic con Hypnosis'},{t:'m',p:'Milotic',n:'Scald',l:'Milotic con Scald'}],
-  dato:'Hypnosis y Coil caen de 70% a 27%; Icy Wind sube de 25% a 73%, Scald de 30% a 73% y Protect de 45% a 91%.',
-  hip:'Pasa de intentar ganar sola con Coil y sueño (Hypnosis falla mucho) a dar control de velocidad con Icy Wind y quemaduras con Scald.',
-  no:'Solo 11 sets recientes: es una señal, no una conclusión.'},
- {d:'2026-10-25',sh:'Earth Power en Venusaur',dt:'4 → 25 oct',t:'¿Earth Power en Venusaur como respuesta a Raichu X?',test:{t:'m',p:'Venusaur',n:'Earth Power',l:'Venusaur con Earth Power'},
-  s:[{t:'m',p:'Venusaur',n:'Earth Power',l:'Venusaur con Earth Power'},{t:'m',p:'Venusaur',n:'Sleep Powder',l:'Venusaur con Sleep Powder'},{t:'m',p:'Venusaur',n:'Leaf Storm',l:'Venusaur con Leaf Storm'},{t:'mega',n:'Raichu-Mega-X',l:'Mega Raichu X (% de equipos)'}],
-  dato:'Earth Power sube de 28% a 41% de los Venusaur, pero el salto es el 11 oct (59%), cuando Raichu X casi no existía (1% de los equipos). No sale Sleep Powder (78% → 81%): el que pierde sitio es Leaf Storm (94% → 74%).',
-  hip:'Earth Power entra como cobertura contra Gholdengo, Archaludon, Kingambit y Raichu, sacrificando Leaf Storm. La misma subida aparece, y mucho más clara, en Mega Garchomp Z: parece una tendencia general del meta hacia Earth Power, no una respuesta al sueño.',
-  no:'Si fuera una respuesta a la inmunidad al sueño del campo eléctrico, Sleep Powder debería caer después del 18 oct, y no cae; además Earth Power sube antes que Raichu X. Con 18 y 27 sets, la subida no se distingue de la casualidad.'},
- {d:'2026-10-25',sh:'Las victorias se copian',dt:'11 → 25 oct',t:'Las victorias se copian',test:{t:'arq',n:'Big 6',l:'Equipos Big 6'},
-  s:[{t:'arq',n:'Zard Sun (Venusaur)',l:'Zard Sun (ganó Louisville el 11 oct)'},{t:'arq',n:'Rain',l:'Goli Rain (ganó Nice el 18 oct)'},{t:'arq',n:'Big 6',l:'Big 6 (ganó Puebla el 25 oct)'}],
-  dato:'Zard Sun (Venusaur) pasa de 3% a 9% del Top 32 el fin de semana en que gana Louisville. Goli Rain se duplica (5% → 11%) la semana después de Nice. El Big 6 ya subía (2% → 8%) antes de ganar Puebla, donde llega al 12%.',
-  hip:'Tras una victoria grande, muchos jugadores copian el equipo entero. Por eso un movimiento puede subir sin "responder" a nada: viaja con el equipo ganador.',
-  no:'Antes de leer un cambio de set como reacción, conviene mirar si ese Pokémon está en el equipo que acaba de ganar.'}].filter(e=>(e.reg||'mc')===REG);
+const AR=(D.noticias||[]).filter(e=>(e.reg||'mc')===REG);
 AR.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);window.__AR=AR;
 const Phi=z=>{const t=1/(1+0.3275911*Math.abs(z)/Math.SQRT2),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-z*z/2);return z>=0?(1+y)/2:(1-y)/2;};
 const LVL={solida:['up','Dato sólido'],probable:['flat','Dato probable'],debil:['down','Puede ser azar']};
@@ -838,8 +702,8 @@ function drawAR(){const box=document.getElementById('ar');if(box.dataset.ok)retu
     box.querySelectorAll('h4.ardate').forEach(h=>{let n=h.nextElementSibling,any=false;while(n&&n.tagName!=='H4'){if(!n.hidden)any=true;n=n.nextElementSibling;}h.hidden=!any;});};
   q.addEventListener('input',filt);filt();
   window.arGo=i=>{const c=arts[Math.max(0,Math.min(arts.length-1,i))];if(!c)return;if(c.hidden){SHOWOLD=true;LV='';q.value='';[...lv.children].forEach((x,k)=>x.setAttribute('aria-pressed',k===0));filt();}c.classList.remove('closed');const m=c.querySelector('.arm');if(m)m.textContent='Ocultar el detalle';c.scrollIntoView({behavior:'smooth',block:'start'});};}
-draws.tendencias=()=>drawAR();draws['tend-sets']=()=>drawEv();
-draws['tend-uso']=()=>{const modo=modoSel.value,rows=C.semana.filter(r=>r.tipo===modo);const tr=C.tend.filter(r=>r.tipo===modo);
+draws.tendencias=()=>{if(SV_('tendencias'))return;drawAR();};draws['tend-sets']=()=>{if(SV_('tend-sets'))return;drawEv();};
+draws['tend-uso']=()=>{if(SV_('tend-uso'))return;const modo=modoSel.value,rows=C.semana.filter(r=>r.tipo===modo);const tr=C.tend.filter(r=>r.tipo===modo);
   if(!tendSel[modo])tendSel[modo]=tr.slice().sort((a,b)=>Math.abs(b.cambio)-Math.abs(a.cambio)).slice(0,5).map(r=>r.nombre);
   const pg=document.getElementById('tend-picks');pg.textContent='';
   tr.slice().sort((a,b)=>b.reciente-a.reciente).forEach(r=>{const b=document.createElement('button');b.className='pick';b.type='button';const on=tendSel[modo].includes(r.nombre);
@@ -849,18 +713,25 @@ draws['tend-uso']=()=>{const modo=modoSel.value,rows=C.semana.filter(r=>r.tipo==
   lines(document.getElementById('ch-tend'),rows,tendSel[modo]);
   document.getElementById('tend-note-a').textContent='Septiembre (13–27 sep) frente a los dos últimos fines de semana ('+fmtDate(PREV)+' y '+fmtDate(LAST)+').';document.getElementById('tend-note-b').textContent='Mismo corte, ordenado por la mayor caída.';
   const all=C.tend.filter(r=>r.tipo===modo);const mxc=Math.max(...all.map(r=>Math.abs(r.cambio)));
-  const fill=(id,rs)=>{const el=document.getElementById(id);el.textContent='';rs.slice(0,14).forEach(r=>el.appendChild(rowEl(r.nombre,megaLabel(r.nombre),[[Math.abs(r.cambio)/mxc*50,r.cambio>0?'pos':'neg']],'<span class="'+(r.cambio>0?'pos':'neg')+'">'+spp(r.cambio)+'</span> · '+pct0(r.septiembre)+' → '+pct0(r.reciente),{dv:1,title:disp(r.nombre)+': sep '+pct(r.septiembre)+', '+fmtDate(PREV)+' '+pct(r.prev)+', '+fmtDate(LAST)+' '+pct(r.last)})));};
+  const fill=(id,rs)=>{const el=document.getElementById(id);el.textContent='';rs.slice(0,14).forEach(r=>el.appendChild(rowEl(r.nombre,megaLabel(r.nombre),[[Math.abs(r.cambio)/mxc*50,r.cambio>0?'pos':'neg']],'<span class="'+(r.cambio>0?'pos':'neg')+'">'+spp(r.cambio)+'</span> · '+pct0(r.septiembre)+' → '+pct0(r.reciente),{dv:1,title:disp(r.nombre)+': antes '+pct(r.septiembre)+', '+fmtDate(PREV)+' '+pct(r.prev)+', '+fmtDate(LAST)+' '+pct(r.last)})));};
   fill('r-sube',all.filter(r=>r.cambio>0).sort((a,b)=>b.cambio-a.cambio));fill('r-baja',all.filter(r=>r.cambio<0).sort((a,b)=>a.cambio-b.cambio));clampKids(document.getElementById('r-sube'),6,'Ver todos');clampKids(document.getElementById('r-baja'),6,'Ver todos');};
 
 /* Megas */
 const fp=document.getElementById('f-pares');fp.addEventListener('change',()=>draws.megas());
-draws.megas=()=>{const el=document.getElementById('r-megas');el.textContent='';const mx=C.megas[0].pct;
-  C.megas.slice(0,18).forEach(r=>el.appendChild(rowEl(r.mega,megaLabel(r.mega),[[r.pct/mx*100,'b2'],[r.pct_sola/mx*100]],'<b>'+pct(r.pct)+'</b> <span class="muted">('+Math.round(r.sola/r.equipos*100)+'% sola)</span>'+(r.campeon?' · '+r.campeon+(r.campeon>1?' tít.':' tít.'):''),{title:r.mega+': '+r.equipos+' equipos ('+r.sola+' como única mega, '+r.con_otra+' junto a otra), '+r.top8+' en Top 8'+(r.campeon?', '+r.campeon+(r.campeon>1?' títulos':' título'):'')})));
-  const ec=document.getElementById('r-megaconv');ec.textContent='';const cv=C.megas.filter(r=>r.equipos>=10).sort((a,b)=>b.conv_top8-a.conv_top8);const mc=Math.max(0.5,...cv.map(r=>r.conv_top8));
-  cv.forEach(r=>{const d=rowEl(r.mega,megaLabel(r.mega),[[r.conv_top8/mc*100,r.conv_top8>=0.25?'':'neg']],'<b>'+pct0(r.conv_top8)+'</b> · '+r.top8+'/'+r.equipos);const m=document.createElement('b');m.className='mark';m.style.left=(0.25/mc*100)+'%';d.querySelector('.trk').appendChild(m);ec.appendChild(d);});
-  table('t-megas',C.megas,[['mega',{html:(td,r)=>td.appendChild(pk(r.mega,megaLabel(r.mega)))}],['equipos',{n:1}],['pct',{n:1,f:pct}],['sola',{n:1}],['con_otra',{n:1}],['companera'],['top8',{n:1}],['conv_top8',{n:1,f:pct0}],['campeon',{n:1}],['ganados']]);
-  table('t-pares',C.pares.filter(r=>!fp.value||r.tipo===fp.value),[['pareja',{html:(td,r)=>{const s=document.createElement('span');s.className='pk';r.ms.forEach(m=>s.appendChild(img(m)));s.appendChild(document.createTextNode(r.ms.map(megaLabel).join(' + ')||'(sin mega)'));td.appendChild(s);}}],['equipos',{n:1}],['top8',{n:1}],['campeon',{n:1}],['ganados']]);};
-['t-megas','t-pares'].forEach(id=>sortable(id,draws.megas));
+let MEGALL=false,PARALL=false;
+draws.megas=()=>{if(SV_('megas'))return;const el=document.getElementById('r-megas');el.textContent='';const mx=C.megas[0].pct,more=document.getElementById('megas-more');
+  el.insertAdjacentHTML('beforeend','<div class="mrow hd"><span>Mega</span><span>Uso</span><span class="n">A Top 8</span><span class="n">Títulos</span></div>');
+  const rows=MEGALL?C.megas:C.megas.slice(0,12);
+  rows.forEach(r=>{const d=document.createElement('div');d.className='mrow'+(r.equipos<10?' lowss':'');d.title=r.equipos+' equipos ('+r.sola+' como única mega, '+r.con_otra+' con otra'+(r.companera!=='—'?'; la compañera más común es '+r.companera:'')+') · '+r.top8+' en Top 8'+(r.campeon?' · ganó '+r.ganados:'');
+    const a=document.createElement('span');a.className='pk';a.appendChild(img(r.mega,'mega'));a.appendChild(document.createTextNode(megaLabel(r.mega)));d.appendChild(a);
+    const u=document.createElement('span');u.className='mu';u.innerHTML='<span class="trk"><i class="b2" style="width:'+(r.pct/mx*100)+'%"></i><i style="width:'+(r.pct_sola/mx*100)+'%"></i></span><b>'+pct0(r.pct)+'</b>';d.appendChild(u);
+    const c=document.createElement('span');c.className='n '+(r.equipos<10?'muted':r.conv_top8>=0.29?'pos':r.conv_top8<=0.21?'neg':'');c.textContent=pct0(r.conv_top8);d.appendChild(c);
+    const t=document.createElement('span');t.className='n';t.textContent=r.campeon||'—';d.appendChild(t);el.appendChild(d);});
+  more.hidden=C.megas.length<=12;more.textContent=MEGALL?'Ver menos':'Ver todas ('+C.megas.length+')';
+  const PR=C.pares.filter(r=>!fp.value||r.tipo===fp.value);table('t-pares',PR,[['pareja',{html:(td,r)=>{const s=document.createElement('span');s.className='pk';r.ms.forEach(m=>s.appendChild(img(m)));s.appendChild(document.createTextNode(r.ms.map(m=>megaLabel(m).replace('Mega ','')).join(' + ')||'(sin mega)'));td.appendChild(s);}}],['equipos',{n:1}],['top8',{n:1}],['campeon',{n:1}],['ganados']],PARALL?0:8);
+  const pm=document.getElementById('pares-more');pm.hidden=PR.length<=8;pm.textContent=PARALL?'Ver menos':'Ver todas ('+PR.length+')';};
+document.getElementById('megas-more').addEventListener('click',()=>{MEGALL=!MEGALL;draws.megas();});document.getElementById('pares-more').addEventListener('click',()=>{PARALL=!PARALL;draws.megas();});
+sortable('t-pares',draws.megas);
 
 /* Rendimiento */
 function scatter(el,rows){el.textContent='';const W=Math.max(320,el.clientWidth||900),H=Math.min(460,Math.max(320,W*0.5)),M={t:16,r:18,b:40,l:46};
@@ -877,7 +748,7 @@ function scatter(el,rows){el.textContent='';const W=Math.max(320,el.clientWidth|
     const hit=add(s,'circle',{cx:x,cy:y,r:R/2,fill:'transparent'});const txt=disp(r.pokemon)+': '+pct(r.winrate)+' en '+r.partidas.toLocaleString('es')+' partidas · uso '+pct(r.uso_campo);
     hit.addEventListener('mousemove',e=>showTip(e,txt));hit.addEventListener('mouseleave',hideTip);hit.addEventListener('click',e=>showTip(e,txt));});
   el.appendChild(s);}
-draws.rendimiento=()=>{const N=WR.reduce((a,r)=>{a[r.event]=+r.teams;return a;},{});const teams=Object.values(N).reduce((a,b)=>a+b,0);
+draws.rendimiento=()=>{if(SV_('rendimiento'))return;const N=WR.reduce((a,r)=>{a[r.event]=+r.teams;return a;},{});const teams=Object.values(N).reduce((a,b)=>a+b,0);
   document.getElementById('wr-note').textContent='Uso (horizontal, escala logarítmica) frente a win rate en todas las rondas de '+WR_EV.length+' torneos. Solo Pokémon con 200+ partidas.';
   scatter(document.getElementById('ch-scatter'),C.conv);
   const el=document.getElementById('r-wr');el.textContent='';
@@ -889,7 +760,7 @@ sortable('t-conv',draws.rendimiento);
 /* Sets */
 const setSel=document.getElementById('f-set'),techSig=document.getElementById('f-tech-sig');[setSel,techSig].forEach(s=>s.addEventListener('change',()=>{draws.sets();setDeep(setSel.value);}));
 const setFormName=p=>{const r=S.find(x=>x.pokemon===p);return FORM[p]||(r&&r.forma)||p;};
-draws.sets=()=>{const opts=Object.keys(C.setd.n).sort((a,b)=>C.setd.n[b]-C.setd.n[a]);fillSel(setSel,opts,v=>disp(v)+' ('+C.setd.n[v]+')');const p=setSel.value;
+draws.sets=()=>{if(SV_('sets'))return;const opts=Object.keys(C.setd.n).sort((a,b)=>C.setd.n[b]-C.setd.n[a]);fillSel(setSel,opts,v=>disp(v)+' ('+C.setd.n[v]+')');const p=setSel.value;
   document.getElementById('set-img').src=sprite(setFormName(p));
   document.getElementById('set-n').textContent=C.setd.n[p]+' equipos · '+(C.setd.n8[p]||0)+' en Top 8';
   const SP=S.filter(r=>r.pokemon===p),fcount={};SP.forEach(r=>{const f=formOf(r);fcount[f]=(fcount[f]||0)+1;});
@@ -901,8 +772,8 @@ draws.sets=()=>{const opts=Object.keys(C.setd.n).sort((a,b)=>C.setd.n[b]-C.setd.
   const FA=PKFAM[p]||'';const selF=PKF[p]?SP.filter(r=>formOf(r)===PKF[p]):SP;const sel=FA?selF.filter(r=>AQM[r.team_id]===FA):selF;window.__sel=sel;const rows=setRowsFor(sel),mov=rows.filter(r=>r.cat==='Movimiento');
   const coreOf=rs=>{const m=rs.filter(r=>r.cat==='Movimiento');return '<b title="En el 80%+ de sus sets">Fijos:</b> '+esc(m.filter(r=>r.pct>=0.8).map(r=>r.opcion).join(', ')||'ninguno')+'. <b>Flexibles:</b> '+esc(m.filter(r=>r.pct<0.8&&r.pct>=0.15).map(r=>r.opcion+' '+pct0(r.pct)).join(', ')||'—')+'.';};
   document.getElementById('set-core').innerHTML=(forms.length>1&&!PKF[p])?forms.map(f=>'<span class="fline"><b>'+esc(megaLabel(f))+'</b> ('+fcount[f]+' sets) · '+coreOf(setRowsFor(SP.filter(r=>formOf(r)===f)))+'</span>').join(''):(PKF[p]?'<b>'+esc(megaLabel(PKF[p]))+'</b> · ':'')+coreOf(rows);
-  const has=(r,c,o)=>c==='Movimiento'?[r.move1,r.move2,r.move3,r.move4].includes(o):c==='Objeto'?r.item===o:c==='Habilidad'?r.ability===o:r.nature===o;const SE=sel.filter(r=>r.date<='2026-10-05'),SL=sel.filter(r=>r.date>='2026-10-12');
-  const trend=r=>{if(SE.length<8||SL.length<8)return '';const a=SE.filter(x=>has(x,r.cat,r.opcion)).length/SE.length,b=SL.filter(x=>has(x,r.cat,r.opcion)).length/SL.length;if(Math.abs(b-a)<0.12)return '';return ' <span class="trend '+(b>a?'up':'down')+'" title="septiembre (hasta el 5 oct) '+pct0(a)+' → desde el 12 oct '+pct0(b)+'">sep '+pct0(a)+' → '+pct0(b)+'</span>';};
+  const has=(r,c,o)=>c==='Movimiento'?[r.move1,r.move2,r.move3,r.move4].includes(o):c==='Objeto'?r.item===o:c==='Habilidad'?r.ability===o:r.nature===o;const SE=sel.filter(r=>r.date<MID),SL=sel.filter(r=>r.date>=MID);
+  const trend=r=>{if(SE.length<8||SL.length<8)return '';const a=SE.filter(x=>has(x,r.cat,r.opcion)).length/SE.length,b=SL.filter(x=>has(x,r.cat,r.opcion)).length/SL.length;if(Math.abs(b-a)<0.12)return '';return ' <span class="trend '+(b>a?'up':'down')+'" title="antes del '+fmtDate(MID)+' '+pct0(a)+' → desde el '+fmtDate(MID)+' '+pct0(b)+'">'+pct0(a)+' → '+pct0(b)+'</span>';};
   const bars=(id,rs,cat)=>{const el=document.getElementById(id);el.textContent='';let last='';rs.forEach(r=>{if(cat&&r.cat!==last){last=r.cat;const h=document.createElement('div');h.className='sub';h.textContent=r.cat;el.appendChild(h);}
     el.appendChild(barRow(r.opcion,[[r.pct*100],[r.pct_top8==null?null:r.pct_top8*100,'m8 '+t8dir(r.pct,r.pct_top8)]],t8val(r.pct,r.pct_top8,pct0)+trend(r),{title:r.opcion+': '+r.veces+' veces',item:r.cat==='Objeto'}));});};
   bars('r-set-mov',mov.filter(r=>r.veces>=2||mov.length<12).slice(0,16));
@@ -987,16 +858,16 @@ const N8=(()=>{const c={};E.forEach(r=>{if(+r.place<=8)new Set(r.mons.split(' / 
 function drawComp(p){const el=document.getElementById('r-comp');el.textContent='';C.comp.rows.filter(r=>r.pokemon===p).slice(0,20).forEach(r=>el.appendChild(rowEl(r.companero,r.companero,[[r.pct*100],[N8[p]?r.top8/N8[p]*100:null,'m8 '+t8dir(r.pct,N8[p]?r.top8/N8[p]:null)]],t8val(r.pct,N8[p]?r.top8/N8[p]:null,pct0),{title:r.juntos+' equipos juntos, '+r.top8+' en Top 8'})));}
 
 /* Resumen */
-draws.resumen=()=>{const k=document.getElementById('sum-kpi');if(k.dataset.ok)return;k.dataset.ok=1;
+draws.resumen=()=>{if(SV_('resumen'))return;const k=document.getElementById('sum-kpi');if(k.dataset.ok)return;k.dataset.ok=1;
   const tile=(lab,big,sub,ic,go,cls)=>{const d=document.createElement(go?'button':'div');if(go){d.type='button';d.addEventListener('click',go);}d.className='stile'+(cls?' '+cls:'');
     if(ic){const im=img(ic,ic.includes('-Mega')?'mega':'');d.appendChild(im);}const t=document.createElement('div');t.innerHTML='<span>'+lab+'</span><b>'+big+'</b>'+(sub?'<small>'+sub+'</small>':'');d.appendChild(t);k.appendChild(d);};
   if(ra.length){const f1=ra[0];tile('Familia mejor posicionada',arqName(f1.arquetipo),f1.titulos+(f1.titulos===1?' título':' títulos')+' · '+f1.top8+' Top 8',FORM_A(f1.arquetipo),()=>goFam(f1.arquetipo));
-  const tr=ra.slice(0,12).map(r=>{const v=ARQW(r.arquetipo),n=v.length;const rec=(v[n-1]+v[n-2])/2,old=v.slice(0,n-2).reduce((a,x)=>a+x,0)/Math.max(1,n-2);return {a:r.arquetipo,d:rec-old,rec};}).sort((a,b)=>b.d-a.d);
+  const tr=ra.slice(0,12).map(r=>{const v=ARQW(r.arquetipo),n=v.length;const rec=(v[n-1]+v[n-2])/2,old=v.slice(0,n-2).reduce((a,x)=>a+x,0)/Math.max(1,n-2);return {a:r.arquetipo,d:rec-old,rec,old};}).sort((a,b)=>b.d-a.d);
   const up=tr[0],dn=tr[tr.length-1];
-  tile('Familia que más sube',arqName(up.a),'▲ '+Math.round(up.d*100)+' pts · ahora '+pct0(up.rec)+' del Top 32',FORM_A(up.a),()=>goFam(up.a),'up');
-  tile('Familia que más baja',arqName(dn.a),'▼ '+Math.round(-dn.d*100)+' pts · ahora '+pct0(dn.rec)+' del Top 32',FORM_A(dn.a),()=>goFam(dn.a),'down');}
+  tile('Familia que más sube',arqName(up.a),pct0(up.old)+' → <b>'+pct0(up.rec)+'</b> del Top 32<br><span class="muted">últimas 2 semanas vs. antes</span>',FORM_A(up.a),()=>goFam(up.a),'up');
+  tile('Familia que más baja',arqName(dn.a),pct0(dn.old)+' → <b>'+pct0(dn.rec)+'</b> del Top 32<br><span class="muted">últimas 2 semanas vs. antes</span>',FORM_A(dn.a),()=>goFam(dn.a),'down');}
   const mr=C.tend.filter(o=>o.tipo==='mega').sort((a,b)=>b.reciente-a.reciente)[0];
-  if(mr)tile('Mega del momento',megaLabel(mr.nombre),pct0(mr.reciente)+' de los equipos (últimos 2 fines de semana)',mr.nombre,()=>goPk(pkKey(mr.nombre)));
+  if(mr)tile('Mega del momento',megaLabel(mr.nombre),pct0(mr.reciente)+' de los equipos<br><span class="muted">últimas 2 semanas</span>',mr.nombre,()=>goPk(pkKey(mr.nombre)));
   const last=C.torneo.rows.filter(r=>r.campeon).sort((a,b)=>a.fecha<b.fecha?1:a.fecha>b.fecha?-1:b.att-a.att)[0];
   if(last){const c=last.campeon;const d=document.createElement('a');d.className='stile champ';d.href=c.paste;d.target='_blank';d.rel='noopener';
     d.innerHTML='<div><span>Último campeón · '+esc(last.torneo)+' ('+fmtDate(last.fecha)+')</span><b>'+esc(c.player)+'</b><small>'+esc(arqName(AQA[c.team_id]||''))+' · '+(/pokedata/.test(c.paste)?'ver lista ↗':'ver paste ↗')+'</small></div>';d.appendChild(teamEl(c.mons));k.appendChild(d);}
@@ -1014,16 +885,18 @@ draws.resumen=()=>{const k=document.getElementById('sum-kpi');if(k.dataset.ok)re
     const ic=e.s&&e.s[0]?iconOf(e.s[0]):null;if(ic)b.appendChild(img(ic));const t=document.createElement('div');const L=LVL[e.res.lvl];t.innerHTML='<small>'+esc(e.dt)+' · <span class="pill '+L[0]+'">'+L[1]+'</span></small><b></b>';t.querySelector('b').textContent=e.t;b.appendChild(t);
     b.addEventListener('click',()=>{nav('tendencias');setTimeout(()=>{if(window.arGo)window.arGo(i);},150);});nb.appendChild(b);});
   const more=document.createElement('button');more.type='button';more.className='more';more.textContent='Ver todas las noticias';more.addEventListener('click',()=>nav('tendencias'));nb.appendChild(more);nb.closest('.card').classList.toggle('vacia',!AR.length);
-  const lst=(id,rows)=>{const el=document.getElementById(id);rows.forEach(o=>{const r=rowEl(o.nombre,o.nombre,[[Math.min(100,o.reciente/0.5*100)]],'<b class="'+(o.cambio>0?'pos':'neg')+'">'+(o.cambio>0?'▲ +':'▼ ')+Math.round(o.cambio*100)+'</b> · '+pct0(o.septiembre)+' → '+pct0(o.reciente),{title:disp(o.nombre)+': septiembre '+pct(o.septiembre)+' → últimos 2 fines de semana '+pct(o.reciente)});el.appendChild(r);});};
+  const lst=(id,rows)=>{const el=document.getElementById(id);rows.forEach(o=>{const r=rowEl(o.nombre,o.nombre,[[Math.min(100,o.reciente/0.5*100)]],'<b class="'+(o.cambio>0?'pos':'neg')+'">'+(o.cambio>0?'▲ +':'▼ ')+Math.round(o.cambio*100)+'</b> · '+pct0(o.septiembre)+' → '+pct0(o.reciente),{title:disp(o.nombre)+': antes '+pct(o.septiembre)+' → últimas 2 semanas '+pct(o.reciente)});el.appendChild(r);});};
   const P=C.tend.filter(o=>o.tipo==='pokemon');lst('sum-up',P.slice().sort((a,b)=>b.cambio-a.cambio).slice(0,5));lst('sum-down',P.slice().sort((a,b)=>a.cambio-b.cambio).slice(0,5));};
 
 /* Herramientas */
-draws.herramientas=()=>{const el=document.getElementById('r-tools');el.textContent='';const mx=Math.max(...C.tools.map(r=>Math.max(r.pct_sep,r.pct_oct)))*1.05;let last='';
+draws.herramientas=()=>{if(SV_('herramientas'))return;const el=document.getElementById('r-tools');el.textContent='';let last='';
+  const dch=r=>'<span class="dchip '+(r.cambio>=0.02?'pos':r.cambio<=-0.02?'neg':'muted')+'">'+(r.cambio>0?'+':r.cambio<0?'−':'')+Math.abs(Math.round(r.cambio*100))+'</span>';
+  const ch=document.getElementById('r-tchg');ch.textContent='';C.tools.filter(r=>Math.abs(r.cambio)>=0.03).sort((a,b)=>Math.abs(b.cambio)-Math.abs(a.cambio)).slice(0,4).forEach(r=>{const c=document.createElement('div');c.className='tcard';c.title=r.como;
+    c.innerHTML='<small>'+esc(r.grupo)+'</small><b>'+esc(r.herramienta)+'</b><span class="tv">'+pct0(r.pct_sep)+' → <b>'+pct0(r.pct_oct)+'</b> '+dch(r)+'</span>';c.appendChild(spark(r.sem));ch.appendChild(c);});
+  if(!ch.childElementCount)ch.innerHTML='<p class="note">Sin cambios de 3 puntos o más.</p>';
   C.tools.forEach(r=>{if(r.grupo!==last){last=r.grupo;const h=document.createElement('div');h.className='sub';h.textContent=r.grupo;el.appendChild(h);}
-    const d=document.createElement('div');d.className='db';d.title=r.como;
-    const a=Math.min(r.pct_sep,r.pct_oct)/mx*100,b=Math.max(r.pct_sep,r.pct_oct)/mx*100;
-    d.innerHTML='<span class="nm">'+esc(r.herramienta)+'</span><span class="dtrk"><i class="seg '+(r.cambio>=0.02?'up':r.cambio<=-0.02?'dn':'fl')+'" style="left:'+a+'%;width:'+(b-a)+'%"></i><i class="dot s" style="left:'+(r.pct_sep/mx*100)+'%"></i><i class="dot o" style="left:'+(r.pct_oct/mx*100)+'%"></i></span><span class="val">'+pct0(r.pct_sep)+' → <b>'+pct0(r.pct_oct)+'</b> <span class="'+(r.cambio>0.02?'pos':r.cambio<-0.02?'neg':'muted')+'">'+(r.cambio>0?'+':'')+Math.round(r.cambio*100)+'</span></span>';
-    el.appendChild(d);});
+    const d=document.createElement('div');d.className='trow';const nm=document.createElement('span');nm.className='nm';nm.textContent=r.herramienta;nm.title=r.como;d.appendChild(nm);
+    const v=document.createElement('span');v.className='tv';v.innerHTML='<b>'+pct0(r.pct_oct)+'</b> '+dch(r);v.title='antes '+pct0(r.pct_sep)+' → últimas 2 semanas '+pct0(r.pct_oct);d.appendChild(v);d.appendChild(spark(r.sem));el.appendChild(d);});
   table('t-tools',C.tools,[['grupo'],['herramienta'],['como'],['pct',{n:1,f:pct}],['pct_top8',{n:1,f:pct}],['pct_sep',{n:1,f:pct}],['pct_oct',{n:1,f:pct}],['cambio',{n:1,html:(td,r)=>{td.textContent=spp(r.cambio);td.className='n '+(r.cambio>0.02?'pos':r.cambio<-0.02?'neg':'');}}]]);};
 sortable('t-tools',draws.herramientas);
 
@@ -1055,15 +928,36 @@ function ladderRows(mode){const rows=[];
   if(mode==='raw'){C.vel.filter(r=>r.n>=8||(USEF[r.forma]||0)>=8).forEach(r=>rows.push({img:r.forma,name:megaLabel(r.forma),min:r.min,max:r.max,moda:r.moda,n:r.n,few:r.n<8,extra:r.n<8?'; pocos datos, está aquí por ir en '+USEF[r.forma]+' equipos del Top 32':''}));return rows;}
   const g={};SV.forEach(s=>{if(mode==='tw'&&!s.tw)return;if(mode==='tr'&&!s.tr)return;if(mode==='ab'){if(!s.ab)return;(g[s.verAb]=g[s.verAb]||[]).push(s.abil);return;}const v=mode==='tw'?s.eff*2:s.eff;(g[s.ver]=g[s.ver]||[]).push(v);});
   Object.entries(g).forEach(([ver,vals])=>{if(vals.length<3)return;const st=statsOf(vals);rows.push({img:ver.split('|')[0],name:formName(ver.split('|')[0]),sub:ver.split('|')[1]||'',...st,few:vals.length<5,extra:''});});return rows;}
-function ladder(){const el=document.getElementById('r-ladder');el.textContent='';const mode=document.getElementById('f-lad').value;const asc=mode==='tr';
-  const rows=ladderRows(mode).sort((a,b)=>asc?a.moda-b.moda:b.moda-a.moda);if(!rows.length)return;
+/* Speed tiers: un escenario a la vez, buscador, 25 filas y "ver todos"; al tocar una fila se abren sus spreads */
+let LADM='eff',LADALL=false;
+const LADHINT={eff:'Velocidad final a nivel 50 con su objeto (Choice Scarf ×1.5). La barra va del spread más lento al más rápido; la marca es el más repetido. Toca uno para ver sus spreads.',
+  tw:'Equipos que llevan Tailwind, con la velocidad ×2.',tr:'Equipos que llevan Trick Room: arriba el más lento, que es el que se mueve primero.',
+  ab:'Con su habilidad de velocidad activa (Swift Swim, Chlorophyll, Sand Rush, Unburden…), en equipos que la activan.'};
+function ladDetail(r){const v=C.vel.find(x=>x.forma===r.img);const d=document.createElement('div');d.className='ladd';
+  if(!v){d.textContent='Sin detalle de spreads.';return d;}
+  const kv=(k,x)=>'<span><small>'+k+'</small><b>'+x+'</b></span>';
+  d.innerHTML='<div class="ladkv">'+kv('Vel. base',v.base)+kv('Spreads',v.n)+kv('Rango',v.min+'–'+v.max)+kv('Casi al máximo',pct0(v.pct_max))+kv('Para Trick Room',pct0(v.pct_tr))+'</div>'+
+    '<div class="ladfr"><small>Velocidades más usadas</small> '+v.dist.slice().sort((a,b)=>b.sets-a.sets).slice(0,6).map(o=>'<span class="chip">'+o.vel+' <small>×'+o.sets+'</small></span>').join('')+'</div>';
+  const b=document.createElement('button');b.type='button';b.className='more';b.textContent='Ver ficha de '+formName(r.img)+' →';b.addEventListener('click',()=>goPk(pkKey(r.img)));d.appendChild(b);return d;}
+function ladder(){const el=document.getElementById('r-ladder');el.textContent='';const mode=LADM,asc=mode==='tr';
+  document.getElementById('lad-hint').textContent=LADHINT[mode];const more=document.getElementById('lad-more');
+  const q=(document.getElementById('lad-q').value||'').trim().toLowerCase();
+  const rows=ladderRows(mode).sort((a,b)=>asc?a.moda-b.moda:b.moda-a.moda);
+  if(!rows.length){el.innerHTML='<p class="note">Sin spreads para este escenario.</p>';more.hidden=true;return;}
   const lo=Math.floor(Math.min(...rows.map(r=>r.min))/20)*20,hi=Math.ceil(Math.max(...rows.map(r=>r.max))/20)*20;const p=v=>(v-lo)/(hi-lo)*100;const tk=[];const stp=(hi-lo)>320?80:(hi-lo)>160?40:20;for(let v=lo;v<=hi;v+=stp)tk.push(v);
+  const main=rows.filter(r=>!r.few);const vis=q?rows.filter(r=>(r.name+' '+(r.sub||'')).toLowerCase().includes(q)):(LADALL?rows:main.slice(0,25));
   const ax=document.createElement('div');ax.className='lad axis';ax.innerHTML='<span></span><span class="ltrk">'+tk.map(v=>'<em style="left:'+p(v)+'%">'+v+'</em>').join('')+'</span><span></span>';el.appendChild(ax);
-  rows.forEach(r=>{const d=document.createElement('div');d.className='lad'+(r.few?' few':'');d.title=r.name+(r.sub?' · '+r.sub:'')+': '+r.min+'–'+r.max+', moda '+r.moda+' ('+r.n+' spreads'+r.extra+')';
+  if(!vis.length)el.insertAdjacentHTML('beforeend','<p class="note">Ningún Pokémon con ese nombre en este escenario.</p>');
+  vis.forEach(r=>{const d=document.createElement('div');d.className='lad'+(r.few?' few':'');d.tabIndex=0;d.setAttribute('role','button');d.title=r.min+'–'+r.max+', la más usada '+r.moda+' ('+r.n+' spreads'+r.extra+')';
     const a=document.createElement('span');a.className='pk';a.appendChild(img(r.img));const nm=document.createElement('span');nm.className='nm2';const b1=document.createElement('span');b1.textContent=r.name;nm.appendChild(b1);if(r.sub){const sm=document.createElement('small');sm.textContent=r.sub;nm.appendChild(sm);}a.appendChild(nm);d.appendChild(a);
     const t=document.createElement('span');t.className='ltrk';t.innerHTML='<i class="rng" style="left:'+p(r.min)+'%;width:'+Math.max(0.6,p(r.max)-p(r.min))+'%"></i><i class="md" style="left:'+p(r.moda)+'%"></i>';d.appendChild(t);
-    const v=document.createElement('span');v.className='val';v.innerHTML='<b>'+r.moda+'</b>'+(r.few?'<small> ('+r.n+')</small>':'');d.appendChild(v);el.appendChild(d);});}
-document.getElementById('f-lad').addEventListener('change',ladder);
+    const v=document.createElement('span');v.className='val';v.innerHTML='<b>'+r.moda+'</b>'+(r.few?'<small> ('+r.n+')</small>':'');d.appendChild(v);
+    const tog=()=>{const nx=d.nextElementSibling;const open=nx&&nx.classList.contains('ladd');el.querySelectorAll('.ladd').forEach(x=>x.remove());el.querySelectorAll('.lad.on').forEach(x=>x.classList.remove('on'));if(!open){d.classList.add('on');d.after(ladDetail(r));}};
+    d.addEventListener('click',tog);d.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();}});el.appendChild(d);});
+  more.hidden=!!q||rows.length<=Math.min(25,main.length);more.textContent=LADALL?'Ver menos':'Ver todos ('+rows.length+', incluye los de pocos spreads)';}
+document.querySelectorAll('#lad-mode button').forEach(b=>b.addEventListener('click',()=>{LADM=b.dataset.m;document.querySelectorAll('#lad-mode button').forEach(x=>x.setAttribute('aria-selected',x===b?'true':'false'));ladder();}));
+document.getElementById('lad-q').addEventListener('input',ladder);
+document.getElementById('lad-more').addEventListener('click',()=>{LADALL=!LADALL;ladder();});
 
 /* --- duelo: ¿quién se mueve primero? --- */
 const SVF={};SV.forEach(s=>(SVF[s.f]=SVF[s.f]||[]).push(s));
@@ -1090,20 +984,18 @@ function drawDuel(){const fs=Object.keys(SVF).filter(f=>SVF[f].length>=5).sort((
     ['Tras un Icy Wind a '+nB,nB+' con −1 de velocidad (Icy Wind o Electroweb).',a=>a.eff,b=>icy(b.eff),0],
     ['Tras un Icy Wind a '+nA,nA+' con −1 de velocidad.',a=>icy(a.eff),b=>b.eff,0]]);
   const box=document.getElementById('r-duel');box.textContent='';const res=[];
-  sc.forEach(([lab,why,fa,fb,rev])=>{const pa=pFirst(A,B,fa,fb,rev),pb=1-pa;res.push([lab,pa]);const r=document.createElement('div');r.className='dsr';
-    const win=pa>0.55?fA:pb>0.55?fB:null;if(win){r.appendChild(img(win));}else{const t=document.createElement('span');t.className='tie';t.textContent='≈';r.appendChild(t);}
-    const body=document.createElement('div');const tt=document.createElement('div');tt.className='tt';const h=document.createElement('b');h.textContent=lab;tt.appendChild(h);
-    const v=document.createElement('small');v.textContent=win?formName(win)+' primero en el '+pct0(Math.max(pa,pb))+' de los casos':'Muy parejo: depende del spread';tt.appendChild(v);body.appendChild(tt);
-    const sp=document.createElement('div');sp.className='split';sp.innerHTML='<i class="sa" style="width:'+(pa*100).toFixed(1)+'%"></i><i class="sb" style="width:'+(pb*100).toFixed(1)+'%"></i>';body.appendChild(sp);
-    const sl=document.createElement('div');sl.className='splitlab';sl.innerHTML='<span class="la">'+pct0(pa)+' '+esc(nA)+'</span><span class="lb">'+esc(nB)+' '+pct0(pb)+'</span>';body.appendChild(sl);
-    const w=document.createElement('div');w.className='why';w.textContent=why;body.appendChild(w);r.appendChild(body);box.appendChild(r);});
+  box.insertAdjacentHTML('beforeend','<div class="dtr hd"><span>Situación</span><span>Va primero</span><span class="dlgd"><i class="la">'+esc(nA)+'</i><i class="lb">'+esc(nB)+'</i></span></div>');
+  sc.forEach(([lab,why,fa,fb,rev])=>{const pa=pFirst(A,B,fa,fb,rev),pb=1-pa;res.push([lab,pa]);const r=document.createElement('div');r.className='dtr';r.title=why;
+    const win=pa>0.55?fA:pb>0.55?fB:null;const l=document.createElement('span');l.className='dl';l.textContent=lab;r.appendChild(l);
+    const w=document.createElement('span');w.className='dw';if(win){w.appendChild(img(win));const t=document.createElement('span');t.innerHTML='<b>'+pct0(Math.max(pa,pb))+'</b>';w.appendChild(t);}else w.innerHTML='<span class="muted">parejo</span>';r.appendChild(w);
+    const sp=document.createElement('span');sp.className='split';sp.innerHTML='<i class="sa" style="width:'+(pa*100).toFixed(1)+'%"></i><i class="sb" style="width:'+(pb*100).toFixed(1)+'%"></i>';r.appendChild(sp);box.appendChild(r);});
   const base=res[0][1];const R=k=>(res.find(x=>x[0].startsWith(k))||[0,0.5])[1];const twA=R('Con Tailwind de '+nA),twB=R('Con Tailwind de '+nB),trv=R('En Trick Room'),icB=R('Tras un Icy Wind a '+nB);let sum;
   if(base>=0.6)sum='<b>'+esc(nA)+'</b> '+(base>=0.75?'suele ser más rápido que':'va primero más a menudo ('+pct0(base)+') que')+' <b>'+esc(nB)+'</b>'+(twB<0.5?', salvo que '+esc(nB)+' tenga Tailwind':'')+(trv<0.5?'; en Trick Room se invierte':'')+'.';
   else if(base<=0.4)sum='<b>'+esc(nB)+'</b> '+(base<=0.25?'suele ser más rápido que':'va primero más a menudo ('+pct0(1-base)+') que')+' <b>'+esc(nA)+'</b>'+(twA>0.5?'; con Tailwind de '+esc(nA)+' se invierte':'')+(icB>0.5?'; un Icy Wind a '+esc(nB)+' también le da la vuelta':'')+'.';
   else sum='Sin modificadores está bastante parejo ('+pct0(base)+' para '+esc(nA)+'): depende de cada spread. '+(twA>0.8?'Con Tailwind de '+esc(nA)+', va primero casi siempre.':'');
   if(hasAb){const ab=R('Con habilidades activas');if(Math.abs(ab-base)>0.15)sum+=' Con las habilidades activas cambia: '+esc(ab>=0.5?nA:nB)+' va primero en el '+pct0(Math.max(ab,1-ab))+'.';}
   document.getElementById('duel-sum').innerHTML=sum;
-  document.getElementById('duel-ctx').textContent='Empates = 50%. No incluye prioridad (Fake Out, Prankster…).';}
+  document.getElementById('duel-ctx').textContent='Cruza todos sus spreads; empates = 50%. Sin prioridad (Fake Out, Prankster…).';}
 /* --- control de velocidad por arquetipo (Top 32) --- */
 C.ctrl=(()=>{const tm={};S.forEach(r=>{const t=tm[r.team_id]=tm[r.team_id]||{tw:0,tr:0,icy:0,scarf:0,st:{},abl:[]};const m=mvsOf(r);if(m.includes('Tailwind'))t.tw=1;if(m.includes('Trick Room'))t.tr=1;if(m.includes('Icy Wind')||m.includes('Electroweb'))t.icy=1;if(r.item==='Choice Scarf')t.scarf=1;
     const st=setterOf(r.ability,formOf(r));Object.keys(st).forEach(k=>{if(st[k])t.st[k]=1;});t.abl.push(r);});
@@ -1141,10 +1033,10 @@ function benchMe(f){const box=document.getElementById('sp-bench');box.textConten
   const mine=C.bench.links.filter(l=>l.f===f).sort((a,b)=>b.k-a.k),chasers=C.bench.links.filter(l=>l.t.f===f).sort((a,b)=>b.k-a.k);
   if(mine.length){const d=document.createElement('div');d.className='ln';d.innerHTML='<span class="lbl">Sus velocidades con objetivo</span>';mine.forEach(l=>{const c=document.createElement('span');c.className='bchip';c.appendChild(img(l.t.f));const t=document.createElement('span');t.innerHTML=l.vs+(l.sc==='tw'?' (×2 con Tailwind)':'')+' ×'+l.k+' <span class="mono">supera a</span> '+verName(l.t.ver)+' <span class="mono">('+l.t.v+')</span>';c.appendChild(t);d.appendChild(c);});box.appendChild(d);}
   if(chasers.length){const d=document.createElement('div');d.className='ln';d.innerHTML='<span class="lbl">Quién va justo por encima de él</span>';chasers.forEach(l=>{const c=document.createElement('span');c.className='bchip';c.appendChild(img(l.f));const t=document.createElement('span');t.innerHTML=formName(l.f)+' <span class="mono">'+l.vs+(l.sc==='tw'?' ×2 TW':'')+' ×'+l.k+' (vs '+l.t.v+')</span>';c.appendChild(t);d.appendChild(c);});box.appendChild(d);}}
-draws['stat-points']=()=>{if(!SV.length){const n=document.getElementById('sp-src');if(n)n.textContent='Todavía no hay stat points publicados de esta regulación.';}ladder();drawDuel();table('t-ctrl',C.ctrl,[['arquetipo',{html:(td,r)=>arqLabel(td,r.arquetipo)}],['equipos',{n:1}],['p_tw',{n:1,f:pct0}],['p_tr',{n:1,f:pct0}],['p_icy',{n:1,f:pct0}],['p_scarf',{n:1,f:pct0}],['p_abil',{n:1,f:pct0}],['p_nada',{n:1,f:pct0}]]);table('t-vel',C.vel,[['forma',{pk:1}],['n',{n:1}],['base',{n:1}],['min',{n:1}],['moda',{n:1}],['max',{n:1}],['pct_max',{n:1,f:pct0}],['pct_tr',{n:1,f:pct0}],['comunes']]);
+draws['stat-points']=()=>{if(SV_('stat-points'))return;if(!SV.length){const n=document.getElementById('sp-src');if(n)n.textContent='Todavía no hay stat points publicados de esta regulación.';}ladder();drawDuel();
 };
 function drawSpreads(p){const box=spSel.closest('.card');const forms=C.vel.filter(r=>baseOf(r.forma)===baseOf(p)).sort((a,b)=>b.n-a.n);
-  box.classList.toggle('empty',!forms.length&&!LAD[ladKey(p)]);if(!forms.length){document.getElementById('sp-n').textContent='Sin spreads de torneo en las últimas 4 semanas.';spSel.hidden=true;const lb=document.getElementById('sp-lad');lb.textContent='';const ld=ladEl(p);if(ld){const t=document.createElement('span');t.className='blk';t.textContent='Ladder T7';lb.appendChild(t);lb.appendChild(ld);}return;}
+  box.classList.toggle('empty',!forms.length&&!LAD[ladKey(p)]);if(!forms.length){document.getElementById('sp-n').textContent='Todavía no hay spreads publicados de este Pokémon en la regulación.';spSel.hidden=true;const lb=document.getElementById('sp-lad');lb.textContent='';const ld=ladEl(p);if(ld){const t=document.createElement('span');t.className='blk';t.textContent='Ladder T7';lb.appendChild(t);lb.appendChild(ld);}return;}
   {const lb=document.getElementById('sp-lad');lb.textContent='';const ld=ladEl(forms.length?(forms.some(r=>r.forma===spSel.dataset.keep)?spSel.dataset.keep:forms[0].forma):p);if(ld){const t=document.createElement('span');t.className='blk';t.textContent='Ladder T7';lb.appendChild(t);lb.appendChild(ld);}}
   const keep=spSel.dataset.keep;spSel.hidden=forms.length<2;delete spSel.dataset.ok;fillSel(spSel,forms.map(r=>r.forma),v=>megaLabel(v)+' ('+forms.find(r=>r.forma===v).n+')');if(keep&&forms.some(r=>r.forma===keep))spSel.value=keep;const f=spSel.value,row=forms.find(r=>r.forma===f);
   document.getElementById('sp-n').textContent=(forms.length<2?megaLabel(f)+' · ':'')+row.n+' sets · velocidad base '+row.base;
@@ -1152,7 +1044,7 @@ function drawSpreads(p){const box=spSel.closest('.card');const forms=C.vel.filte
   K.forEach(k=>{const avg=row.rs.reduce((a,r)=>a+(+r[k]),0)/row.rs.length,p32=row.rs.filter(r=>+r[k]>=32).length/row.rs.length;el.appendChild(barRow(L[k],[[avg/32*100]],'<b>'+avg.toFixed(1)+'</b> · '+pct0(p32)+' con 32'));});
   velbars(document.getElementById('ch-spvel'),row.dist);
   table('t-sptop',C.sptop.filter(r=>r.forma===f),[['nature'],['sp',{html:(td,r)=>{td.appendChild(spChips(r.sp));}}],['stats',{html:(td,r)=>{td.appendChild(statChips(r.stats));}}],['veces',{n:1}],['items'],['mejor'],['paste',{link:1}],['cp',{html:(td,r)=>{const b=document.createElement('button');b.type='button';b.className='cpbtn';b.textContent='Copiar';b.title='Copiar el set en formato Showdown (1 stat point = 8 EVs)';b.addEventListener('click',()=>copyText(sdSet(r.best),b));td.appendChild(b);}}]],15);};
-['t-vel','t-ctrl'].forEach(id=>sortable(id,draws['stat-points']));sortable('t-sptop',draws.sets);
+sortable('t-sptop',draws.sets);
 
 /* Equipos y fichas de torneo */
 const AQM={};AQ.forEach(r=>AQM[r.team_id]=r.arquetipo);
@@ -1213,19 +1105,24 @@ function evDetail(){const ev=evSel.value,card=document.getElementById('evd-card'
   else{fh.textContent='Familias en el Top 32';fn.textContent='Este torneo no tiene listas abiertas del campo completo en los datos.';
     const c={};ts.forEach(r=>{const a=AQM[r.team_id]||'Otros (menos de 5 equipos)';c[a]=(c[a]||0)+1;});const rows=Object.entries(c).filter(([a])=>!a.startsWith('Otros')).sort((x,y)=>y[1]-x[1]);const mx=Math.max(...rows.map(x=>x[1]),1);
     rows.forEach(([a,k])=>el.appendChild(rowEl(FORM_A(a),arqName(a),[[k/mx*100]],'<b>'+k+'</b> de '+ts.length,{})));}}
-draws.equipos=()=>{fichas();evDetail();const qq=q.value.toLowerCase();
+draws.equipos=()=>{if(SV_('equipos'))return;fichas();evDetail();const qq=q.value.toLowerCase();
   table('t-eq',E.filter(r=>(!evSel.value||r.event===evSel.value)&&(!qq||(r.player+' '+r.mons).toLowerCase().includes(qq))).map(r=>({...r,arquetipo:AQM[r.team_id]||''})).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:a.event.localeCompare(b.event)||(+a.place-+b.place)),
     [['team_id'],['player'],['mons',{team:1}],['arquetipo',{html:(td,r)=>arqLabel(td,r.arquetipo)}],['paste',{link:1}]]);};
 sortable('t-eq',draws.equipos);
 
-document.getElementById('foot').innerHTML='Datos: Top 32 del Internacional de Latinoamérica (LAIC) y de los regionales de Baltimore, Frankfurt, Brisbane, Recife, Louisville, Nice, Puebla y Gdańsk; VR Challenges de septiembre (#1, #2), octubre (#1 a #4) y noviembre (#1, #2); ESM Madrid Clasificatorios 1 y 2; y el Top 16 del Thailand Premier Ball League. Global Challenge II: Top 150 recopilado por liberty-note.com con los equipos que publicaron los jugadores. Sets leídos de VR Pastes; matchups y conversión del campo completo de los regionales y el LAIC en pokedata.ovh (listas abiertas y emparejamientos, sin stat points); win rate de piezas también con el campo de VR y ESM (circuit.victoryroad.pro, esm.victoryroad.pro). Cada equipo cae en una sola familia por un árbol de reglas (Gengar con Perish Song, Psyspam, lluvia, Torkoal, arena, Charizard según su compañero, y después por mega); stat points de pastes de torneo de las últimas 4 semanas (VGCPastes y equipos de referencia) y de la ladder in-game (pokemon-zone, temporada 7). Sprites: iconos de Pokémon Champions vía PokeAPI. Actualizado al '+fmtDate(REF)+' de 2026.';
+{const yJ=a=>a.length>1?a.slice(0,-1).join(', ')+' y '+a[a.length-1]:a.join('');const ev={};E0.forEach(r=>{ev[r.event]=ev[r.event]||{n:r.event,t:r.tier,d:r.date};});const by=t=>Object.values(ev).filter(o=>o.t===t).sort((a,b)=>a.d<b.d?-1:1).map(o=>o.n);
+  const mes=a=>{const m=[...new Set(a.map(n=>fmtDate(ev[n].d).split(' ')[1]))];return m.length>1?m[0]+'–'+m[m.length-1]:m[0];};const P=[];
+  if(by('Internacional').length)P.push((by('Internacional').length>1?'los internacionales ':'el internacional ')+yJ(by('Internacional')));if(by('Regional').length)P.push('regionales de '+yJ(by('Regional')));
+  if(by('VR Challenge').length)P.push(by('VR Challenge').length+' VR Challenges ('+mes(by('VR Challenge'))+')');if(by('Grassroots').length)P.push(yJ(by('Grassroots')));if(by('PBL').length)P.push(yJ(by('PBL')));
+  window.__FOOTDATA='Datos: Top 32 de '+yJ(P)+'.'+((D.gc2||[]).length?' Global Challenge II: Top 150 recopilado por liberty-note.com con los equipos que publicaron los jugadores.':'');}
+document.getElementById('foot').innerHTML=window.__FOOTDATA+' Sets leídos de VR Pastes; matchups y conversión del campo completo de los regionales y el LAIC en pokedata.ovh (listas abiertas y emparejamientos, sin stat points); win rate de piezas también con el campo de VR y ESM (circuit.victoryroad.pro, esm.victoryroad.pro). Cada equipo cae en una sola familia por un árbol de reglas (Gengar con Perish Song, Psyspam, lluvia, Torkoal, arena, Charizard según su compañero, y después por mega); stat points de pastes de torneo de las últimas 4 semanas (VGCPastes y equipos de referencia) y de la ladder in-game (pokemon-zone, temporada 7). Sprites: iconos de Pokémon Champions vía PokeAPI. Actualizado al '+fmtDate(REF)+' de '+REF.slice(0,4)+'.';
 
 
 
 /* ---------- Global Challenge II ---------- */
 const GCS={};(D.gc2_sets||[]).forEach(x=>(GCS[x.place]=GCS[x.place]||[]).push(x));
 const openGC=r=>openTeam('GC2#'+r.place,{r:{...r,event:'Global Challenge II',date:'2026-11-02',attendance:214075,paste:r.post},sets:GCS[r.place]||[],fam:r.familia});
-draws['tend-gc']=()=>{const G=D.gc2||[];if(!G.length)return;const N=G.length;
+draws['tend-gc']=()=>{if(SV_('tend-gc'))return;const G=D.gc2||[];if(!G.length)return;const N=G.length;
   const bs=m=>m.trim().replace(/-Mega(-[XYZ])?$/,'').replace(/-Eternal$/,'');
   const T=E0.filter(r=>r.date>=W2),NT=T.length;
   document.getElementById('gc-n').textContent='30 oct – 2 nov · 214 075 jugadores en Masters · Bo1 por rating. '+N+' equipos publicados del Top 150; '+G.filter(r=>+r.sets).length+' con sets completos ('+G.filter(r=>+r.sp).length+' con stat points), leídos de las capturas de cada jugador. Comparado con '+NT+' equipos del Top 32 de torneos desde el '+fmtDate(W2)+'. Toca un equipo para ver sus sets.';
@@ -1249,7 +1146,7 @@ draws['tend-gc']=()=>{const G=D.gc2||[];if(!G.length)return;const N=G.length;
 
 /* ---------- Ficha de familia ---------- */
 /* Sets de la familia: solo lo publicado (sets del Top 32; stat points recientes de pastes de torneo y referencia; ladder), sin combinar ni estimar */
-{const n=new Set(SPW.map(r=>r.paste)).size;const el=document.getElementById('sp-src');if(el)el.innerHTML='Stat points de <b>'+n+'</b> equipos publicados en las últimas 2 semanas (desde el '+fmtDate(W2)+'); si un Pokémon tiene menos de 5, se usan las últimas 4 semanas: pastes de torneo y equipos de referencia. Stats a nivel 50.';}
+{const n=new Set(SPW.map(r=>r.paste)).size;const el=document.getElementById('sp-src');if(el)el.innerHTML='Stat points de <b>'+n+'</b> equipos: últimas 4 semanas'+(SPREF<REF?' hasta el '+fmtDate(SPREF):'')+'; si un Pokémon tiene menos de 5, todos los de la regulación. Stats a nivel 50.';}
 let BLDSEL={};
 const NATX={Lonely:['Atk','Def'],Brave:['Atk','Spe'],Adamant:['Atk','SpA'],Naughty:['Atk','SpD'],Bold:['Def','Atk'],Relaxed:['Def','Spe'],Impish:['Def','SpA'],Lax:['Def','SpD'],Timid:['Spe','Atk'],Hasty:['Spe','Def'],Jolly:['Spe','SpA'],Naive:['Spe','SpD'],Modest:['SpA','Atk'],Mild:['SpA','Def'],Quiet:['SpA','Spe'],Rash:['SpA','SpD'],Calm:['SpD','Atk'],Gentle:['SpD','Def'],Sassy:['SpD','Spe'],Careful:['SpD','SpA']};
 function drawBuild(a){const box=document.getElementById('bld'),nEl=document.getElementById('bld-n');box.textContent='';nEl.textContent='';if(!a)return;
@@ -1257,7 +1154,7 @@ function drawBuild(a){const box=document.getElementById('bld'),nEl=document.getE
   const tN=c=>new Set(all.filter(r=>r.date>=c).map(r=>r.team_id)).size;const WC=tN(W2)>=10?W2:tN(SPCUT)>=10?SPCUT:'';const rs=WC?all.filter(r=>r.date>=WC):all;
   const nt=new Set(rs.map(r=>r.team_id)).size;if(!nt){nEl.textContent='Sin sets publicados.';return;}
   const inWin=r=>!WC||r.date>=WC;
-  const sps=SPRC.filter(r=>r.familia===a&&r.hp!=='');const spWin=(arr)=>{const a2=arr.filter(r=>spISO(r)>=W2);return a2.length>=3?[a2,W2]:[arr,SPCUT];};
+  const sps=SPRC.filter(r=>r.familia===a&&r.hp!=='');const spWin=(arr)=>{const a2=arr.filter(r=>spISO(r)>=SPCUT);return a2.length>=3?[a2,SPCUT]:[arr,''];};
   nEl.innerHTML='Sets de <b>'+nt+'</b> equipos del Top 32 · '+WLAB(WC)+(WC!==W2?' <span class="muted">(menos de 10 equipos en las últimas 2 semanas'+(WC?'':' y en las 4')+')</span>':'');
   const g={};rs.forEach(r=>{const f=formOf(r);(g[f]=g[f]||[]).push(r);});
   const cnt=arr=>{const c={};arr.forEach(v=>{if(v)c[v]=(c[v]||0)+1;});return Object.entries(c).sort((x,y)=>y[1]-x[1]);};
@@ -1345,6 +1242,8 @@ function famFicha(a){const box=document.getElementById('fam-x');if(!box)return;b
   if(me){tile('Win rate (campo)',pct(me.wr),me.n<300?'lowss':'',me.n.toLocaleString('es')+' partidas sin espejos');tile('Vs esperado',(me.adj>0?'+':'')+(me.adj*100).toFixed(1)+' pts',(me.adj>0.02?'pos':me.adj<-0.02?'neg':'')+(me.n<300?' lowss':''));}
   if(cv)tile('Llega al Top 32',cv.rel.toFixed(1).replace('.',',')+'×',(cv.rel>=1.25?'pos':cv.rel<=0.8?'neg':'')+(cv.field<40?' lowss':''),cv.t32+' de '+cv.field+' equipos en el Top 32 de los regionales (media de las familias = 1,0×)');
   box.appendChild(st);
+  {const c=C.ctrl.find(o=>o.arquetipo===a);if(c){const d=document.createElement('div');d.className='famctl';d.title='% de sus equipos del Top 32 con cada forma de controlar la velocidad';
+    d.innerHTML='<small>Control de velocidad</small>'+[['Tailwind',c.p_tw],['Trick Room',c.p_tr],['Icy Wind / Electroweb',c.p_icy],['Scarf',c.p_scarf],['Habilidad',c.p_abil],['Nada',c.p_nada]].filter(x=>x[1]>=0.05).sort((x,y)=>y[1]-x[1]).map(([k,v])=>'<span class="chip">'+k+' <b>'+pct0(v)+'</b></span>').join('');box.appendChild(d);}}
   const cols=document.createElement('div');cols.className='famcols';const CK={'Núcleo':'c-core','Le gana a':'c-win','Le cuesta contra':'c-lose','Mejores equipos':'c-best','Noticias':'c-news'};const col=(title)=>{const d=document.createElement('div');d.className=CK[title]||'';const h4=document.createElement('h4');h4.textContent=title;d.appendChild(h4);cols.appendChild(d);return d;};
   const core=[...(CORE[a]||[])].filter(x=>!(CORE[a]||new Set()).has(x+'-Mega'));const cc=col('Núcleo');if(core.length){const an=(D.anatomia||[]).find(o=>o.a===a);const ms=an?an.fixed.map(x=>x.f):core;cc.appendChild(teamEl(ms.join(' / '),new Set(ms)));const n=document.createElement('p');n.className='note';n.textContent='Van en el 85% o más de sus equipos. El resto cambia según la variante (abajo).';cc.appendChild(n);}
   const mr=MX.m.filter(x=>x[0]===a&&x[1]!==a&&x[1]!=='Otros'&&x[2]>=15).map(([x,b,n,w,e])=>({b,n,w,adj:(w-e)/n})).sort((x,y)=>y.adj-x.adj);
@@ -1390,11 +1289,11 @@ function openPlayer(k){const o=PLAYERS[k];if(!o)return;const d=document.getEleme
 window.openPlayer=openPlayer;
 
 /* ---------- Buscador global ---------- */
-(()=>{const inp=document.getElementById('gs'),res=document.getElementById('gs-res');const nz=t=>String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+(()=>{const inp=document.getElementById('gs'),res=document.getElementById('gs-res');if(!inp)return;const nz=t=>String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
   const IDX=[];Object.keys(C.setd.n).forEach(k=>IDX.push({k:'Pokémon',l:disp(k),ic:k,go:()=>goPk(k)}));
   ra.forEach(r=>IDX.push({k:'Familia',l:arqName(r.arquetipo),ic:FORM_A(r.arquetipo),go:()=>goFam(r.arquetipo)}));
   Object.values(PLAYERS).forEach(o=>{const b=o.rs[0];IDX.push({alt:[...new Set(o.rs.map(r=>r.player))].join(' '),k:o.rs.length>1?o.rs.length+' resultados · mejor '+b.place+'.º '+b.event:b.place+'.º '+b.event,l:o.name,ic:b.mons.split(' / ')[0],go:()=>o.rs.length>1?openPlayer(o.key):window.openTeam(b.team_id)});});
-  EVL.forEach(ev=>IDX.push({k:'Torneo',l:ev,ic:'',go:()=>{nav('equipos');setTimeout(()=>{evSel.value=ev;draws.equipos();document.getElementById('evd-card').scrollIntoView({behavior:'smooth',block:'start'});},80);}}));
+  EVL.forEach(ev=>IDX.push({k:'Torneo',l:ev,ic:'',go:()=>{if(SV_('equipos')){location.hash='equipos/'+encodeURIComponent(ev);return;}nav('equipos');setTimeout(()=>{evSel.value=ev;draws.equipos();document.getElementById('evd-card').scrollIntoView({behavior:'smooth',block:'start'});},80);}}));
   IDX.forEach(o=>o.n=nz(o.l)+(o.alt?' '+nz(o.alt):''));let hits=[],on=0;
   const close=()=>{res.hidden=true;};const pick=o=>{close();inp.value='';inp.blur();o.go();};
   const draw=()=>{res.textContent='';hits.forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','option');if(i===on)b.classList.add('on');if(o.ic&&sprite(o.ic))b.appendChild(img(o.ic));const t=document.createElement('span');t.textContent=o.l;b.appendChild(t);const k=document.createElement('small');k.textContent=o.k;b.appendChild(k);b.addEventListener('mousedown',e=>{e.preventDefault();pick(o);});res.appendChild(b);});res.hidden=!hits.length;};
@@ -1423,5 +1322,8 @@ let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>
   let saved=null;try{saved=localStorage.getItem(K);}catch(e){}if(saved==='light'||saved==='dark')document.documentElement.dataset.theme=saved;lab();
   b.addEventListener('click',()=>{const t=cur()==='light'?'dark':'light';try{localStorage.setItem(K,t);}catch(e){}apply(t,true);});})();
 {const tb=document.querySelector('.tabbar');const on=()=>tb.classList.toggle('stuck',tb.getBoundingClientRect().top<=0&&window.scrollY>40);window.addEventListener('scroll',on,{passive:true});on();}
+window.__vieja={nav,goFam,goPk:n=>goPk(pkKey(n)),verNoticia:i=>{nav('tendencias');setTimeout(()=>{if(window.arGo)window.arGo(i);},150);},verGrupo:i=>openTg(C.topg[i],i),verGC:pl=>{const r=(D.gc2||[]).find(x=>x.place===pl);if(r)openGC(r);}};
 applyHash();
 });
+
+document.addEventListener('click',e=>{const b=e.target.closest('.qm');if(!b)return;const x=b.closest('p').nextElementSibling;if(!x||!x.classList.contains('qmx'))return;x.hidden=!x.hidden;b.setAttribute('aria-expanded',String(!x.hidden));});
