@@ -5,7 +5,7 @@
 	let { L }: { L: NonNullable<ReturnType<typeof ladderDe>> } = $props();
 </script>
 
-<span class="blk">Ladder T7</span>
+<span class="blk">{L.label}</span>
 <div class="blsp ldr" title={L.title}>
 	{#each L.rows as o, i (i)}<div class="ladr"><small class="mono">{o.p}</small><SpChips sp={o.v.join('/')} /></div>{/each}
 	<small class="muted">{L.nats}</small>

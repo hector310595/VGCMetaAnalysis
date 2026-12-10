@@ -325,16 +325,24 @@ export const NATX: Record<string, [string, string]> = {
 	Modest: ['SpA', 'Atk'], Mild: ['SpA', 'Def'], Quiet: ['SpA', 'Spe'], Rash: ['SpA', 'SpD'], Calm: ['SpD', 'Atk'], Gentle: ['SpD', 'Def'],
 	Sassy: ['SpD', 'Spe'], Careful: ['SpD', 'SpA']
 };
-/* La ladder junta las formas de cada especie; donde la inversión las distingue, a cada forma solo se le asignan los repartos de su lado. */
-const LADRULE: Record<string, string[]> = {
-	'Charizard-Mega-X': ['phys'], 'Charizard-Mega-Y': ['spec', 'bulk'], 'Raichu-Mega-X': ['phys'], 'Raichu-Mega-Y': ['spec', 'bulk'],
-	'Garchomp-Mega-Z': ['spec'], Garchomp: ['phys', 'bulk'], 'Garchomp-Mega': ['phys'], 'Dragonite-Mega': ['spec', 'bulk'], Dragonite: ['phys']
+/* La ladder junta las formas de cada especie; donde la inversión las distingue, a cada forma solo se le asignan los repartos de su lado.
+   k: tipos de reparto que van a esa forma; nat: naturalezas que se muestran; rapido: solo (true) o sin (false) repartos 32 ataque / 32 Spe. */
+type Kind = 'phys' | 'spec' | 'mixed' | 'bulk';
+const LADRULE: Record<string, { k: Kind[]; nat?: string[]; rapido?: boolean }> = {
+	'Charizard-Mega-X': { k: ['phys', 'mixed'] }, 'Charizard-Mega-Y': { k: ['spec', 'bulk'] },
+	'Raichu-Mega-X': { k: ['phys'], nat: ['Jolly'] }, 'Raichu-Mega-Y': { k: ['bulk'], nat: ['Timid'] },
+	'Garchomp-Mega-Z': { k: ['spec'] }, 'Garchomp-Mega': { k: ['phys'] }, Garchomp: { k: ['phys'] },
+	'Dragonite-Mega': { k: ['spec'] }, Dragonite: { k: ['phys'] },
+	'Heatran-Mega': { k: ['spec', 'bulk'], rapido: false },
+	Glimmora: { k: ['spec'], rapido: true },
+	'Salamence-Mega': { k: ['spec', 'mixed', 'bulk'] }
 };
 export const ladKey = (f: string) => {
 	const k = String(f).replace(/-Mega.*$/, '');
 	return k === 'Floette' ? 'Floette-Eternal' : k;
 };
-const spKind = (v: number[]) => (v[1] >= 20 && v[1] > v[3] ? 'phys' : v[3] >= 20 && v[3] > v[1] ? 'spec' : 'bulk');
+const spKind = (v: number[]): Kind => (v[1] >= 10 && v[3] >= 10 ? 'mixed' : v[1] >= 20 ? 'phys' : v[3] >= 20 ? 'spec' : 'bulk');
+const spRapido = (v: number[]) => v[5] >= 28 && Math.max(v[1], v[3]) >= 28;
 
 export function ladderDe(M: Meta, f: string) {
 	const r = M.ladder.find((x) => x.pokemon === ladKey(f));
@@ -346,20 +354,25 @@ export function ladderDe(M: Meta, f: string) {
 	const mega = (r.objetos || '').split(';').map((x) => x.split(':'))
 		.filter(([n]) => /ite( [XYZ])?$/.test(n || '') && n !== 'Eviolite')
 		.reduce((a, [, q]) => a + parseFloat(q), 0);
-	const rule = LADRULE[f], K: Record<string, string> = { phys: 'físicos', spec: 'especiales', bulk: 'bulky' };
+	const rule = LADRULE[f], K: Record<Kind, string> = { phys: 'físicos', spec: 'especiales', mixed: 'mixtos', bulk: 'sin ataque' };
 	const nat0 = r.naturalezas.split(';').filter(Boolean).map((x) => x.split(':'));
+	const fuente = r.fuente || 'pokemon-zone';
 	let res: { rows: typeof all; nats: string; tag: string; note: string };
 	if (rule) {
 		const okN = (n: string) => {
+			if (rule.nat) return rule.nat.includes(n);
 			const x = NATX[n];
 			if (!x) return true;
-			return rule.includes('phys') && !rule.includes('spec') ? x[0] === 'Atk' || x[1] === 'SpA' : x[0] === 'SpA' || x[1] === 'Atk' || rule.includes('bulk');
+			const fis = rule.k.includes('phys') || rule.k.includes('mixed'), esp = rule.k.includes('spec') || rule.k.includes('mixed');
+			return rule.k.includes('bulk') || (fis && (x[0] === 'Atk' || x[1] === 'SpA')) || (esp && (x[0] === 'SpA' || x[1] === 'Atk'));
 		};
+		const extra = rule.rapido === true ? ' con 32 en ataque y velocidad' : rule.rapido === false ? ', sin los de 32 en ataque y velocidad' : '';
 		res = {
-			rows: all.filter((o) => rule.includes(spKind(o.v))).slice(0, 3),
+			rows: all.filter((o) => rule.k.includes(spKind(o.v)) && (rule.rapido === undefined || spRapido(o.v) === rule.rapido)).slice(0, 3),
 			nats: nat0.filter(([n]) => okN(n)).slice(0, 2).map(([n, q]) => n + ' ' + q).join(', '),
 			tag: 'Forma probable',
-			note: 'Solo repartos ' + rule.map((k) => K[k]).join(' o ') + ': la ladder no separa las formas de ' + disp(ladKey(f)) + ' y se asignan por la inversión.'
+			note: 'Solo repartos ' + rule.k.map((k) => K[k]).join(' o ') + extra + ': la ladder no separa las formas de ' + disp(ladKey(f)) +
+				' y se asignan por la inversión. El % es sobre todos los ' + disp(ladKey(f)) + '.'
 		};
 	} else {
 		const mezcla = mega > 2 && mega < 95;
@@ -372,8 +385,9 @@ export function ladderDe(M: Meta, f: string) {
 	if (!res.rows.length) return null;
 	return {
 		...res,
-		title: 'Ladder in-game, temporada ' + r.temporada + ' (#' + r.rango + ' en uso), actualizado ' + fmtDate(r.actualizado) + '. ' + (res.note || '') +
-			' No dice con qué naturaleza va cada reparto.'
+		label: r.temporada ? 'Ladder ' + r.temporada.split(' ')[0] : 'Ladder',
+		title: 'Ladder in-game' + (r.temporada ? ', temporada ' + r.temporada : '') + ' (' + fuente + (r.rango ? ', #' + r.rango + ' en uso' : '') + '), actualizado ' +
+			fmtDate(r.actualizado) + '. ' + (res.note || '') + ' No dice con qué naturaleza va cada reparto.'
 	};
 }
 

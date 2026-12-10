@@ -190,7 +190,7 @@ export interface FF {
 	};
 }
 
-/** Ladder in-game (pokemon-zone), una fila por especie. */
+/** Ladder in-game (pokemon-zone en M-C, Munch Stats en M-D), una fila por especie. */
 export interface Ladder {
 	rango: string;
 	pokemon: string;
@@ -201,6 +201,7 @@ export interface Ladder {
 	stat_points: string;
 	temporada: string;
 	actualizado: string;
+	fuente?: string;
 }
 
 /** Cruce de familias: [fila, columna, partidas, ganadas, esperadas, juegos ganados VR/ESM, juegos perdidos VR/ESM] */

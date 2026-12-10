@@ -22,11 +22,16 @@
 	/* "Distinto a…" va en la columna que deja las dos más parejas */
 	let hL = $state(0), hR = $state(0), hD = $state(0);
 	let dxIzq = $state(false);
+	/* Solo se mueve si deja las columnas 60+ px más parejas, y como mucho 2 veces por Pokémon: al abrir
+	   "Repartos exactos" las alturas cambian y el bloque quedaba saltando de una columna a otra. */
+	let cambios = 0, quien = '';
 	$effect(() => {
 		if (!hD) return;
+		if (quien !== actual) (quien = actual ?? ''), (cambios = 0);
 		const bL = dxIzq ? hL - hD : hL, bR = dxIzq ? hR : hR - hD;
-		const izq = Math.abs(bL + hD - bR) < Math.abs(bL - bR - hD);
-		if (izq !== dxIzq) dxIzq = izq;
+		const dI = Math.abs(bL + hD - bR), dD = Math.abs(bL - bR - hD);
+		const ahora = dxIzq ? dI : dD, otra = dxIzq ? dD : dI;
+		if (otra < ahora - 60 && cambios < 2) (cambios++, (dxIzq = !dxIzq));
 	});
 	const sub = (pw: string) => M.WLAB(pw);
 </script>

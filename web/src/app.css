@@ -743,8 +743,8 @@ h3.h3sub{font-size:var(--fs-base);margin-top:6px}
   .rows:has(>.row:nth-child(13)){display:block;columns:2 26rem;column-gap:var(--sp-8)}
   .rows:has(>.row:nth-child(13))>*{break-inside:avoid;margin-bottom:var(--sp-05)}
   .rows.two .row,.rows:has(>.row:nth-child(13)) .row{padding-block:var(--sp-05)}
-  .rows.two:not(.shift):not(.wrap) .row,.rows:not(.shift):not(.wrap):has(>.row:nth-child(13)) .row{grid-template-columns:32px minmax(7rem,12rem) minmax(0,1fr) auto}
-  .rows.shift:has(>.row:nth-child(13)) .row,.rows.wrap:has(>.row:nth-child(13)) .row{grid-template-columns:32px minmax(10rem,18rem) minmax(0,1fr) auto}
+  .rows.two:not(.shift):not(.wrap) .row:not(.nosp),.rows:not(.shift):not(.wrap):has(>.row:nth-child(13)) .row:not(.nosp){grid-template-columns:32px minmax(7rem,12rem) minmax(0,1fr) auto}
+  .rows.shift:has(>.row:nth-child(13)) .row:not(.nosp),.rows.wrap:has(>.row:nth-child(13)) .row:not(.nosp){grid-template-columns:32px minmax(10rem,18rem) minmax(0,1fr) auto}
   .rows.two .row img,.rows.two .row .ph,.rows:has(>.row:nth-child(13)) .row img,.rows:has(>.row:nth-child(13)) .row .ph{width:32px;height:32px}
   .rows.two .row.nosp,.rows:has(>.row:nth-child(13)) .row.nosp{grid-template-columns:minmax(7rem,13rem) minmax(0,1fr) auto}
 }
