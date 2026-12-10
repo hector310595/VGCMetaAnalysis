@@ -23,9 +23,13 @@ os.makedirs(IMG, exist_ok=True)
 usados = set()
 
 
+version = {}  # data/<reg>/<k>.json -> hash del contenido (la página lo pide con ?v=, así no usa uno viejo del caché)
+
+
 def escribir(p, obj):
     os.makedirs(os.path.dirname(p), exist_ok=True)
     s = json.dumps(obj, ensure_ascii=False, separators=(',', ':'))
+    version[os.path.relpath(p, os.path.join(W, 'static')).replace(os.sep, '/')] = hashlib.sha1(s.encode('utf-8')).hexdigest()[:10]
     if not os.path.exists(p) or open(p, encoding='utf-8').read() != s:
         with open(p, 'w', encoding='utf-8') as f:
             f.write(s)
@@ -79,5 +83,6 @@ suple = next((a for a, de in APARTE.items() if de == actual and a in hay), None)
 portada = actual if actual in hay else suple or [r for r, _ in con_datos if r not in APARTE][-1]
 escribir(os.path.join(W, 'src', 'lib', 'generated', 'regs.json'),
          {'todas': [{'id': r, 'nombre': n, 'datos': any(r == c for c, _ in con_datos)} for r, n in REGS],
-          'portada': portada, 'secciones': ORDEN + ['noticias']})
+          'portada': portada, 'secciones': ORDEN + ['noticias'],
+          'version': {k: v for k, v in sorted(version.items()) if k.startswith('data/')}})
 print('web/static/data:', ', '.join(r for r, _ in con_datos), f'· img: {len(usados)} sprites')

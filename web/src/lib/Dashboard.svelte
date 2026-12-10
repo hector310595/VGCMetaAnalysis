@@ -44,7 +44,8 @@
 
 	onMount(async () => {
 		try {
-			const pedir = (k: string) => fetch(archivo(`data/${reg}/${k}.json`)).then((r) => {
+			/* ?v= cambia con el contenido: Pages guarda los JSON 10 minutos en el navegador */
+			const pedir = (k: string) => fetch(archivo(`data/${reg}/${k}.json`) + '?v=' + ((regs.version as Record<string, string>)[`data/${reg}/${k}.json`] ?? '')).then((r) => {
 				if (!r.ok) throw new Error(k + ': ' + r.status);
 				return r.json();
 			});
