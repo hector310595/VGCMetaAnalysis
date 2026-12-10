@@ -3,7 +3,7 @@
     python3 scripts/sprites.py --reg md          reutiliza los ya guardados (de cualquier regulación) y baja los que falten
     python3 scripts/sprites.py --reg md --todos  guarda también los de otras regulaciones que no se usan (no hace falta)
 
-Los nombres salen de equipos.csv (mons) y sets.csv (forma, pokemon, item). Los que falten se bajan del almacenamiento
+Los nombres salen de equipos.csv (mons), sets.csv y spreads_ref.csv (forma, pokemon, item). Los que falten se bajan del almacenamiento
 que usa circuit.victoryroad.pro (webp, 120 px los Pokémon y 64 px los ítems) y se guardan como data URI.
 El nombre del archivo es el nombre en minúsculas con guiones (Charizard-Mega-Y -> charizard-mega-y.webp).
 """
@@ -40,7 +40,7 @@ def main():
     mons, items = set(), set()
     for e in leer('equipos.csv'):
         mons.update(m.strip() for m in e['mons'].split(' / ') if m.strip())
-    for s in leer('sets.csv'):
+    for s in leer('sets.csv') + leer('spreads_ref.csv'):  # sets y spreads de referencia
         mons.update(x for x in (s['forma'], s['pokemon']) if x)
         if s['item']:
             items.add(s['item'])

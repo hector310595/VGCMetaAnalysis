@@ -86,6 +86,7 @@ Meta temprano de Limitless:
 ```
 python scripts/limitless.py --ver   # lista los torneos de M-D nuevos con 64+ jugadores
 python scripts/limitless.py         # los carga en data/mdl/
+python scripts/spreads_ref.py --reg mdl   # stat points de la planilla de referencia (pokepastes en japonés)
 ```
 
 Todos los scripts de datos aceptan `--reg mc|md|mdl`; por defecto usan `md`.
@@ -97,7 +98,7 @@ web/                 la página (SvelteKit)
 data/<reg>/          datos de cada regulación: CSV y site/*.json (lo que lee la página)
 data/noticias.json   noticias (un objeto por línea; campo reg)
 data/fuentes/        fuentes guardadas de VR, ESM, pokedata y Limitless
-scripts/             pipeline: agregar_torneo, campo, anatomia, familias, sprites, limitless, post_torneo, web_datos, probar
+scripts/             pipeline: agregar_torneo, campo, anatomia, familias, sprites, limitless, spreads_ref, post_torneo, web_datos, probar
 og.png               imagen al compartir el enlace
 ```
 
@@ -108,6 +109,7 @@ og.png               imagen al compartir el enlace
 - **pokedata.ovh:** regionales e internacionales, con campo completo, listas abiertas y emparejamientos.
 - **play.limitlesstcg.com:** torneos online de M-D.
 - **VGCPastes, pokepast.es y X:** stat points.
+- **Planilla de Hibiki (@openvgcengine):** 30 equipos de referencia de M-D con stat points (en M-D · Limitless).
 - **pokemon-zone:** ladder in-game.
 - **liberty-note.com:** Global Challenge II.
 
