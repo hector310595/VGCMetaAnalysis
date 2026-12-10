@@ -74,10 +74,13 @@
 		if (by('VR Challenge').length) P.push(by('VR Challenge').length + ' VR Challenges (' + mes(by('VR Challenge')) + ')');
 		if (by('Grassroots').length) P.push(yJ(by('Grassroots')));
 		if (by('PBL').length) P.push(yJ(by('PBL')));
+		if (by('Limitless').length) P.push(by('Limitless').length + ' torneos online de Limitless con 64 jugadores o más (' + mes(by('Limitless')) + ')');
 		return (
 			'Datos: Top 32 de ' + yJ(P) + '.' +
 			(M.gc2.length ? ' Global Challenge II: Top 150 recopilado por liberty-note.com con los equipos que publicaron los jugadores.' : '') +
-			' Sets leídos de VR Pastes; matchups y conversión del campo completo de los regionales y el LAIC en pokedata.ovh (listas abiertas y emparejamientos, sin stat points); win rate de piezas también con el campo de VR y ESM (circuit.victoryroad.pro, esm.victoryroad.pro). Cada equipo cae en una sola familia por un árbol de reglas (Gengar con Perish Song, Psyspam, lluvia, Torkoal, arena, Charizard según su compañero, y después por mega); stat points de pastes de torneo de las últimas 4 semanas (VGCPastes y equipos de referencia) y de la ladder in-game (pokemon-zone, temporada 7). Sprites: iconos de Pokémon Champions vía PokeAPI. Actualizado al ' +
+			(M.reg === 'mdl'
+				? ' Listas, récords y rondas de play.limitlesstcg.com (sin stat points); va aparte del circuito oficial. Cada equipo cae en una sola familia por un árbol de reglas. Actualizado al '
+				: ' Sets leídos de VR Pastes; matchups y conversión del campo completo de los regionales y el LAIC en pokedata.ovh (listas abiertas y emparejamientos, sin stat points); win rate de piezas también con el campo de VR y ESM (circuit.victoryroad.pro, esm.victoryroad.pro). Cada equipo cae en una sola familia por un árbol de reglas (Gengar con Perish Song, Psyspam, lluvia, Torkoal, arena, Charizard según su compañero, y después por mega); stat points de pastes de torneo de las últimas 4 semanas (VGCPastes y equipos de referencia) y de la ladder in-game (pokemon-zone, temporada 7). Sprites: iconos de Pokémon Champions vía PokeAPI. Actualizado al ') +
 			fmtDate(M.REF) + ' de ' + M.REF.slice(0, 4) + '.'
 		);
 	})();

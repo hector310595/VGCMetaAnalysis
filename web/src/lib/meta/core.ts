@@ -34,7 +34,8 @@ export function crearMeta(D: DatosCrudos, reg: string, periodo: Periodo) {
 	const REF = E0.reduce((m, r) => (r.date > m ? r.date : m), '');
 	const INI = E0.reduce((m, r) => (!m || r.date < m ? r.date : m), '');
 	const WKS0 = [...new Set(E0.map((r) => weekKey(r.date)))].sort();
-	const mitad = WKS0[Math.floor(WKS0.length / 2)] || INI;
+	/** lunes de la semana del medio (los torneos de Limitless caen cualquier día) */
+	const mitad = WKS0.length ? daysBack(6, WKS0[Math.floor(WKS0.length / 2)]) : INI;
 	/** corte medio: periodo "desde…" (en M-C, fijo) */
 	const MID = reg === 'mc' ? '2026-10-01' : mitad;
 	/** primera semana de "reciente" (las 2 últimas) */
@@ -395,9 +396,11 @@ export function crearMeta(D: DatosCrudos, reg: string, periodo: Periodo) {
 		(c === W2 ? 'últimas 2 semanas' : c === SPCUT ? 'últimas 4 semanas' : 'desde el ' + fmtDate(INI)) +
 		((c !== W2 && c !== SPCUT) || SPREF >= REF ? '' : ' hasta el ' + fmtDate(SPREF));
 	const ladder = (D.ladder || []) as Ladder[];
+	/** de dónde sale el campo completo (cruces, conversión, opciones) */
+	const CAMPO = reg === 'mdl' ? 'los torneos de Limitless' : 'los regionales y el LAIC';
 
 	return {
-		reg, periodo, REF, INI, MID, RECW, PCUT, WKS0, WEEKS, SPREF, SPCUT, SPW, SPd, formName, ff, torneosCampo, ladder, mx, CORTE_ANAT, W2, WLAB,
+		reg, CAMPO, periodo, REF, INI, MID, RECW, PCUT, WKS0, WEEKS, SPREF, SPCUT, SPW, SPd, formName, ff, torneosCampo, ladder, mx, CORTE_ANAT, W2, WLAB,
 		E0, E, S0, S, WR, SPd0, AQ, AQA, anatomia, CORE,
 		sprite, itemSprite, megaLabel, cmpRes, formOf, isRec, FORM, WR0,
 		uso, megas, indice, rank, FORM_A, semana, tend, ARQW, campeones,

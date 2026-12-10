@@ -1,5 +1,5 @@
 <script lang="ts">
-	import '../../../src/app.css';
+	import '../app.css';
 	import Dashboard from '#lib/Dashboard.svelte';
 	import regs from '#lib/generated/regs.json';
 	import { page } from '$app/state';

@@ -5,10 +5,11 @@
     python3 scripts/post_torneo.py --esm esm27-q1 --evento "ESM Madrid Q1" --fecha 2027-01-17
                                                                      ESM: solo entra al campo de la anatomía
     --reg mc|md   regulación (por defecto md) · --sin-prueba   no corre probar.py
+    --sin-limitless   no busca torneos nuevos de Limitless (en M-D se buscan siempre)
     Cualquier otra opción (--pastes, --no-bajar, --sin-sets, --refrescar, --tier…) pasa a agregar_torneo.py.
 
 Pasos: agregar_torneo.py (registra el torneo en data/<reg>/torneos.json) → campo.py (si es de pokedata)
-→ anatomia.py → sprites.py → armar la página (web/: npm run build, que corre web_datos.py) → probar.py.
+→ anatomia.py → sprites.py → limitless.py (solo M-D) → armar la página (web/: npm run build, que corre web_datos.py) → probar.py.
 Se detiene en el primer paso que falle.
 """
 import os, shutil, subprocess, sys
@@ -40,6 +41,9 @@ def main():
     sin_prueba = '--sin-prueba' in sys.argv
     if sin_prueba:
         sys.argv.remove('--sin-prueba')
+    sin_lim = '--sin-limitless' in sys.argv
+    if sin_lim:
+        sys.argv.remove('--sin-limitless')
     esm = opcion('--esm')
     args = sys.argv[1:]
     if esm:
@@ -55,6 +59,8 @@ def main():
             correr('campo (matchups y opciones)', [S('campo.py'), *reg])
     correr('anatomía', [S('anatomia.py'), *reg])
     correr('sprites', [S('sprites.py'), *reg, *(['--todos'] if REG == 'mc' else [])])
+    if REG == 'md' and not sin_lim:
+        correr('Limitless (meta temprano)', [S('limitless.py')])
     npm = shutil.which('npm') or sys.exit('falta npm (Node.js)')
     correr('página (web/)', [], cmd=[npm, 'run', 'build'], cwd=os.path.join(R, 'web'))
     if not sin_prueba:

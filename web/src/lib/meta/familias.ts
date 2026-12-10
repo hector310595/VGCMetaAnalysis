@@ -21,7 +21,14 @@ export const FAMINFO: Record<string, FamInfo> = {
 	Sand: { face: 'Tyranitar-Mega', tag: 'Arena' },
 	'Scovillain Froslass': { face: 'Scovillain-Mega', tag: '' },
 	'Froslass Balance': { face: 'Froslass-Mega', tag: '' },
-	'Glimmora HO': { face: 'Glimmora-Mega', tag: '' }
+	'Glimmora HO': { face: 'Glimmora-Mega', tag: '' },
+	/* M-D (provisorio) */
+	'Froslass Heatran': { face: 'Froslass-Mega', tag: '' },
+	'Zard Whimsicott': { face: 'Charizard-Mega-Y', tag: 'Sol' },
+	'Mega Heatran': { face: 'Heatran-Mega', tag: '' },
+	'Dondozo Tatsugiri': { face: 'Tatsugiri-Mega', tag: '' },
+	'Mega Staraptor': { face: 'Staraptor-Mega', tag: '' },
+	'Mega Salamence': { face: 'Salamence-Mega', tag: '' }
 };
 
 const PREF = /^(Sol y lluvia|Sol|Lluvia|Arena|Trick Room) · /;

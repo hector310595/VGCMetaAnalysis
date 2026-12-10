@@ -15,7 +15,5 @@ export default defineConfig({
 			adapter: adapter({ pages: 'build', assets: 'build', strict: true }),
 			paths: { base }
 		})
-	],
-	// la app vieja (src/app.js, src/app.css, src/template.html) vive fuera de web/ mientras dura la migración
-	server: { fs: { allow: ['..'] } }
+	]
 });

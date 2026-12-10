@@ -257,9 +257,9 @@
 				{/each}
 			{/each}
 		</div>
-		<details class="how"><summary>¿Cómo leerlo?</summary><p class="note">Win rate con la opción frente a sin ella (regionales y LAIC). Gris: puede ser azar. <button class="qm"
+		<details class="how"><summary>¿Cómo leerlo?</summary><p class="note">Win rate con la opción frente a sin ella (campo completo de {M.CAMPO}). Gris: puede ser azar. <button class="qm"
 					type="button" aria-label="Más detalle" aria-expanded="false">?</button></p><p class="note qmx" hidden>Win rate de quienes llevan la opción frente a quienes no, en
-				los regionales y el LAIC. Gris: puede ser azar. También refleja qué tipo de jugador la elige.</p></details>
+				{M.CAMPO}. Gris: puede ser azar. También refleja qué tipo de jugador la elige.</p></details>
 	</Tarjeta>
 {/if}
 

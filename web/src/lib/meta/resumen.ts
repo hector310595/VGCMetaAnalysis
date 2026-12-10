@@ -10,8 +10,9 @@ export const NIVEL = {
 export function resumen(M: Meta) {
 	const fams = M.rank.filter((r) => !r.otros);
 
-	/* familia que más sube y más baja: últimas 2 semanas vs. el promedio de antes (entre las 12 primeras) */
-	const mov = fams
+	/* familia que más sube y más baja: últimas 2 semanas vs. el promedio de antes (entre las 12 primeras).
+	   Con menos de 3 semanas no hay "antes": no se muestra. */
+	const mov = (M.WEEKS.length < 3 ? [] : fams)
 		.slice(0, 12)
 		.map((r) => {
 			const v = M.ARQW(r.arquetipo), n = v.length;

@@ -3,7 +3,6 @@
     python3 scripts/probar.py              levanta vite preview y prueba la portada y cada regulación con datos
     python3 scripts/probar.py --fotos      además guarda capturas en .prueba/
     python3 scripts/probar.py http://localhost:4173/ http://localhost:4173/mc/   esas URL (servidor ya levantado)
-    python3 scripts/probar.py mc.html      la página vieja (mientras exista)
 
 Revisa:
   - que no haya pageerror ni errores de consola
@@ -100,7 +99,7 @@ def servidor():
 
 if __name__ == '__main__':
     urls = [a for a in sys.argv[1:] if a.startswith('http')]
-    pags = urls or [a for a in sys.argv[1:] if a.endswith('.html')]
+    pags = urls
     proc = None
     if not pags:
         proc, base = servidor()
@@ -110,12 +109,8 @@ if __name__ == '__main__':
     try:
       with sync_playwright() as pw:
         for pag in pags:
-            if pag.startswith('http'):
-                URL = pag
-                print(pag)
-            else:
-                URL = (R / pag).as_uri()
-                print(f'{pag}: {os.path.getsize(R / pag) // 1024} KB')
+            URL = pag
+            print(pag)
             ok = probar(pw, 'escritorio', {'width': 1280, 'height': 900}, False) and ok
             ok = probar(pw, 'celular', {'width': 390, 'height': 844}, True) and ok
     finally:

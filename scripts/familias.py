@@ -1,4 +1,4 @@
-"""Árbol de familias por regulación (M-C completo; M-D vacío por ahora): cada equipo cae en una sola familia (gana la primera regla que cumple).
+"""Árbol de familias por regulación (M-C completo; M-D provisorio, armado con Limitless): cada equipo cae en una sola familia (gana la primera regla que cumple).
 
 Uso como módulo:
     from familias import familia
@@ -81,14 +81,36 @@ def familia_mc(mons, sets=None):
     return OTROS
 
 
+ORDEN_MD = ['Froslass Heatran', 'Y-Chu Balance', 'Zard Whimsicott', 'Floette Balance', 'Mega Heatran', 'Rain',
+            'Dondozo Tatsugiri', 'Mega Staraptor', 'Mega Salamence']
+
+
 def familia_md(mons, sets=None):
-    """M-D todavía sin árbol: se define después de 2–3 torneos. Todo cae en Otros."""
+    """Árbol provisorio de M-D (9 dic 2026), armado con el campo de 16 torneos de Limitless (1,760 equipos).
+    Se revisa con los primeros torneos del circuito. Las megas se miran antes que los Pokémon sueltos."""
+    megas = {m for m in mons if '-Mega' in m}
+    b = {base(m) for m in mons}
+    # 1. Dondozo + Tatsugiri (Commander)
+    if 'Dondozo' in b and any(x.startswith('Tatsugiri') for x in b):  # cualquier forma
+        return 'Dondozo Tatsugiri'
+    # 2. Lluvia
+    if b & {'Pelipper', 'Politoed'}:
+        return 'Rain'
+    # 3. Charizard Y con Whimsicott
+    if 'Charizard-Mega-Y' in megas and 'Whimsicott' in b:
+        return 'Zard Whimsicott'
+    # 4–9. Por mega (Froslass antes que Raichu: comparten 11% de los equipos)
+    for mega, fam in (('Froslass-Mega', 'Froslass Heatran'), ('Raichu-Mega-Y', 'Y-Chu Balance'),
+                      ('Floette-Mega', 'Floette Balance'), ('Heatran-Mega', 'Mega Heatran'),
+                      ('Staraptor-Mega', 'Mega Staraptor'), ('Salamence-Mega', 'Mega Salamence')):
+        if mega in megas:
+            return fam
     return OTROS
 
 
 # árbol y orden de la regulación activa (--reg)
-familia = familia_mc if REG == 'mc' else familia_md
-ORDEN = ORDEN_MC if REG == 'mc' else []
+familia = familia_mc if REG == 'mc' else familia_md  # mdl (Limitless) usa el árbol de M-D
+ORDEN = ORDEN_MC if REG == 'mc' else ORDEN_MD
 
 
 def sets_por_equipo(rows):

@@ -51,7 +51,7 @@
 	<details class="how">
 		<summary>¿Cómo se calcula el índice?</summary>
 		<p class="note">Índice: puntos por puesto × tamaño del torneo × recencia (hasta el <span id="ref-date">{fmtDate(M.REF)}</span>). <button class="qm" type="button" aria-label="Más detalle" aria-expanded="false">?</button></p>
-		<p class="note qmx" hidden>Cada equipo suma puntos por puesto (1.º 100 · 2.º 75 · 3–4 55 · 5–8 40 · 9–16 22 · 17–32 10), multiplicados por el tamaño del torneo (√(jugadores / 256): un regional de ~1,000 pesa ×2, un VR de ~250 ×1) y por la recencia (vale la mitad cada 3 semanas antes de la última fecha). El índice de la familia es la suma de sus equipos. <b>Núcleo</b>: Pokémon presentes en el 75% o más de sus equipos. Big 6, Y-Chu Balance, Delphox Balance, Sun Rain y Gengar Perish son nombres de la comunidad; el resto son descriptivos.</p>
+		<p class="note qmx" hidden>Cada equipo suma puntos por puesto (1.º 100 · 2.º 75 · 3–4 55 · 5–8 40 · 9–16 22 · 17–32 10), multiplicados por el tamaño del torneo (√(jugadores / 256): un regional de ~1,000 pesa ×2, un VR de ~250 ×1) y por la recencia (vale la mitad cada 3 semanas antes de la última fecha). El índice de la familia es la suma de sus equipos. <b>Núcleo</b>: Pokémon presentes en el 75% o más de sus equipos.{M.reg === 'mc' ? ' Big 6, Y-Chu Balance, Delphox Balance, Sun Rain y Gengar Perish son nombres de la comunidad; el resto son descriptivos.' : ' Árbol provisorio de M-D, armado con los torneos de Limitless; se revisa con los primeros torneos del circuito.'}</p>
 	</details>
 	<p class="note glow-key"><span><i style="background:var(--core)"></i>Brillo dorado: núcleo de la familia (va en casi todos sus equipos)</span><span><i style="background:var(--accent)"></i>Brillo azul: mega</span></p>
 	<div class="arqs" id="g-arq">
@@ -67,7 +67,7 @@
 				<Equipo mons={r.bestMons} core={M.CORE[r.arquetipo]} tid={r.bestId} />
 				<div class="meta">
 					<span>índice <b>{f0(r.indice)}</b></span><span><b>{r.equipos}</b> eq.</span><span><b>{r.top8}</b> Top 8</span><span><b>{r.titulos}</b> {r.titulos === 1 ? 'título' : 'títulos'}</span>
-					{#if cv}<span title="En los regionales con campo completo: {cv.t32} de {cv.field} equipos llegaron al Top 32, frente a la media de las familias" class={cv.field < 40 ? 'lowss' : undefined}
+					{#if cv}<span title="En {M.CAMPO}, con campo completo: {cv.t32} de {cv.field} equipos llegaron al Top 32, frente a la media de las familias" class={cv.field < 40 ? 'lowss' : undefined}
 							>Top 32 <b class={cv.rel >= 1.25 ? 'pos' : cv.rel <= 0.8 ? 'neg' : ''}>{veces(cv.rel)}</b></span>{/if}
 				</div>
 				<div class="sprow">

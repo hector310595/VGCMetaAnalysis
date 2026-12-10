@@ -89,8 +89,9 @@
 {#snippet cFam(r: MxS)}<Fam a={r.a} />{/snippet}
 {#snippet cConv(r: MxS)}{#if r.conv == null}—{:else}<span title="{CONV[r.a].t32} de {CONV[r.a].field} equipos en el Top 32 (se esperaban {CONV[r.a].e32.toFixed(1)} por tamaño)">{veces(r.conv)}</span>{/if}{/snippet}
 
+{#if MX.m?.length}
 <Tarjeta titulo="Mapa del meta: ¿gana partidas o llega lejos?" pestana="matchups">
-	{#if MX.mn}<p class="note" id="mx-src">{MX.mn.partidas.toLocaleString('es')} partidas de los {nT} regionales y el LAIC con campo completo. Cada equipo cuenta en una sola familia.</p>{/if}
+	{#if MX.mn}<p class="note" id="mx-src">{MX.mn.partidas.toLocaleString('es')} partidas {M.reg === 'mdl' ? 'de los ' + MX.mn.torneos + ' torneos de Limitless' : 'de los ' + nT + ' regionales y el LAIC con campo completo'}. Cada equipo cuenta en una sola familia.</p>{/if}
 	<p class="note">Horizontal: gana sobre lo esperado. Vertical: llega al Top 32. Toca una familia para ver sus cruces.</p>
 	<MxMapa filas={MXS} conv={CONV} {elegir} />
 </Tarjeta>
@@ -116,11 +117,11 @@
 		{ k: 'wr', t: 'Win rate', n: true, f: (r) => pct(r.wr), cls: low },
 		{ k: 'adj', t: 'Vs esperado', n: true, f: (r) => sppMx(r.adj), cls: (r) => [r.adj > 0.02 ? 'pos' : r.adj < -0.02 ? 'neg' : '', low(r)].filter(Boolean).join(' ') },
 		{ k: 'conv', t: 'Llega al Top 32', n: true, celda: cConv,
-			ayuda: 'Cuántas veces llega al Top 32 de los regionales frente a la media de las familias, ya descontado el tamaño de cada torneo',
+			ayuda: 'Cuántas veces llega al Top 32 de ' + M.CAMPO + ' frente a la media de las familias, ya descontado el tamaño de cada torneo',
 			cls: (r) => r.conv == null ? 'muted' : [r.conv >= 1.25 ? 'pos' : r.conv <= 0.8 ? 'neg' : '', CONV[r.a].field < 40 ? 'lowss' : ''].filter(Boolean).join(' ') }
 	] satisfies Col<MxS>[]} />
 	<p class="note">"Llega al Top 32": cuántos de sus equipos entraron frente a lo esperado (1,0× = la media). <button class="qm" type="button" aria-label="Más detalle" aria-expanded="false">?</button></p>
-	<p class="note qmx" hidden>"Llega al Top 32": en los regionales y el LAIC con campo completo, cuántos equipos de la familia entraron al Top 32 frente a lo esperado por el tamaño de cada torneo, comparado con la media de las familias (1,0× = la media). Separa ganar partidas de llegar lejos.</p>
+	<p class="note qmx" hidden>"Llega al Top 32": en {M.CAMPO}, con campo completo, cuántos equipos de la familia entraron al Top 32 frente a lo esperado por el tamaño de cada torneo, comparado con la media de las familias (1,0× = la media). Separa ganar partidas de llegar lejos.</p>
 </Tarjeta>
 
 <Tarjeta titulo="Quién le gana a quién" pestana="matchups" id="mx-card">
@@ -158,3 +159,6 @@
 		</table>
 	</div>
 </Tarjeta>
+{:else}
+	<Tarjeta titulo="Matchups" pestana="matchups"><p class="note">Los cruces salen del campo completo de los regionales e internacionales (pokedata). Esta vista todavía no tiene ninguno.</p></Tarjeta>
+{/if}

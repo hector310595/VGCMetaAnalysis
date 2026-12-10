@@ -1,4 +1,6 @@
-"""Regulación activa de los scripts: `--reg mc|md` (por defecto md, la actual).
+"""Regulación activa de los scripts: `--reg mc|md|mdl` (por defecto md, la actual).
+
+    mdl = M-D · Limitless: torneos online grandes de play.limitlesstcg.com, aparte del circuito oficial.
 
     data/<reg>/          CSV y data/<reg>/site/*.json de esa regulación
     data/fuentes/        fuentes guardadas (compartidas entre regulaciones)
@@ -14,7 +16,7 @@ if '--reg' in sys.argv:
     i = sys.argv.index('--reg')
     REG = sys.argv[i + 1].lower().replace('-', '')
     del sys.argv[i:i + 2]
-assert REG in ('mc', 'md'), f'regulación desconocida: {REG}'
+assert REG in ('mc', 'md', 'mdl'), f'regulación desconocida: {REG}'
 
 
 def D(*p):
@@ -32,7 +34,7 @@ def leer_torneos():
     import json
     p = D('torneos.json')
     if not os.path.exists(p):
-        return {'pokedata': [], 'vr': [], 'esm': []}
+        return {'pokedata': [], 'vr': [], 'esm': [], 'limitless': []}
     return json.load(open(p, encoding='utf-8'))
 
 
@@ -50,7 +52,7 @@ def registrar_torneo(tipo, nombre, clave, fecha):
 def guardar_torneos(T):
     import json
     lineas = []
-    for k in ('pokedata', 'vr', 'esm'):
+    for k in ('pokedata', 'vr', 'esm', 'limitless'):
         filas = ',\n'.join('  ' + json.dumps(x, ensure_ascii=False) for x in T.get(k, []))
         lineas.append(f' "{k}": [\n{filas}\n ]' if filas else f' "{k}": []')
     with open(D('torneos.json'), 'w', encoding='utf-8') as f:

@@ -1,8 +1,9 @@
-"""Agrega (o actualiza) un VR Challenge desde circuit.victoryroad.pro.
+"""Agrega (o actualiza) un VR Challenge desde circuit.victoryroad.pro (o un torneo de pokedata o Limitless).
 
     python3 scripts/agregar_torneo.py vr-nov26-2
     python3 scripts/agregar_torneo.py vr-nov26-2 --pastes carpeta/   # suma pastes en texto (<código>.txt)
     python3 scripts/agregar_torneo.py vr-nov26-2 --sin-sets          # sigue aunque falten pastes
+    python3 scripts/agregar_torneo.py --limitless <id> --reg mdl     # torneo de play.limitlesstcg.com (ver limitless.py)
 
 Qué hace:
   1. Baja la página del torneo y guarda el JSON embebido ({ids, j, h}) en data/fuentes/<slug>.json.
@@ -290,6 +291,108 @@ def desde_pokedata(a):
     return meta, top, campo, None
 
 
+# ---------- Limitless (play.limitlesstcg.com) ----------
+LIM = 'https://play.limitlesstcg.com/api/tournaments/'
+
+
+def bajar_lim(url):
+    """Limitless corta con 429 si se piden muchas cosas seguidas: reintenta esperando."""
+    import time, urllib.error
+    for espera in (5, 15, 30, 60, 0):
+        try:
+            return json.loads(bajar(url))
+        except urllib.error.HTTPError as e:
+            if e.code != 429 or not espera:
+                raise
+            time.sleep(espera)
+
+
+def cargar_limitless(tid, refrescar=False):
+    """Detalles, standings (con listas) y rondas, guardados en data/fuentes/limitless-<id>.json."""
+    pf = D('fuentes', f'limitless-{tid}.json')
+    if os.path.exists(pf) and not refrescar:
+        return json.load(open(pf, encoding='utf-8'))
+    F = {'torneo': bajar_lim(LIM + tid + '/details'),
+         'jugadores': bajar_lim(LIM + tid + '/standings'),
+         'rondas': bajar_lim(LIM + tid + '/pairings')}
+    for p in F['jugadores']:
+        p.pop('deck', None)
+    guardar_fuente(pf, F)
+    return F
+
+
+def corto_lim(nombre):
+    """'🏆 METAVGC ARENA #6 | REG M-D | $10 🏆' -> 'MetaVGC Arena #6'; 'REG. M-D|👑CROWN FIGHT Bo3 TOUR #93👑' -> 'Crown Fight Bo3 Tour #93'.
+    Si sale feo, se pasa --evento."""
+    def limpio(x):
+        x = re.sub(r'\[[^\]]*\]|\([^)]*\)', ' ', x)
+        x = re.sub(r"[^\w#&'. -]", ' ', x)
+        x = re.sub(r'\b(Reg(ulation)?\.?\s*)?M-?[A-Z]\b|\bVGC\b|\bPok[eé]mon\b|^\s*The\b', ' ', x, flags=re.I)
+        x = ' '.join(x.split()).strip(' -.')
+        m = re.match(r'(.*?#\s*\d+)', x)
+        return m.group(1) if m else x
+    partes = [limpio(x) for x in re.split(r'[|!$€❗]', re.sub(r'\[[^\]]*\]|\([^)]*\)', ' ', nombre))]
+    s = next((x for x in partes if sum(c.isalpha() for c in x) >= 3), nombre)
+    if '#' not in s and (n := re.search(r'#\s*\d+|\bEp\.? ?\d+', nombre)) and n.group(0) not in s:
+        s += ' ' + n.group(0)
+    return ' '.join(w if any(c.islower() for c in w) or w.startswith('#') else w.capitalize()
+                    for w in s.split()).replace('Metavgc', 'MetaVGC')
+
+
+def mons_lim(dl, habilidades=frozenset()):
+    """Lista de Limitless -> [{forma, item, mega, set}]; el id ya viene como forma ('arcanine-hisui')."""
+    out = []
+    for m in dl or []:
+        forma, item = titulo(m['id']), ' '.join(w[:1].upper() + w[1:] for w in (m.get('item') or '').split())
+        if item in habilidades:
+            item = ''  # habilidad escrita como ítem
+        out.append({'forma': forma, 'item': item, 'mega': mega_de(forma, item),
+                    'set': {'ability': m.get('ability') or '', 'nature': m.get('nature') or '',
+                            'moves': [x for x in (m.get('attacks') or []) if x]}})
+    return out
+
+
+def desde_limitless(a):
+    F = cargar_limitless(a.limitless, a.refrescar)
+    T, P = F['torneo'], F['jugadores']
+    # puesto: el de Limitless; los que abandonaron sin puesto van al final por récord
+    P = sorted(P, key=lambda p: (p.get('placing') or 10**6, -(p['record']['wins']), p['record']['losses']))
+    puesto = {p['player']: (p.get('placing') or k + 1) for k, p in enumerate(P)}
+    ev = a.evento or corto_lim(T['name'])
+    if any(x[0] == ev and x[1] != a.limitless for x in leer_torneos().get('limitless', [])):
+        ev = f"{ev} ({T['date'][8:10]}/{T['date'][5:7]})"  # otro torneo con el mismo nombre corto
+    meta = {'evento': ev, 'nombre': T['name'].strip(), 'tier': a.tier or 'Limitless',
+            'dia': T['date'][:10], 'att': len(P)}
+    hab = set()  # habilidades vistas en todos los torneos de Limitless guardados
+    for fn in [f for f in os.listdir(D('fuentes')) if f.startswith('limitless-')]:
+        G = F if fn == f'limitless-{a.limitless}.json' else json.load(open(D('fuentes', fn), encoding='utf-8'))
+        hab |= {(m.get('ability') or '').strip() for p in G['jugadores'] for m in (p.get('decklist') or [])}
+    hab.discard('')
+    mons = {p['player']: mons_lim(p.get('decklist'), hab) for p in P}
+    top = [{'place': puesto[p['player']], 'name': p['name'], 'con_sets': bool(mons[p['player']]),
+            'paste': f'https://play.limitlesstcg.com/tournament/{a.limitless}/player/{p["player"]}/teamlist',
+            'mons': mons[p['player']]} for p in P[:a.top]]
+    campo = [({pokemon(m['forma']) for m in mons[p['player']]}, p['record']['wins'], p['record']['losses'])
+             for p in P if mons[p['player']]]
+    eqt = lambda u: ' / '.join(m['forma'] + (' @ ' + m['item'] if m['mega'] else '') for m in mons[u])
+    pt = []
+    for r in F['rondas']:
+        u1, u2 = r.get('player1'), r.get('player2')
+        if not u1 or not u2 or r.get('winner') in (None, -1, 0) or not mons.get(u1) or not mons.get(u2):
+            continue
+        a_, b_ = (u1, u2) if puesto[u1] <= puesto[u2] else (u2, u1)
+        g = [x.get('winner') for x in (r.get('games') or {}).values()]
+        pt.append({'evento': meta['nombre'], 'puesto_a': str(puesto[a_]), 'equipo_a': eqt(a_),
+                   'puesto_b': str(puesto[b_]), 'equipo_b': eqt(b_),
+                   'juegos_a': str(g.count(a_) or int(r['winner'] == a_)), 'juegos_b': str(g.count(b_) or int(r['winner'] == b_)),
+                   'top_cut': 'sí' if r.get('phase', 1) > 1 else 'no'})
+    pt.sort(key=lambda r: (int(r['puesto_a']), int(r['puesto_b'])))
+    sin = sum(not mons[p['player']] for p in P)
+    if sin:
+        print(f'  {sin} jugadores sin lista')
+    return meta, top, campo, pt
+
+
 # ---------- VR ----------
 def desde_vr(a):
     pf, F = cargar_fuente(a.slug, a.refrescar)
@@ -412,6 +515,7 @@ def main():
     ap.add_argument('slug', nargs='?', help='slug del VR en circuit.victoryroad.pro')
     ap.add_argument('--pokedata', help='id de pokedata (regional o internacional), p. ej. 1000088')
     ap.add_argument('--evento', help='nombre corto del evento (obligatorio con --pokedata), p. ej. LAIC')
+    ap.add_argument('--limitless', help='id de un torneo de play.limitlesstcg.com (va a --reg mdl)')
     ap.add_argument('--tier', help='Internacional / Regional / VR Challenge (se deduce si se omite)')
     ap.add_argument('--top', type=int, default=32)
     ap.add_argument('--pastes', help='VR sin red: carpeta con <código>.txt o archivo con secciones "=== <código>"')
@@ -421,12 +525,14 @@ def main():
     ap.add_argument('--comparar', action='store_true', help='solo comparar con lo guardado, sin escribir')
     ap.add_argument('--anio', type=int, default=2026)
     a = ap.parse_args()
-    if bool(a.slug) == bool(a.pokedata):
-        ap.error('usa un slug de VR o --pokedata <id>')
+    if (bool(a.slug) + bool(a.pokedata) + bool(a.limitless)) != 1:
+        ap.error('usa un slug de VR, --pokedata <id> o --limitless <id>')
+    if a.limitless and REG != 'mdl':
+        ap.error('los torneos de Limitless van aparte: agrega --reg mdl')
     if a.pokedata and not a.evento:
         ap.error('--pokedata necesita --evento')
 
-    meta, top, campo, pt = desde_pokedata(a) if a.pokedata else desde_vr(a)
+    meta, top, campo, pt = desde_pokedata(a) if a.pokedata else desde_limitless(a) if a.limitless else desde_vr(a)
     evento, nombre = meta['evento'], meta['nombre']
     print(f'{nombre} → "{evento}" ({meta["tier"]}), {meta["dia"]}, {meta["att"]} jugadores, Top {len(top)}')
     _, AL = leer(D('jugadores_alias.csv'))
@@ -442,7 +548,8 @@ def main():
         escribir(D(fn), cols, rows)
         return rows
 
-    if registrar_torneo('pokedata' if a.pokedata else 'vr', evento, int(a.pokedata) if a.pokedata else a.slug, meta['dia']):
+    tipo, clave_t = ('pokedata', int(a.pokedata)) if a.pokedata else ('limitless', a.limitless) if a.limitless else ('vr', a.slug)
+    if registrar_torneo(tipo, evento, clave_t, meta['dia']):
         print(f'registrado en data/{REG}/torneos.json')
     E = reemplazar('equipos.csv', eq, 'event', evento)
     S = reemplazar('sets.csv', st, 'event', evento)

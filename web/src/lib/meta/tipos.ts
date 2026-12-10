@@ -207,7 +207,7 @@ export interface Ladder {
 export type Cruce = [string, string, number, number, number, number, number];
 /** Familias de un torneo: [inscritos, Top 32, Top 8, ganadas, partidas, esperadas] */
 export type FamTorneo = [number, number, number, number, number, number];
-/** matchups.json: campo completo de los regionales e internacionales (pokedata). */
+/** matchups.json: campo completo de los regionales e internacionales (pokedata) o de los torneos de Limitless (mdl). */
 export interface Matchups {
 	m: Cruce[];
 	m2?: Cruce[];

@@ -56,4 +56,6 @@
 			{/each}
 		</div>
 	</Tarjeta>
+{:else}
+	<Tarjeta titulo="Global Challenge" pestana="tend-gc"><p class="note">Esta vista no tiene datos del Global Challenge.</p></Tarjeta>
 {/if}

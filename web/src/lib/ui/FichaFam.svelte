@@ -55,7 +55,7 @@
 			<div><span>Vs esperado</span><b class={(me.adj > 0.02 ? 'pos' : me.adj < -0.02 ? 'neg' : '') + low(me.n)}>{(me.adj > 0 ? '+' : '') + (me.adj * 100).toFixed(1) + ' pts'}</b></div>
 		{/if}
 		{#if cv}
-			<div title="{cv.t32} de {cv.field} equipos en el Top 32 de los regionales (media de las familias = 1,0×)"><span>Llega al Top 32</span><b
+			<div title="{cv.t32} de {cv.field} equipos en el Top 32 de {M.CAMPO} (media de las familias = 1,0×)"><span>Llega al Top 32</span><b
 					class={(cv.rel >= 1.25 ? 'pos' : cv.rel <= 0.8 ? 'neg' : '') + (cv.field < 40 ? ' lowss' : '')}>{cv.rel.toFixed(1).replace('.', ',') + '×'}</b></div>
 		{/if}
 	</div>

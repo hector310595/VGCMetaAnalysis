@@ -4,7 +4,7 @@
   data/noticias.json      →  web/static/data/<reg>/noticias.json   (las de esa regulación)
   sprites.json            →  web/static/img/<hash>.webp|png         (nombre por contenido, compartidos entre regulaciones)
                           →  web/static/data/<reg>/sprites.json     (mapa nombre → archivo)
-  web/src/lib/generated/regs.json                                    (regulaciones con datos, la última es la portada)
+  web/src/lib/generated/regs.json                                    (regulaciones con datos y cuál es la portada)
 
 Las secciones que una regulación todavía no tiene (spreads, ladder, GC…) salen como tabla vacía con las columnas de M-C.
 
@@ -14,7 +14,8 @@ import base64, hashlib, json, os
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 W = os.path.join(R, 'web')
-REGS = [('mc', 'M-C'), ('md', 'M-D')]
+REGS = [('mc', 'M-C'), ('md', 'M-D'), ('mdl', 'M-D · Limitless')]
+APARTE = {'mdl': 'md'}  # vista aparte → regulación del circuito que suple mientras esta no tenga torneos
 ORDEN = json.load(open(os.path.join(R, 'data/mc/site/_orden.json'), encoding='utf-8'))
 NOTICIAS = json.load(open(os.path.join(R, 'data/noticias.json'), encoding='utf-8'))
 IMG = os.path.join(W, 'static', 'img')
@@ -37,6 +38,8 @@ def cargar(reg, k):
     m = json.load(open(os.path.join(R, f'data/mc/site/{k}.json'), encoding='utf-8'))
     if isinstance(m, dict) and '_c' in m:
         return {'_c': m['_c'], '_r': []}
+    if k == 'matchups':  # sus claves son la estructura (m, cnt, conv…): se dejan vacías
+        return {c: type(v)() for c, v in m.items()}
     return type(m)()
 
 
@@ -68,7 +71,13 @@ for reg, _ in con_datos:
 for f in os.listdir(IMG):
     if f not in usados:
         os.remove(os.path.join(IMG, f))
+# portada: la regulación más nueva del circuito con datos; si la actual (la última de REGS que no va aparte)
+# todavía no tiene torneos, su vista aparte (Limitless) la suple hasta el primero
+hay = {r for r, _ in con_datos}
+actual = [r for r, _ in REGS if r not in APARTE][-1]
+suple = next((a for a, de in APARTE.items() if de == actual and a in hay), None)
+portada = actual if actual in hay else suple or [r for r, _ in con_datos if r not in APARTE][-1]
 escribir(os.path.join(W, 'src', 'lib', 'generated', 'regs.json'),
          {'todas': [{'id': r, 'nombre': n, 'datos': any(r == c for c, _ in con_datos)} for r, n in REGS],
-          'portada': con_datos[-1][0], 'secciones': ORDEN + ['noticias']})
+          'portada': portada, 'secciones': ORDEN + ['noticias']})
 print('web/static/data:', ', '.join(r for r, _ in con_datos), f'· img: {len(usados)} sprites')

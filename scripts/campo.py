@@ -1,4 +1,4 @@
-"""Campo completo de los torneos de pokedata: familias, cruces, conversión y brackets.
+"""Campo completo de los torneos de pokedata (y de Limitless en `--reg mdl`): familias, cruces, conversión y brackets.
 
     python3 scripts/campo.py              escribe data/site/matchups.json, data/site/ff.json y los CSV del campo
                                           (matchups_familias, familias_por_torneo, corte_final, opciones_campo_regionales)
@@ -18,7 +18,7 @@ Modelo (CLAUDE.md):
   - homónimos (mismo nombre y país) quedan fuera: no se puede saber qué lista es de cada uno
   - br: solo desde octavos (ronda 0)
 """
-import collections, csv, json, math, os, sys
+import collections, csv, json, math, os, re, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import agregar_torneo as A  # noqa: E402
@@ -31,6 +31,7 @@ _T = A.leer_torneos()
 TORNEOS = {n: i for n, i, _ in _T['pokedata']}
 VR = {n: s for n, s, _ in _T['vr']}
 ESM = {n: (s, d) for n, s, d in _T['esm']}
+LIM = {n: i for n, i, _ in _T.get('limitless', [])}
 
 
 def cargar_esm(slug_t, refrescar=False):
@@ -94,6 +95,53 @@ def torneo(ev, pid):
             'partidas': partidas, 'br': br, 'date': A.fecha_pd(T['date'])}
 
 
+def torneo_lim(ev, tid):
+    """Torneo de Limitless con la misma forma que torneo(): jugadores por puesto, rondas suizas + top cut.
+    Sin día 2: dia2 queda vacío (no hay vista "solo día 2"). Empates y byes no son partidas."""
+    F = A.cargar_limitless(tid)
+    P = sorted(F['jugadores'], key=lambda p: (p.get('placing') or 10**6, -p['record']['wins'], p['record']['losses']))
+    k_de = {p['player']: k for k, p in enumerate(P)}
+    hab = {(m.get('ability') or '').strip() for p in P for m in (p.get('decklist') or [])} - {''}
+    ms = [A.mons_lim(p.get('decklist'), hab) or None for p in P]
+
+    def fam_de(x):
+        if not x:
+            return None
+        megas = [m['mega'] for m in x if m['mega']]
+        f = familia(megas + [A.pokemon(m['forma']) for m in x if not m['mega']], {base(m['forma']): m['set'] for m in x})
+        return 'Otros' if f.startswith('Otros') else f
+    fam = [fam_de(x) for x in ms]
+    W, N = [0] * len(P), [0] * len(P)
+    partidas, tc = [], collections.defaultdict(list)
+    for r in F['rondas']:
+        u1, u2, g = r.get('player1'), r.get('player2'), r.get('winner')
+        if u1 not in k_de:
+            continue
+        a = k_de[u1]
+        if not u2:  # bye
+            W[a] += 1; N[a] += 1
+            continue
+        if u2 not in k_de or g in (None, 0, -1):
+            continue
+        b = k_de[u2]
+        wa = 1 if g == u1 else 0
+        N[a] += 1; N[b] += 1; W[a] += wa; W[b] += 1 - wa
+        j = r.get('round', 0)
+        partidas += [(a, b, wa, j), (b, a, 1 - wa, j)]
+        if r.get('phase', 1) > 1:
+            # etapa: T2 = final (3), T4 = semis (2), T8 = cuartos (1), T16 = octavos (0). Viene en `match`
+            # ("T8-3") o, si no, sale de cuántos cruces tiene la ronda (byes incluidos)
+            mt = re.match(r'T(\d+)', r.get('match') or '')
+            etapa = 3 - (int(mt.group(1)).bit_length() - 2) if mt else ('r', j)
+            tc[etapa].append((a, b) if wa else (b, a))
+    por_ronda = collections.Counter(r.get('round') for r in F['rondas'] if r.get('phase', 1) > 1)
+    for x in [x for x in tc if isinstance(x, tuple)]:
+        tc[3 - (por_ronda[x[1]].bit_length() - 1)] += tc.pop(x)
+    br = sorted([[x, w + 1, l + 1] for x, ps in tc.items() if x >= 0 for w, l in ps], key=lambda x: (x[1], x[0]))
+    return {'ev': ev, 'T': F['torneo'], 'P': P, 'fam': fam, 'W': W, 'N': N, 'd1': 0, 'dia2': set(),
+            'partidas': partidas, 'br': br, 'date': F['torneo']['date'][:10], 'ms': ms}
+
+
 def calcular(eventos):
     arq = ['Otros'] + ORDEN
     m = collections.defaultdict(lambda: [0, 0, 0.0])
@@ -155,14 +203,21 @@ def opciones(eventos):
     """
     T = collections.defaultdict(list)
     for t in eventos:
-        F = A.cargar_pokedata(TORNEOS[t['ev']])
-        L = A.listas_por_jugador(F, avisar=False)
+        if 'ms' in t:  # Limitless: listas ya leídas; récord contra rivales desde las partidas
+            L = None
+            wl = collections.Counter((k, win) for k, _, win, _ in t['partidas'])
+        else:
+            F = A.cargar_pokedata(TORNEOS[t['ev']])
+            L = A.listas_por_jugador(F, avisar=False)
         for k, p in enumerate(t['P']):
             if t['fam'][k] is None:
                 continue
-            ms = A.mons_pd(L[A.nk(p['n'], p['c'])])
-            w = sum(1 for r in p['r'] if r[0] is not None and r[0] >= 0 and r[1] == 3)
-            l = sum(1 for r in p['r'] if r[0] is not None and r[0] >= 0 and r[1] != 3)
+            if L is None:
+                ms, w, l = t['ms'][k], wl[(k, 1)], wl[(k, 0)]
+            else:
+                ms = A.mons_pd(L[A.nk(p['n'], p['c'])])
+                w = sum(1 for r in p['r'] if r[0] is not None and r[0] >= 0 and r[1] == 3)
+                l = sum(1 for r in p['r'] if r[0] is not None and r[0] >= 0 and r[1] != 3)
             nombres = [m['mega'] or A.pokemon(m['forma']) for m in ms]
             for m, nm in zip(ms, nombres):
                 T[nm].append({'set': m['set'], 'item': m['item'], 'w': w, 'l': l, 'fam': t['fam'][k],
@@ -252,8 +307,12 @@ def comparar(nuevo, viejo):
 def main():
     if '--crudo' in sys.argv:
         A.nk = lambda n, c: (n, c)
-    eventos = [torneo(ev, pid) for ev, pid in TORNEOS.items()]
+    eventos = [torneo(ev, pid) for ev, pid in TORNEOS.items()] + [torneo_lim(ev, tid) for ev, tid in LIM.items()]
+    if not eventos:
+        sys.exit('no hay torneos con campo completo en esta regulación')
     nuevo = calcular(eventos)
+    if not nuevo['m2n']['partidas']:  # sin día 2 (Limitless): no hay vista "solo día 2"
+        del nuevo['m2'], nuevo['m2n']
     p = D('site', 'matchups.json')
     if '--comparar' in sys.argv:
         comparar(nuevo, json.load(open(p, encoding='utf-8')))
@@ -264,7 +323,7 @@ def main():
             json.dump(obj, f, ensure_ascii=False, separators=(',', ':'))
     csvs(nuevo, ff)
     print(f'matchups.json: {len(eventos)} torneos, {nuevo["mn"]["partidas"]} partidas, '
-          f'{nuevo["m2n"]["partidas"]} entre jugadores del día 2 · ff.json: {len(ff)} formas')
+          f'{nuevo.get("m2n", {}).get("partidas", 0)} entre jugadores del día 2 · ff.json: {len(ff)} formas')
 
 
 if __name__ == '__main__':
