@@ -112,7 +112,7 @@
 				{/if}
 				{#if n.series.length}
 					<div class="srs">
-						<div class="dt" style="text-align:right">por semana · antes → ahora</div>
+						<div class="dt ar-r">por semana · antes → ahora</div>
 						{#each n.series as { x, v, ab: [a, b] }, k (k)}
 							<div class="sr"><Sprite n={M.iconOf(x)} /><span class="l" title={x.l}>{x.l}</span><Spark vals={v} /><span class="v">{pct0(a)} → <b class={b > a + 0.01 ? 'pos' : b < a - 0.01 ? 'neg' : ''}>{pct0(b)}</b></span></div>
 						{/each}
@@ -128,7 +128,7 @@
 				{/if}
 				{#if n.bench.length}
 					<div class="sec">Velocidades relacionadas (spreads)</div>
-					<div class="ch" style="display:flex;flex-wrap:wrap;gap:6px">
+					<div class="ch nbench">
 						{#each n.bench as l, k (k)}
 							<span class="bchip"><Sprite n={l.f} /><span>{M.formName(l.f)} <span class="mono">{l.vs + (l.sc === 'tw' ? ' ×2 TW' : '') + ' ×' + l.k + ' › ' + verName(M, l.t.ver) + ' ' + l.t.v}</span></span></span>
 						{/each}

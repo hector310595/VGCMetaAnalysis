@@ -5,4 +5,4 @@
 	const d = $derived(t8dir(a, b));
 </script>
 
-<b>{f(a)}</b> · <span class="v8 {d}">{b == null ? '—' : (d === 'up' ? '▲' : d === 'down' ? '▼' : '') + f(b)}</span>
+<b>{f(a)}</b> · <span class="v8 {d}">Top 8 {b == null ? '—' : (d === 'up' ? '▲' : d === 'down' ? '▼' : '') + f(b)}</span>

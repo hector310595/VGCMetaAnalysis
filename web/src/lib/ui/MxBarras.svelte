@@ -2,7 +2,7 @@
 	/* Cruces de una familia: puntos sobre lo esperado contra cada rival, con margen. */
 	import { usarMeta } from '#lib/contexto.ts';
 	import { arqName } from '#lib/meta/familias.ts';
-	import { pct } from '#lib/meta/formato.ts';
+	import { pct, ptsWR, sgn } from '#lib/meta/formato.ts';
 	import type { barrasMx } from '#lib/meta/matchups.ts';
 	import { mostrarTip, ocultarTip } from './tip.ts';
 	let { a, rows, min, elegir }: { a: string; rows: ReturnType<typeof barrasMx>; min: number; elegir: (a: string) => void } = $props();
@@ -23,8 +23,8 @@
 		return nm.length > g.maxc ? nm.slice(0, g.maxc - 1) + '…' : nm;
 	};
 	const txt = (r: (typeof rows)[number]) =>
-		arqName(a) + ' vs ' + (r.b === 'Otros' ? 'Otros' : arqName(r.b)) + ': ' + r.w + '-' + (r.n - r.w) + ' (' + pct(r.w / r.n) + '), ' + (r.adj > 0 ? '+' : '') + (r.adj * 100).toFixed(1) +
-		' pts sobre lo esperado (margen ±' + Math.round(r.ci * 100) + ')' + (Math.abs(r.adj) > r.ci ? ' · diferencia clara' : ' · puede ser parejo');
+		arqName(a) + ' vs ' + (r.b === 'Otros' ? 'Otros' : arqName(r.b)) + ': ' + r.w + '-' + (r.n - r.w) + ' (' + pct(r.w / r.n) + '), ' + ptsWR(r.adj) +
+		' sobre lo esperado (margen ±' + Math.round(r.ci * 100) + ')' + (Math.abs(r.adj) > r.ci ? ' · diferencia clara' : ' · puede ser parejo');
 </script>
 
 <div class="chart" id="ch-mxbar" bind:clientWidth={ancho}>
@@ -56,7 +56,7 @@
 				<line x1={xs(r.adj - r.ci)} x2={xs(r.adj + r.ci)} y1={y} y2={y} stroke="var(--fg)" stroke-width="1.5" stroke-opacity="0.55" />
 				{#each [r.adj - r.ci, r.adj + r.ci] as v, k (k)}<line x1={xs(v)} x2={xs(v)} y1={y - 5} y2={y + 5} stroke="var(--fg)" stroke-width="1.5" stroke-opacity="0.55" />{/each}
 				<text x={W - 2} y={y + 4} text-anchor="end" class="v" style:font-size={narrow ? '11px' : undefined} opacity={r.n < 40 ? '.55' : undefined}
-					>{(r.adj > 0 ? '+' : '') + Math.round(r.adj * 100) + (narrow ? ' · ' : ' pts · ') + r.w + '-' + (r.n - r.w)}</text>
+					>{sgn(r.adj * 100) + (narrow ? ' · ' : ' pts · ') + r.w + '-' + (r.n - r.w)}</text>
 				<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 				<rect x="0" y={y - RH / 2} width={W} height={RH} fill="transparent" onmousemove={(e) => mostrarTip(e, txt(r))} onmouseleave={ocultarTip} onclick={(e) => mostrarTip(e, txt(r))} />
 			{/each}

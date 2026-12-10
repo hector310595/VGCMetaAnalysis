@@ -12,7 +12,7 @@
 	import { usarMeta } from '#lib/contexto.ts';
 	import { detalleTorneo, famDe, fichasTorneo, filasEquipos, listaTorneos } from '#lib/meta/torneos.ts';
 	import { arqName } from '#lib/meta/familias.ts';
-	import { fmtDate, pct0 } from '#lib/meta/formato.ts';
+	import { fmtDate, num, pct0 } from '#lib/meta/formato.ts';
 	import type { Col } from '#lib/ui/tabla.ts';
 
 	const M = usarMeta();
@@ -54,13 +54,13 @@
 		{#each FICHAS as f, i (f.ev)}
 			<button type="button" class="ev" class:clamped={corta && i >= 6} onclick={() => (elegir(f.ev), ponerDetalle('equipos', f.ev))}>
 				<div class="top"><b>{f.ev}</b><span class="chip">{f.r0.tier}</span></div>
-				<div class="meta"><span>{fmtDate(f.r0.date)}</span><span><b>{(+f.r0.attendance).toLocaleString('es')}</b> jugadores</span></div>
+				<div class="meta"><span>{fmtDate(f.r0.date)}</span><span><b>{num(+f.r0.attendance)}</b> jugadores</span></div>
 				{#if f.ch}
 					<div class="win"><span class="muted">Campeón</span> <b>{f.ch.player}</b></div>
 					<Equipo mons={f.ch.mons} tid={f.ch.team_id} />
 					<div class="meta"><Fam a={famDe(M, f.ch.team_id)} /></div>
 				{/if}
-				<div class="megs">{#each f.megas as [m, n] (m)}<span><Sprite n={m} />{n}</span>{/each}</div>
+				<div class="megs"><small>Megas en el Top 32</small>{#each f.megas as [m, n] (m)}<span title="{M.megaLabel(m)}: {n} equipos del Top 32"><Sprite n={m} />{n}</span>{/each}</div>
 			</button>
 		{/each}
 	</div>
@@ -71,7 +71,7 @@
 
 {#if DET}
 		<Tarjeta titulo={ev} pestana="equipos" id="evd-card">
-			<p class="note" id="evd-n">{fmtDate(DET.r0.date)} · {(+DET.r0.attendance).toLocaleString('es')} jugadores · {DET.r0.tier}</p>
+			<p class="note" id="evd-n">{fmtDate(DET.r0.date)} · {num(+DET.r0.attendance)} jugadores · {DET.r0.tier}</p>
 			<div class="sub">Top 8</div>
 			<div class="evtop" id="evd-top">
 				{#each DET.ts.filter((r) => +r.place <= 8) as r (r.team_id)}
@@ -86,8 +86,7 @@
 			{#if DET.campo}
 				{@const mx = Math.max(...DET.campo.map((r) => Math.max(r.field, r.t32)), 0.05) * 1.05}
 				<div class="sub" id="evd-fh">Familias: campo completo frente al Top 32</div>
-				<p class="note" id="evd-fn"><span class="dkey"><span><i style="width:12px;height:12px;box-shadow:inset 0 0 0 2.5px var(--muted)"></i>% de los inscritos</span><span><i
-								style="width:9px;height:9px;background:var(--accent)"></i>% del Top 32</span><span>Al final: win rate contra otras familias (atenuado si hay pocas partidas)</span></span></p>
+				<p class="note" id="evd-fn"><span class="dkey"><span><i class="k-ring"></i>% de los inscritos</span><span><i class="k-dot"></i>% del Top 32</span><span>Al final: win rate contra otras familias (atenuado si hay pocas partidas)</span></span></p>
 				<div class="rows" id="evd-fam">
 					{#each DET.campo as r (r.a)}
 						{@const a = (Math.min(r.field, r.t32) / mx) * 100}

@@ -1,7 +1,7 @@
 /* Cálculos de Familias: mejores equipos, control de velocidad, anatomía y sets de la familia. */
 import type { Meta } from './core.ts';
 import type { SetFila, Spread } from './tipos.ts';
-import { baseOf, disp, megaLabel, spISO } from './formato.ts';
+import { baseOf, disp, megaLabel, num, ptsWR, spISO } from './formato.ts';
 import { habilidadVel, ladderDe, setterOf } from './pokemon.ts';
 
 const mvsOf = (r: SetFila) => [r.move1, r.move2, r.move3, r.move4].filter(Boolean);
@@ -119,7 +119,7 @@ export const pD = (a: Reg, b: Reg) => {
 		y = t * (0.254829592 + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429))));
 	return y * Math.exp((-z * z) / 2);
 };
-export const pTxt = (p: number) => (p < 0.001 ? 'p<0.1%' : 'p=' + (p < 0.1 ? (p * 100).toFixed(1) : Math.round(p * 100)) + '%');
+export const pTxt = (p: number) => (p < 0.001 ? 'p<0,1%' : 'p=' + (p < 0.1 ? num(p * 100, 1) : Math.round(p * 100)) + '%');
 export const comboName = (fs: string[]) => (!fs.length ? 'Sin mega' : fs.length === 1 ? 'Solo ' + megaLabel(fs[0]) : fs.map(megaLabel).join(' + '));
 export const relName = (f: string) => (f.includes('-Mega') ? megaLabel(f) : disp(f));
 const optName = (f: string, slot: Hueco, fixed: Anat['fixed']) => {
@@ -302,4 +302,4 @@ export type FichaMiembro = ReturnType<typeof fichaMiembro>;
 
 /* formato local (evita importar ciclos) */
 import { fmtDate as fmtD, pct0 } from './formato.ts';
-export const spp = (v: number) => (v > 0 ? '+' : '') + (v * 100).toFixed(1) + ' pts';
+export const spp = (v: number) => ptsWR(v);

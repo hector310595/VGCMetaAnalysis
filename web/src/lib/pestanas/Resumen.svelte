@@ -7,7 +7,7 @@
 	import { ir, usarMeta } from '#lib/contexto.ts';
 	import { resumen, NIVEL } from '#lib/meta/resumen.ts';
 	import { arqName } from '#lib/meta/familias.ts';
-	import { disp, fmtDate, megaLabel, pct, pct0 } from '#lib/meta/formato.ts';
+	import { disp, fmtDate, megaLabel, pct, pct0, pp } from '#lib/meta/formato.ts';
 
 	const M = usarMeta();
 	const R = resumen(M);
@@ -82,13 +82,13 @@
 <div class="grid">
 	{#each [['Pokémon que suben', R.suben, 'sum-up'], ['Pokémon que bajan', R.bajan, 'sum-down']] as const as [titulo, filas, id] (id)}
 		<Tarjeta {titulo} pestana="resumen">
-			<p class="note">% de equipos del Top 32 · antes → {M.RECTXT}</p>
+			<p class="note">% de equipos del Top 32 · {M.reg === 'mc' ? 'septiembre' : 'antes'} → {M.RECTXT}</p>
 			<div class="rows" {id}>
 				{#each filas as o (o.nombre)}
 					<Fila n={o.nombre} barras={[[(o.reciente / 0.5) * 100]]}
-						title="{disp(o.nombre)}: antes {pct(o.antes)} → {M.RECTXT} {pct(o.reciente)}">
+						title="{disp(o.nombre)}: {M.reg === 'mc' ? 'septiembre' : 'antes'} {pct(o.antes)} → {M.RECTXT} {pct(o.reciente)}">
 						{#snippet valor()}
-							<b class={o.cambio > 0 ? 'pos' : 'neg'}>{o.cambio > 0 ? '▲ +' : '▼ '}{Math.round(o.cambio * 100)}</b>
+							<b class={o.cambio > 0 ? 'pos' : 'neg'}>{o.cambio > 0 ? '▲ ' : '▼ '}{pp(o.cambio, 0)}</b>
 							· {pct0(o.antes)} → {pct0(o.reciente)}
 						{/snippet}
 					</Fila>

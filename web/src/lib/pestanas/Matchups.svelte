@@ -10,7 +10,7 @@
 	import MxBarras from '#lib/ui/MxBarras.svelte';
 	import { usarMeta } from '#lib/contexto.ts';
 	import { arqName } from '#lib/meta/familias.ts';
-	import { pct } from '#lib/meta/formato.ts';
+	import { num, pct } from '#lib/meta/formato.ts';
 	import { barrasMx, conversionFam, mxColor, mxZ, resumenMx, sppMx, statDe, veces, type MxS } from '#lib/meta/matchups.ts';
 	import type { Col } from '#lib/ui/tabla.ts';
 
@@ -87,11 +87,11 @@
 	{/if}
 {/snippet}
 {#snippet cFam(r: MxS)}<Fam a={r.a} />{/snippet}
-{#snippet cConv(r: MxS)}{#if r.conv == null}—{:else}<span title="{CONV[r.a].t32} de {CONV[r.a].field} equipos en el Top 32 (se esperaban {CONV[r.a].e32.toFixed(1)} por tamaño)">{veces(r.conv)}</span>{/if}{/snippet}
+{#snippet cConv(r: MxS)}{#if r.conv == null}—{:else}<span title="{CONV[r.a].t32} de {CONV[r.a].field} equipos en el Top 32 (se esperaban {num(CONV[r.a].e32, 1)} por tamaño)">{veces(r.conv)}</span>{/if}{/snippet}
 
 {#if MX.m?.length}
 <Tarjeta titulo="Mapa del meta: ¿gana partidas o llega lejos?" pestana="matchups">
-	{#if MX.mn}<p class="note" id="mx-src">{MX.mn.partidas.toLocaleString('es')} partidas {M.reg === 'mdl' ? 'de los ' + MX.mn.torneos + ' torneos de Limitless' : 'de los ' + nT + ' regionales y el LAIC con campo completo'}. Cada equipo cuenta en una sola familia.</p>{/if}
+	{#if MX.mn}<p class="note" id="mx-src">{num(MX.mn.partidas)} partidas {M.reg === 'mdl' ? 'de los ' + MX.mn.torneos + ' torneos de Limitless' : 'de los ' + nT + ' regionales y el LAIC con campo completo'}. Cada equipo cuenta en una sola familia.</p>{/if}
 	<p class="note">Horizontal: gana sobre lo esperado. Vertical: llega al Top 32. Toca una familia para ver sus cruces.</p>
 	<MxMapa filas={MXS} conv={CONV} {elegir} />
 </Tarjeta>
@@ -101,7 +101,7 @@
 	<div class="mxhead">
 		<select id="f-mx" aria-label="Familia" bind:value={fam} onchange={alEnlace}>{#each OPC as a (a)}<option value={a}>{arqName(a)}</option>{/each}</select>
 		<div class="team" id="mx-team">{#if nucleo.length}<Equipo mons={nucleo.join(' / ')} core={new Set(nucleo)} />{/if}</div>
-		<span class="muted" id="mx-n">{me ? me.n.toLocaleString('es') + ' partidas' + (d2 ? ' de día 2' : '') + ' · ' + pct(me.wr) + ' · ' + sppMx(me.adj) + ' vs esperado' : ''}</span>
+		<span class="muted" id="mx-n">{me ? num(me.n) + ' partidas' + (d2 ? ' de día 2' : '') + ' · ' + pct(me.wr) + ' · ' + sppMx(me.adj) + ' de win rate sobre lo esperado' : ''}</span>
 	</div>
 	<p class="note">Puntos sobre o bajo lo esperado contra cada rival, descontado el nivel de los jugadores. <button class="qm" type="button" aria-label="Más detalle" aria-expanded="false">?</button></p>
 	<p class="note qmx" hidden>Puntos sobre o bajo lo esperado contra cada rival (15+ partidas{MX.m2n ? '; 10+ en solo día 2' : ''}), ya descontado el nivel de los jugadores. Si la línea fina cruza el centro, el cruce puede ser parejo.</p>
@@ -113,7 +113,7 @@
 	<Tabla id="t-mxsum" filas={MXS} cols={[
 		{ k: 'a', t: 'Familia', celda: cFam },
 		{ k: 'eq', t: 'Equipos', n: true },
-		{ k: 'n', t: 'Partidas', n: true, f: (r) => r.n.toLocaleString('es'), cls: low },
+		{ k: 'n', t: 'Partidas', n: true, f: (r) => num(r.n), cls: low },
 		{ k: 'wr', t: 'Win rate', n: true, f: (r) => pct(r.wr), cls: low },
 		{ k: 'adj', t: 'Vs esperado', n: true, f: (r) => sppMx(r.adj), cls: (r) => [r.adj > 0.02 ? 'pos' : r.adj < -0.02 ? 'neg' : '', low(r)].filter(Boolean).join(' ') },
 		{ k: 'conv', t: 'Llega al Top 32', n: true, celda: cConv,
@@ -127,7 +127,7 @@
 <Tarjeta titulo="Quién le gana a quién" pestana="matchups" id="mx-card">
 	{@render modos()}
 	<p class="pernote">Usa todo el periodo: no le aplica el filtro.</p>
-	<p class="note" id="mx-note">{(d2 && MX.m2n ? 'Solo día 2: ' + MX.m2n.partidas.toLocaleString('es') + ' partidas entre los ' + MX.m2n.jugadores + ' jugadores que pasaron al día 2 de los ' + nT + ' regionales y el LAIC (sin VR). ' : '') +
+	<p class="note" id="mx-note">{(d2 && MX.m2n ? 'Solo día 2: ' + num(MX.m2n.partidas) + ' partidas entre los ' + MX.m2n.jugadores + ' jugadores que pasaron al día 2 de los ' + nT + ' regionales y el LAIC (sin VR). ' : '') +
 			'Fila = tu familia, columna = rival. Cada celda es el win rate de la fila contra la columna. Toca una celda para ver el detalle, o el nombre de una familia para ver todos sus cruces arriba.'}</p>
 	<div class="mxleg"><span>pierde</span><i></i><span>gana</span><em>Color más intenso = diferencia más clara (no solo más grande). Gris: menos de 8 partidas.</em></div>
 	<p class="note" id="mx-hover">{hover}</p>

@@ -5,7 +5,7 @@
 	import { extraGC, fichaEquipo, jugadores, pkKey, showdownEquipo } from '#lib/meta/dialogos.ts';
 	import { mejoresEquipos } from '#lib/meta/fichafam.ts';
 	import { arqName } from '#lib/meta/familias.ts';
-	import { fmtDate, megaLabel } from '#lib/meta/formato.ts';
+	import { fmtDate, megaLabel, num } from '#lib/meta/formato.ts';
 	import { copiarTexto } from './copiar.ts';
 	import Sprite from './Sprite.svelte';
 	import ItemImg from './ItemImg.svelte';
@@ -77,7 +77,7 @@
 		{@const r = T.r}
 		<div class="dlgh"><h3 id="tm-t">{r.place}.º {r.event} · {#if T.jugador}<button type="button" class="plink" title="Ver sus {T.jugador.rs.length} resultados"
 					onclick={() => { const k = T.jugador!.key; dlg.equipo = null; dlg.jugador = k; }}>{r.player}</button>{:else}{r.player}{/if}</h3><button type="button" class="dlgx" data-close aria-label="Cerrar">×</button></div>
-		<p class="note" id="tm-s">{#if T.fam === 'Otros'}Sin familia{:else}<Fam a={T.fam || 'Otros (menos de 5 equipos)'} />{/if}{' · ' + fmtDate(r.date) + ' · ' + (+r.attendance).toLocaleString('es') + ' jugadores' + (r.rating ? ' · rating ' + r.rating : '')}</p>
+		<p class="note" id="tm-s">{#if T.fam === 'Otros'}Sin familia{:else}<Fam a={T.fam || 'Otros (menos de 5 equipos)'} />{/if}{' · ' + fmtDate(r.date) + ' · ' + num(+r.attendance) + ' jugadores' + (r.rating ? ' · rating ' + r.rating : '')}</p>
 		<div class="tsets" id="tm-b">
 			{#each T.filas as { x, f }, i (i)}
 				{@const core = M.CORE[T.fam]}
@@ -132,7 +132,7 @@
 		<div class="plist" id="pl-b">
 			{#each P.rs as r (r.team_id)}
 				{@const a = M.AQA[r.team_id] || 'Otros (menos de 5 equipos)'}
-				<div class="plr"><div class="plh"><b>{r.place}.º {r.event}</b><small>{fmtDate(r.date)} · {(+r.attendance).toLocaleString('es')} jugadores</small><small><Fam {a} /></small></div><Equipo mons={r.mons} core={M.CORE[a]} tid={r.team_id} /></div>
+				<div class="plr"><div class="plh"><b>{r.place}.º {r.event}</b><small>{fmtDate(r.date)} · {num(+r.attendance)} jugadores</small><small><Fam {a} /></small></div><Equipo mons={r.mons} core={M.CORE[a]} tid={r.team_id} /></div>
 			{/each}
 		</div>
 	{/if}

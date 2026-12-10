@@ -5,6 +5,18 @@ export const pct = (v: number | null | undefined) =>
 export const pct0 = (v: number | null | undefined) =>
 	v == null || isNaN(v) ? '—' : Math.round(v * 100) + '%';
 
+/** Número con coma decimal y punto de miles (también en 4 cifras): 33539 → '33.539', 3.62 → '3,6'. */
+export const num = (v: number, dec = 0) => {
+	const [e, d] = Math.abs(v).toFixed(dec).split('.');
+	return (v < 0 && +(e + (d || '')) !== 0 ? '−' : '') + e.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (d ? ',' + d : '');
+};
+/** Con signo: +3,6 / −2,0 / 0 */
+export const sgn = (v: number, dec = 0) => (v > 0 && +v.toFixed(dec) !== 0 ? '+' : '') + num(v, dec);
+/** Diferencia de uso o de proporción, en puntos porcentuales: 0.124 → '+12,4 pp' */
+export const pp = (v: number, dec = 1) => sgn(v * 100, dec) + ' pp';
+/** Diferencia de win rate, en puntos: 0.036 → '+3,6 pts' */
+export const ptsWR = (v: number, dec = 1) => sgn(v * 100, dec) + ' pts';
+
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 /** '2026-12-06' → '6 dic' */
 export const fmtDate = (d: string) => {

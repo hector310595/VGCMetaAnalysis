@@ -2,7 +2,7 @@
 import type { Meta } from './core.ts';
 import type { Noticia, Serie, Spread } from './tipos.ts';
 import { fisher } from './estadistica.ts';
-import { disp, esPiedra, spISO, weekKey } from './formato.ts';
+import { disp, esPiedra, num, spISO, weekKey } from './formato.ts';
 import { spreadsVel, type SV } from './pokemon.ts';
 
 export const COLORS = ['var(--accent)', 'var(--sun)', 'var(--up)', 'var(--tr)', 'var(--rain)', 'var(--down)'];
@@ -11,7 +11,7 @@ export type FilaSem = { semana: string; nombre: string; equipos: number; total: 
 
 type SetW = Meta['SETW'];
 
-export const pfmt = (p: number) => (p < 0.0001 ? '<0.01%' : p < 0.01 ? (p * 100).toFixed(2) + '%' : p < 0.1 ? (p * 100).toFixed(1) + '%' : Math.round(p * 100) + '%');
+export const pfmt = (p: number) => (p < 0.0001 ? '<0,01%' : p < 0.01 ? num(p * 100, 2) + '%' : p < 0.1 ? num(p * 100, 1) + '%' : Math.round(p * 100) + '%');
 
 /* ---------- sets por semana ---------- */
 export function setRows(M: Meta, p: string, kind: string, names: string[], W: SetW = M.SETW): FilaSem[] {

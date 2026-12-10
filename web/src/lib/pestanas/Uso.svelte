@@ -8,7 +8,7 @@
 	import { usarMeta } from '#lib/contexto.ts';
 	import { objetos, usoTabla } from '#lib/meta/meta.ts';
 	import { t8dir } from '#lib/meta/t8.ts';
-	import { disp, pct, pct0 } from '#lib/meta/formato.ts';
+	import { disp, pct, pct0, pp } from '#lib/meta/formato.ts';
 	import type { Col } from '#lib/ui/tabla.ts';
 
 	const M = usarMeta();
@@ -17,7 +17,7 @@
 	const objs = objetos(M).slice(0, 16);
 	const mxo = objs[0]?.veces || 1, N = M.S.length;
 	type F = (typeof filas)[number];
-	const spp = (v: number) => (v > 0 ? '+' : '') + (v * 100).toFixed(1) + ' pts';
+	const spp = (v: number) => pp(v);
 </script>
 
 {#snippet pk(r: F)}<span class="pk"><Sprite n={r.pokemon} />{disp(r.pokemon)}</span>{/snippet}
@@ -30,7 +30,7 @@
 			{@const d = t8dir(r.pct, r.pct_top8)}
 			<Fila n={r.pokemon} barras={[[(r.pct / mx) * 100], [(r.pct_top8 / mx) * 100, 'm8 ' + d]]}
 				title="{disp(r.pokemon)}: {r.equipos} equipos, {r.top8} en Top 8">
-				{#snippet valor()}<b>{pct(r.pct)}</b> · <span class="v8 {d}">{d === 'up' ? '▲' : d === 'down' ? '▼' : ''}{pct(r.pct_top8)}</span>{/snippet}
+				{#snippet valor()}<b>{pct(r.pct)}</b> · <span class="v8 {d}">Top 8 {d === 'up' ? '▲' : d === 'down' ? '▼' : ''}{pct(r.pct_top8)}</span>{/snippet}
 			</Fila>
 		{/each}
 	</div>

@@ -73,6 +73,6 @@
 	{#if !portada}<link rel="canonical" href={SITIO + page.url.pathname} />{/if}
 </svelte:head>
 
-{#if error}<p class="note" style="text-align:center;margin:24px">{error}</p>
+{#if error}<p class="note estado">{error}</p>
 {:else if M}<Pagina {M} regs={lista} />
-{:else}<p class="note" style="text-align:center;margin:24px">Cargando…</p>{/if}
+{:else}<p class="note estado">Cargando…</p>{/if}

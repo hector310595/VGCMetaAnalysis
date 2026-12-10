@@ -4,7 +4,7 @@
 	import Tabla from '#lib/ui/Tabla.svelte';
 	import { usarMeta } from '#lib/contexto.ts';
 	import { herramientas } from '#lib/meta/meta.ts';
-	import { pct, pct0 } from '#lib/meta/formato.ts';
+	import { pct, pct0, pp } from '#lib/meta/formato.ts';
 	import type { Col } from '#lib/ui/tabla.ts';
 
 	const M = usarMeta();
@@ -12,12 +12,13 @@
 	type H = (typeof T)[number];
 	const cambios = T.filter((r) => Math.abs(r.cambio) >= 0.03).sort((a, b) => Math.abs(b.cambio) - Math.abs(a.cambio)).slice(0, 4);
 	const grupos = [...new Set(T.map((r) => r.grupo))].map((g) => ({ g, rs: T.filter((r) => r.grupo === g) }));
-	const spp = (v: number) => (v > 0 ? '+' : '') + (v * 100).toFixed(1) + ' pts';
+	const spp = (v: number) => pp(v);
 	const signo = (c: number) => (c >= 0.02 ? 'pos' : c <= -0.02 ? 'neg' : '');
 </script>
 
 {#snippet dch(r: H)}<span class="dchip {signo(r.cambio) || 'muted'}">{r.cambio > 0 ? '+' : r.cambio < 0 ? '−' : ''}{Math.abs(Math.round(r.cambio * 100))}</span>{/snippet}
 
+<div class="duo">
 <Tarjeta titulo="Lo que más cambió" pestana="herramientas">
 	<p class="note">% de equipos del Top 32 que la llevan · antes → {M.RECTXT}.</p>
 	<div class="tchg" id="r-tchg">
@@ -28,7 +29,7 @@
 				<Spark vals={r.sem} />
 			</div>
 		{:else}
-			<p class="note">Sin cambios de 3 puntos o más.</p>
+			<p class="note">Sin cambios de 3 pp o más.</p>
 		{/each}
 	</div>
 </Tarjeta>
@@ -48,6 +49,7 @@
 		{/each}
 	</div>
 </Tarjeta>
+</div>
 
 <Tarjeta titulo="Detalle" pestana="herramientas" plegada>
 	<Tabla id="t-tools" filas={T} cols={[

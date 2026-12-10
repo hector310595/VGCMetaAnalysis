@@ -46,6 +46,7 @@
 	const m0 = M.megas[0], p0 = M.uso[0];
 	const fechas = M.E0.map((r) => r.date).sort();
 	const desde = M.PCUT || M.INI;
+	const todo = fechas.length ? 'Todo (' + fmtDate(fechas[0]) + ' – ' + fmtDate(fechas[fechas.length - 1]) + ')' : 'Todo';
 
 	const cambiarPeriodo = (e: Event) => {
 		const v = (e.target as HTMLSelectElement).value;
@@ -178,14 +179,25 @@
 			if (im.closest('a,button,select,summary,label,#p-sets .focus,.dside,#mx,#r-mx,#mx-team')) return;
 			if (pkKey(M, im.alt)) irPokemon(im.alt);
 		};
-		// botón "?" que muestra el párrafo siguiente (.qmx)
+		// botón "?" que muestra el párrafo siguiente (.qmx). Si el detalle repite la frase corta, la reemplaza
+		// (el botón pasa al detalle para poder cerrarlo); si no, se muestran los dos.
 		const clicQm = (e: MouseEvent) => {
 			const b = (e.target as HTMLElement).closest('.qm');
 			if (!b) return;
-			const x = b.closest('p')?.nextElementSibling as HTMLElement | null;
-			if (!x || !x.classList.contains('qmx')) return;
-			x.hidden = !x.hidden;
-			b.setAttribute('aria-expanded', String(!x.hidden));
+			const p = b.closest('p') as HTMLElement | null;
+			if (!p) return;
+			const abierto = p.classList.contains('qmx');
+			const corto = (abierto ? p.previousElementSibling : p) as HTMLElement | null;
+			const x = (abierto ? p : p.nextElementSibling) as HTMLElement | null;
+			if (!corto || !x || !x.classList.contains('qmx')) return;
+			const ini = (el: HTMLElement) => (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 9);
+			const repite = ini(x) === ini(corto);
+			x.hidden = abierto;
+			if (repite) {
+				corto.hidden = !abierto;
+				(abierto ? corto : x).append(b);
+			}
+			b.setAttribute('aria-expanded', String(!abierto));
 		};
 		document.addEventListener('click', clicSprite);
 		document.addEventListener('click', clicQm);
@@ -232,18 +244,18 @@
 <div class="wrap">
 	<header class="hero">
 		<div class="orb" aria-hidden="true"><canvas id="orb" width="33" height="33" bind:this={orb}></canvas><img id="orb-img" alt="" src={M.sprite(m0.mega)} /></div>
-		<div style="min-width:0">
+		<div class="min0">
 			<div class="brand">VGC dobles · <span id="upd">Actualizado al {fmtDate(M.REF)}</span></div>
 			<h1>Meta de Pokémon Champions</h1>
 			<div class="regline"><span>Regulación</span><span class="regsel" aria-label="Regulación">{#each props.regs as r (r.id)}{#if r.id === M.reg}<span aria-current="page">{r.nombre}</span>{:else if r.href}<a href={r.href} data-sveltekit-reload>{r.nombre}</a>{:else}<span class="off" title="Todavía sin torneos" aria-label="{r.nombre} (todavía sin torneos)">{r.nombre}</span>{/if}{/each}</span></div>
-			<p class="lede" id="lede"><strong>{nEv}</strong>{nEv === 1 ? ' torneo' : ' torneos'} · <strong>{M.E.length}</strong> equipos del Top 32 · <span style="white-space:nowrap">{desde === M.REF ? fmtDate(M.REF) : fmtDate(desde) + ' – ' + fmtDate(M.REF)}</span></p>
-			<div class="perctl"><label for="f-per">Periodo</label><select id="f-per" value={M.periodo} onchange={cambiarPeriodo}><option value="">{fechas.length ? 'Todo (' + fmtDate(fechas[0]) + ' – ' + fmtDate(fechas[fechas.length - 1]) + ')' : 'Todo'}</option><option value="oct" hidden={M.WKS0.length < 3}>Desde el {fmtDate(M.MID)}</option><option value="2w" hidden={M.WKS0.length < 3}>Últimos 2 fines de semana</option></select><span class="perbadge" id="per-badge" hidden={!M.periodo}>{M.periodo ? 'Filtrado desde el ' + fmtDate(M.PCUT) + ' · ' + M.E.length + ' equipos' : ''}</span></div>
+			<p class="lede" id="lede"><strong>{nEv}</strong>{nEv === 1 ? ' torneo' : ' torneos'} · <strong>{M.E.length}</strong> equipos del Top 32 · <span class="nw">{desde === M.REF ? fmtDate(M.REF) : fmtDate(desde) + ' – ' + fmtDate(M.REF)}</span></p>
+			<div class="perctl">{#if M.PERIODOS.oct || M.PERIODOS['2w']}<label for="f-per">Periodo</label><select id="f-per" value={M.periodo} onchange={cambiarPeriodo}><option value="">{todo}</option>{#if M.PERIODOS.oct}<option value="oct">Desde el {fmtDate(M.MID)}</option>{/if}{#if M.PERIODOS['2w']}<option value="2w">Últimos 2 fines de semana</option>{/if}</select>{:else}<span class="perfijo"><span class="k">Periodo</span> {todo}</span>{/if}<span class="perbadge" id="per-badge" hidden={!M.periodo}>{M.periodo ? 'Filtrado desde el ' + fmtDate(M.PCUT) + ' · ' + M.E.length + ' equipos' : ''}</span></div>
 			<div class="gtools"><Buscador /><button type="button" class="ghelp" id="gl-btn" onclick={() => (dlg.glosario = true)}>Glosario</button><button type="button" class="themebtn" id="th-btn" aria-label="Cambiar tema" title={tema === 'light' ? 'Pasar a modo oscuro' : 'Pasar a modo claro'} onclick={cambiarTema}>{@html ICO[tema]}<span>{tema === 'light' ? 'Oscuro' : 'Claro'}</span></button></div>
 		</div>
 	</header>
 	<div class="stats" id="stats">
 		{#each [['Mega más usada', megaLabel(m0.mega).replace('Mega ', ''), pct0(m0.pct), m0.mega], ['Pokémon más usado', p0.pokemon, pct0(p0.pct), p0.pokemon]] as [k, v, s, n] (k)}
-			<div class="stat">{#if n}<Sprite {n} />{/if}<div style="min-width:0"><div class="k">{k}</div><div class="v">{v}<small>{s}</small></div></div></div>
+			<div class="stat">{#if n}<Sprite {n} />{/if}<div class="min0"><div class="k">{k}</div><div class="v">{v}<small>{s}</small></div></div></div>
 		{/each}
 	</div>
 

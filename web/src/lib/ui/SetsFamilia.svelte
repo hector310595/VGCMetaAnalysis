@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { num } from '#lib/meta/formato.ts';
 	/* Sets de la familia: solo lo publicado (sets del Top 32, stat points de pastes recientes y ladder), sin combinar ni estimar. */
 	import Sprite from './Sprite.svelte';
 	import ItemImg from './ItemImg.svelte';
@@ -31,7 +32,7 @@
 </script>
 
 <p class="bldn" id="bld-n">
-	{#if !MB.nt}Sin sets publicados.{:else}Sets de <b>{MB.nt}</b> equipos del Top 32 · {M.WLAB(MB.WC)}{#if MB.WC !== M.W2}{' '}<span class="muted">(menos de 10 equipos en las últimas 2 semanas{MB.WC ? '' : ' y en las 4'})</span>{/if}{/if}
+	{#if !MB.nt}Sin sets publicados.{:else}Sets de <b>{MB.nt}</b> equipos del Top 32 · {M.WLAB(MB.WC)}{#if MB.WC !== M.W2}{' '}<span class="muted">(se amplía porque hay menos de 10 equipos en 2 semanas{MB.WC ? '' : ' y en 4'})</span>{/if}{/if}
 </p>
 <div class="bld" id="bld">
 	{#if MB.nt && MB.mem.length && FM}
@@ -99,7 +100,7 @@
 						<div class="spx" class:few={S.pool.length && S.pool.length < 5}>
 							{#each LS as lab, i (lab)}
 								<div class="spx-r"
-									title="{lab}: {S.A ? 'promedio ' + (S.own ? 'de esta familia ' : 'de spreads recientes ') + S.A[i].toFixed(1) : 'sin spreads de torneo'}{S.B ? ' · otras familias ' + S.B[i].toFixed(1) : ''}{S.Lv ? ' · ladder #1 ' + S.Lv[i] : ''}">
+									title="{lab}: {S.A ? 'promedio ' + (S.own ? 'de esta familia ' : 'de spreads recientes ') + num(S.A[i], 1) : 'sin spreads de torneo'}{S.B ? ' · otras familias ' + num(S.B[i], 1) : ''}{S.Lv ? ' · ladder #1 ' + S.Lv[i] : ''}">
 									<span class="spx-l">{lab}</span>
 									<div class="spx-t">{#if S.A}<i class="bar" style:width="{(S.A[i] / 32) * 100}%"></i>{/if}{#if S.B}<i class="tk" style:left="{(S.B[i] / 32) * 100}%"></i>{/if}{#if S.Lv}<i class="dm"
 												style:left="{(S.Lv[i] / 32) * 100}%"></i>{/if}</div>
@@ -108,11 +109,11 @@
 							{/each}
 						</div>
 						<div class="spx-lg">
-							{#if S.A}<span class="k-bar">{(S.own ? 'Esta familia' : 'Otros equipos con ' + fn(FM.f)) + ' · ' + sub(S.pw) + ' (' + S.pool.length + ')'}</span>{/if}
-							{#if S.B}<span class="k-tk">Otras familias ({S.oth.length})</span>{/if}
+							{#if S.A}<span class="k-bar">{(S.own ? 'Esta familia' : 'Otros equipos con ' + fn(FM.f)) + ' · ' + sub(S.pw) + ' · ' + S.pool.length + (S.pool.length === 1 ? ' spread' : ' spreads')}</span>{/if}
+							{#if S.B}<span class="k-tk">Otras familias · {S.oth.length} {S.oth.length === 1 ? 'spread' : 'spreads'}</span>{/if}
 							{#if S.lad1 && S.LF}<span class="k-dm" title={S.LF.note || undefined}>{'Ladder, el más usado (' + S.lad1[0] + ')' + (S.LF.tag ? ' · ' + S.LF.tag.toLowerCase() : '')}</span>{/if}
 						</div>
-						{#if !S.own && S.pool.length}<p class="bk-note">Esta familia no tiene spreads de este Pokémon en las últimas 4 semanas: se muestran los de otros equipos.</p>{/if}
+						{#if !S.own && S.pool.length}<p class="bk-note">Esta familia no tiene spreads de este Pokémon en esas fechas: se muestran los de otros equipos.</p>{/if}
 						{#if S.vel}
 							<p class="bk-spe">Velocidad típica <b>{S.vel.med}</b>{#if S.vel.lo !== S.vel.hi}{' '}<small>(de {S.vel.lo} a {S.vel.hi})</small>{/if}{' · más rápido que el ' + S.vel.pct + '% de los spreads del formato'}</p>
 						{/if}

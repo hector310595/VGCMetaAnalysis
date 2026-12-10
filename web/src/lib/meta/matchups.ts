@@ -1,5 +1,6 @@
 /* Cálculos de Matchups: resumen por familia, conversión al Top 32, cruces y colores. */
 import type { Meta } from './core.ts';
+import { num, ptsWR } from './formato.ts';
 import type { Cruce } from './tipos.ts';
 
 /** "Llega al Top 32": Top 32 reales / esperados por tamaño, frente a la media de las familias. */
@@ -62,5 +63,5 @@ export const barrasMx = (m: Cruce[], a: string, min: number) =>
 		})
 		.sort((x, y) => y.adj - x.adj);
 
-export const sppMx = (v: number) => (v > 0 ? '+' : '') + (v * 100).toFixed(1) + ' pts';
-export const veces = (v: number) => v.toFixed(1).replace('.', ',') + '×';
+export const sppMx = (v: number) => ptsWR(v);
+export const veces = (v: number) => num(v, 1) + '×';

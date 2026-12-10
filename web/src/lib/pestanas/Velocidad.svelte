@@ -57,7 +57,7 @@
 
 <Tarjeta titulo="¿Quién es más rápido?" pestana="stat-points">
 	<p class="note" id="sp-src">
-		{#if SVs.length}Stat points de <b>{equipos}</b> equipos: últimas 4 semanas{M.SPREF < M.REF ? ' hasta el ' + fmtDate(M.SPREF) : ''}; si un Pokémon tiene menos de 5, todos los de la
+		{#if SVs.length}Stat points de <b>{equipos}</b> equipos publicados {M.WLAB(M.SPCUT)}{M.SPREF < M.REF ? ' (los más recientes que hay)' : ''}; si un Pokémon tiene menos de 5, todos los de la
 			regulación. Stats a nivel 50.{:else}Todavía no hay stat points publicados de esta regulación.{/if}
 	</p>
 	<div class="ladctl">

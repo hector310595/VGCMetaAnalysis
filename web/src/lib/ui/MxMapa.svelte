@@ -2,7 +2,7 @@
 	/* Mapa del meta: puntos sobre lo esperado (horizontal) frente a llegar al Top 32 (vertical). */
 	import { usarMeta } from '#lib/contexto.ts';
 	import { arqName } from '#lib/meta/familias.ts';
-	import { pct } from '#lib/meta/formato.ts';
+	import { num, pct, ptsWR } from '#lib/meta/formato.ts';
 	import { veces, type MxS } from '#lib/meta/matchups.ts';
 	import { mostrarTip, ocultarTip } from './tip.ts';
 	let { filas, conv, elegir }: { filas: MxS[]; conv: Record<string, { field: number; t32: number; rel: number }>; elegir: (a: string) => void } = $props();
@@ -61,7 +61,7 @@
 		return { W, H, narrow, m, xs, ys, xt, yt, orden, arriba, nombres, cuad, yc: (m.t + H - m.b) / 2 };
 	});
 	const txt = (r: MxS & { rel: number; field: number }) =>
-		arqName(r.a) + ': ' + (r.adj > 0 ? '+' : '') + (r.adj * 100).toFixed(1) + ' pts sobre lo esperado (' + r.n.toLocaleString('es') + ' partidas, ' + pct(r.wr) + ') · llega al Top 32 ' +
+		arqName(r.a) + ': ' + ptsWR(r.adj) + ' sobre lo esperado (' + num(r.n) + ' partidas, ' + pct(r.wr) + ') · llega al Top 32 ' +
 		veces(r.rel) + ' (' + conv[r.a].t32 + ' de ' + r.field + ' equipos)';
 </script>
 
@@ -81,7 +81,7 @@
 				<line x1={m.l} x2={W - m.r} y1={ys(v)} y2={ys(v)} stroke={c ? 'var(--muted)' : 'var(--line)'} stroke-dasharray={c ? '4 4' : ''} />
 				<text x={m.l - 6} y={ys(v) + 4} text-anchor="end">{veces(v)}</text>
 			{/each}
-			<text x={(m.l + W - m.r) / 2} y={H - 6} text-anchor="middle">puntos sobre lo esperado (sin espejos) →</text>
+			<text x={(m.l + W - m.r) / 2} y={H - 6} text-anchor="middle">puntos de win rate sobre lo esperado (sin espejos) →</text>
 			<text x="10" y={g.yc} text-anchor="middle" transform="rotate(-90 10 {g.yc})">llega al Top 32 →</text>
 			{#each g.orden as { r, R, x, y } (r.a)}
 				{@const few = r.n < 300 || r.field < 40}

@@ -5,7 +5,7 @@
 	import Tarjeta from '#lib/ui/Tarjeta.svelte';
 	import Recorte from '#lib/ui/Recorte.svelte';
 	import { usarMeta } from '#lib/contexto.ts';
-	import { disp, fmtDate, megaLabel, pct, pct0 } from '#lib/meta/formato.ts';
+	import { disp, fmtDate, megaLabel, pct, pct0, pp } from '#lib/meta/formato.ts';
 	import { COLORS } from '#lib/meta/tendencias.ts';
 
 	const M = usarMeta();
@@ -23,7 +23,7 @@
 		const s = sel[modo], i = s.indexOf(n);
 		sel[modo] = i >= 0 ? s.filter((x) => x !== n) : s.length < 6 ? [...s, n] : s;
 	};
-	const spp = (v: number) => (v > 0 ? '+' : '') + (v * 100).toFixed(1) + ' pts';
+	const spp = (v: number) => pp(v);
 	type T = (typeof tr)[number];
 </script>
 

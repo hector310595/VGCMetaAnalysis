@@ -77,7 +77,7 @@
 	</Recorte>
 	<Lineas id="ch-ev" rows={rowsOf(sel)} names={sel} />
 	<p class="note mono" id="ev-n" title="{isS ? 'Spreads' : 'Sets'} por fin de semana: {M.WEEKS.map((w) => M.fmtSem(w) + ' ' + nW(w)).join(' · ')}">{evn}</p>
-	<h3 style="font-size:1rem;margin-top:6px">Los cambios más fuertes</h3>
+	<h3 class="h3sub">Los cambios más fuertes</h3>
 	<p class="note">{M.reg === 'mc' ? 'Septiembre frente a los dos últimos fines de semana' : M.VT.txtTemp + ' frente a ' + M.VT.txtTard}. Toca uno para verlo arriba.</p>
 	<Recorte id="r-shift" clase="rows shift" n={6} lab="Ver todos" total={CAMBIOS.length}>
 		{#snippet hijo(i, oculto)}

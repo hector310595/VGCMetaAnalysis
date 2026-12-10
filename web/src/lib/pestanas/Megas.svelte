@@ -21,6 +21,7 @@
 	<span class="pk">{#each r.ms as m (m)}<Sprite n={m} />{/each}{r.ms.map((m) => M.megaLabel(m).replace('Mega ', '')).join(' + ') || '(sin mega)'}</span>
 {/snippet}
 
+<div class="duo">
 <Tarjeta titulo="¿Qué megas se juegan?" pestana="megas">
 	<p class="note">Uso: % de equipos del Top 32 (tramo intenso: única mega del equipo). A Top 8: % de sus equipos que llegan (media 25%).</p>
 	<div class="mtab" id="r-megas">
@@ -58,3 +59,4 @@
 		<button type="button" class="more" id="pares-more" onclick={() => (todosPares = !todosPares)}>{todosPares ? 'Ver menos' : `Ver todas (${PR.length})`}</button>
 	{/if}
 </Tarjeta>
+</div>

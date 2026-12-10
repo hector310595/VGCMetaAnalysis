@@ -23,14 +23,14 @@
 			<span class="nm wi">{#if r.img}<Sprite n={r.img} />{/if}<span>{r.n}</span></span>
 			<span class="dtrk"><i class="seg {r.g > r.t + 0.03 ? 'up' : r.g < r.t - 0.03 ? 'dn' : 'fl'}" style:left="{a}%" style:width="{b - a}%"></i><i class="dot s" style:left="{(r.t / mx) * 100}%"></i><i
 					class="dot o" style:left="{(r.g / mx) * 100}%"></i></span>
-			<span class="val">{pct0(r.t)} → <b>{pct0(r.g)}</b></span>
+			<span class="val">{pct0(r.t)} torneos · <b>{pct0(r.g)}</b> GC</span>
 		</div>
 	{/each}
 {/snippet}
 
 {#if R}
 	<Tarjeta titulo="Global Challenge II" pestana="tend-gc">
-		<p class="note" id="gc-n">30 oct – 2 nov · 214 075 jugadores en Masters · Bo1 por rating. {R.N} equipos publicados del Top 150; {R.conSets} con sets completos ({R.conSP} con stat points), leídos de las capturas de cada jugador. Comparado con {R.NT} equipos del Top 32 de torneos desde el {fmtDate(M.W2)}. Toca un equipo para ver sus sets.</p>
+		<p class="note" id="gc-n">30 oct – 2 nov · 214.075 jugadores en Masters · Bo1 por rating. {R.N} equipos publicados del Top 150; {R.conSets} con sets completos ({R.conSP} con stat points), leídos de las capturas de cada jugador. Comparado con {R.NT} equipos del Top 32 de torneos desde el {fmtDate(M.W2)}. Toca un equipo para ver sus sets.</p>
 		<div class="gck" id="gc-k">
 			{#each [['Campeón', w.player, w.rating + ' · ' + arqName(w.familia)], ['Equipos', R.N, 'de 150'], ['Con sets', R.conSets, R.conSP + ' con stat points']] as [l, v, sm] (l)}
 				<div class="kpi"><small>{l}</small><b>{String(v)}</b>{#if sm}{' '}<span class="muted">{sm}</span>{/if}</div>
@@ -39,8 +39,7 @@
 	</Tarjeta>
 	<div class="grid">
 		<Tarjeta titulo="Familias" pestana="tend-gc">
-			<p class="note"><span class="dkey"><span><i style="width:12px;height:12px;box-shadow:inset 0 0 0 2.5px var(--muted)"></i>Top 32 de torneos, últimas 2 semanas</span><span><i
-							style="width:9px;height:9px;background:var(--accent)"></i>Global Challenge</span></span></p>
+			<p class="note"><span class="dkey"><span><i class="k-ring"></i>Top 32 de torneos desde el {fmtDate(M.W2)}</span><span><i class="k-dot"></i>Global Challenge</span></span></p>
 			<div id="gc-fam">{@render pesas(R.fams)}</div>
 			<p class="note" id="gc-otros">{R.otros}</p>
 		</Tarjeta>

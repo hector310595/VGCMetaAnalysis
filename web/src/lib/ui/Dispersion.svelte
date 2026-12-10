@@ -1,7 +1,7 @@
 <script lang="ts">
 	/* Uso en el campo (escala log) frente a win rate, con el sprite de cada Pokémon. */
 	import { usarMeta } from '#lib/contexto.ts';
-	import { disp, pct } from '#lib/meta/formato.ts';
+	import { disp, num, pct } from '#lib/meta/formato.ts';
 	import { mostrarTip, ocultarTip } from './tip.ts';
 	type R = { pokemon: string; uso_campo: number; winrate: number; partidas: number };
 	let { filas }: { filas: R[] } = $props();
@@ -22,7 +22,7 @@
 			pts: filas.slice().sort((a, b) => a.partidas - b.partidas)
 		};
 	});
-	const txt = (r: R) => disp(r.pokemon) + ': ' + pct(r.winrate) + ' en ' + r.partidas.toLocaleString('es') + ' partidas · uso ' + pct(r.uso_campo);
+	const txt = (r: R) => disp(r.pokemon) + ': ' + pct(r.winrate) + ' en ' + num(r.partidas) + ' partidas · uso ' + pct(r.uso_campo);
 </script>
 
 <div class="chart" id="ch-scatter" bind:clientWidth={ancho}>
@@ -37,7 +37,7 @@
 			{/each}
 			{#each g.xt as v (v)}
 				<line x1={xs(v)} x2={xs(v)} y1={m.t} y2={H - m.b} stroke="var(--line)" />
-				<text x={xs(v)} y={H - m.b + 16} text-anchor="middle">{v < 0.01 ? (v * 100).toFixed(1) : Math.round(v * 100)}%</text>
+				<text x={xs(v)} y={H - m.b + 16} text-anchor="middle">{v < 0.01 ? num(v * 100, 1) : Math.round(v * 100)}%</text>
 			{/each}
 			<text x={(m.l + W - m.r) / 2} y={H - 6} text-anchor="middle">uso en el campo completo (escala logarítmica) →</text>
 			<text x={W - m.r - 4} y={m.t + 14} text-anchor="end" style:fill="var(--up)">gana más de lo que pierde</text>

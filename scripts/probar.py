@@ -2,6 +2,7 @@
 
     python3 scripts/probar.py              levanta vite preview y prueba la portada y cada regulación con datos
     python3 scripts/probar.py --fotos      además guarda capturas en .prueba/
+    python3 scripts/probar.py --anchos=1366,1920   escritorio en esos anchos (por defecto 1280)
     python3 scripts/probar.py http://localhost:4173/ http://localhost:4173/mc/   esas URL (servidor ya levantado)
 
 Revisa:
@@ -20,6 +21,7 @@ R = pathlib.Path(__file__).resolve().parent.parent
 URL = None
 FOTOS = '--fotos' in sys.argv
 OUT = R / '.prueba'
+ANCHOS = next(([int(x) for x in a.split('=', 1)[1].split(',')] for a in sys.argv if a.startswith('--anchos=')), [1280])
 
 
 def probar(pw, nombre, viewport, movil):
@@ -64,7 +66,8 @@ def probar(pw, nombre, viewport, movil):
                 fallas.append(f'{grupo}/{sid}: scroll horizontal de {scroll_h()} px')
             if FOTOS:
                 OUT.mkdir(exist_ok=True)
-                pg.screenshot(path=str(OUT / f'{nombre}-{sid}.png'), full_page=False)
+                vista = URL.rstrip('/').rsplit('/', 1)[-1] if URL.rstrip('/').count('/') > 2 else 'portada'
+                pg.screenshot(path=str(OUT / f'{vista}-{nombre}-{sid}.png'), full_page=False)
     b.close()
     fallas += errores
     estado = 'OK' if not fallas else 'FALLA'
@@ -111,7 +114,8 @@ if __name__ == '__main__':
         for pag in pags:
             URL = pag
             print(pag)
-            ok = probar(pw, 'escritorio', {'width': 1280, 'height': 900}, False) and ok
+            for an in ANCHOS:
+                ok = probar(pw, 'escritorio' if an == 1280 else f'escritorio-{an}', {'width': an, 'height': 900 if an < 1600 else 1080}, False) and ok
             ok = probar(pw, 'celular', {'width': 390, 'height': 844}, True) and ok
     finally:
         if proc:

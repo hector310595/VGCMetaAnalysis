@@ -5,7 +5,7 @@
 	import Spark from './Spark.svelte';
 	import { usarMeta } from '#lib/contexto.ts';
 	import { arqName } from '#lib/meta/familias.ts';
-	import { disp, megaLabel, pct, pct0 } from '#lib/meta/formato.ts';
+	import { disp, megaLabel, num, pct, pct0 } from '#lib/meta/formato.ts';
 	import { adjOf, CLIMA, comboName, huecos, pTxt, relName, spp, type Anat, type Notable } from '#lib/meta/fichafam.ts';
 	let { o }: { o: Anat } = $props();
 	const M = usarMeta();
@@ -46,7 +46,7 @@
 	{:else}
 		{#each H as h, i (i)}
 			<section class="slot">
-				<header><h3>{h.titulo}</h3><span class="muted" style="font-size:.88rem">{h.cv}</span></header>
+				<header><h3>{h.titulo}</h3><span class="muted cv">{h.cv}</span></header>
 				<p class="verdict" hidden={!h.veredicto} title={h.vtitle || undefined}>{@html h.veredicto}</p>
 				<div class="opts">
 					{#each h.ops as x, j (j)}
@@ -92,11 +92,11 @@
 			</section>
 			{#if h.sl.tipo === 'mega' && o.notables && o.notables.length}
 				<section class="slot notables">
-					<header><h3>Casos excepcionales</h3><span class="muted" style="font-size:.88rem">megas casi sin uso que llegaron al Top 8 · anécdota, no tendencia</span></header>
+					<header><h3>Casos excepcionales</h3><span class="muted cv">megas casi sin uso que llegaron al Top 8 · anécdota, no tendencia</span></header>
 					<div class="nots">
 						{#each o.notables as x, k (k)}
 							<article class="notc" class:win={x.place === 1}>
-								<div class="nhd"><b>{x.t}</b><span>{x.pl + (x.att ? ' · ' + x.att.toLocaleString('es') + ' jug.' : '')}</span></div>
+								<div class="nhd"><b>{x.t}</b><span>{x.pl + (x.att ? ' · ' + num(x.att) + ' jug.' : '')}</span></div>
 								<Equipo mons={x.m} />
 								<ul>{#each lineasNotable(x) as l, q (q)}<li>{@html l}</li>{/each}</ul>
 								{#if x.u}<a href={x.u} target="_blank" rel="noopener">{x.u.includes('pokedata') ? 'Ver lista ↗' : 'Ver paste ↗'}</a>{/if}

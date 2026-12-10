@@ -19,7 +19,7 @@
 	} from '#lib/meta/pokemon.ts';
 	import { t8dir } from '#lib/meta/t8.ts';
 	import { arqName } from '#lib/meta/familias.ts';
-	import { baseOf, disp, pct, pct0 } from '#lib/meta/formato.ts';
+	import { baseOf, disp, num, pct, pct0, sgn } from '#lib/meta/formato.ts';
 	import type { Col } from '#lib/ui/tabla.ts';
 
 	const M = usarMeta();
@@ -165,7 +165,7 @@
 		{/if}
 		{#if cab.w}
 			<div class="kp"><span>Win rate (todas las rondas)</span><b class={signoCls(cab.w.winrate, 0.52, 0.48)}>{pct(cab.w.winrate)}</b><small
-					>{cab.w.partidas.toLocaleString('es')} partidas</small></div>
+					>{num(cab.w.partidas)} partidas</small></div>
 		{/if}
 		<div class="kp"><span>Títulos</span><b class="">{cab.titulos}</b><small>{cab.titulos === 1 ? 'torneo ganado' : 'torneos ganados'}</small></div>
 		{#if cab.formas.length > 1}
@@ -218,16 +218,17 @@
 	</div>
 </Tarjeta>
 
+<div class="duo">
 {#if ROL}
 	<Tarjeta titulo="¿Qué roles cumple?" pestana="sets" id="role-card">
-		<p class="note" id="role-n" title={ROL.title}>{M.megaLabel(ffF)} · {M.torneosCampo} torneos · {ROL.n.toLocaleString('es')} equipos · media {pct(ROL.avg)}</p>
+		<p class="note" id="role-n" title={ROL.title}>{M.megaLabel(ffF)} · {M.torneosCampo} torneos · {num(ROL.n)} equipos · media {pct(ROL.avg)}</p>
 		<div class="roles" id="r-roles">
 			{#each ROL.grupos as g (g.lab)}
 				<div class="role">
 					<h4>{g.lab}</h4>
 					<div class="bar"><i style:width="{(100 * g.uso).toFixed(0)}%"></i></div>
 					<div class="rs"><span title="de sus equipos"><b>{pct0(g.uso)}</b> uso</span><span class={!g.clara ? 'lowss' : g.wr > ROL.avg ? 'pos' : 'neg'}
-							title="{g.G.toLocaleString('es')} partidas · {g.clara ? 'diferencia clara frente al resto de la forma' : 'la diferencia con el resto de la forma puede ser azar'}"
+							title="{num(g.G)} partidas · {g.clara ? 'diferencia clara frente al resto de la forma' : 'la diferencia con el resto de la forma puede ser azar'}"
 							>gana <b>{pct(g.wr)}</b></span></div>
 					<small>Compañeros</small>
 					<div class="pt">{#each g.part as [x, pc] (x)}<span title="{disp(x)} en el {pc}% de estos equipos"><Sprite n={x} />{pc}%</span>{/each}</div>
@@ -243,7 +244,7 @@
 
 {#if OPC}
 	<Tarjeta titulo="¿Qué opción rinde mejor?" pestana="sets" id="ff-card">
-		<p class="note" id="ff-n">{M.megaLabel(ffF)} · {M.torneosCampo} torneos · {OPC.G.toLocaleString('es')} partidas · media {pct(OPC.avg)}</p>
+		<p class="note" id="ff-n">{M.megaLabel(ffF)} · {M.torneosCampo} torneos · {num(OPC.G)} partidas · media {pct(OPC.avg)}</p>
 		<div id="r-ff">
 			{#each OPC.cats as c (c.cat)}
 				<div class="sub ffcat">{c.cat}</div>
@@ -252,7 +253,7 @@
 						title="{r.v} (la lleva el {pct0(r.uso)}): {r.w}-{r.l} con la opción ({pct(r.wr)}) frente a {r.wo}-{r.lo} sin ella ({pct(r.wr2)}){r.lv === 'clara' ? ' · diferencia clara' : r.lv === 'probable' ? ' · diferencia probable' : ' · puede ser azar'}">
 						<span class="nm">{r.v}</span>
 						<span class="trk dv"><i class={r.d >= 0 ? 'pos' : 'neg'} style:width="{Math.min(50, (Math.abs(r.d) / 0.1) * 50)}%"></i></span>
-						<span class="val"><b class={r.d >= 0 ? 'pos' : 'neg'}>{r.d >= 0 ? '+' : ''}{(r.d * 100).toFixed(1)}</b> · {pct0(r.wr)} vs {pct0(r.wr2)}{r.lv === 'clara' ? ' ✓' : ''}</span>
+						<span class="val"><b class={r.d >= 0 ? 'pos' : 'neg'}>{sgn(r.d * 100, 1)}</b> · {pct0(r.wr)} vs {pct0(r.wr2)}{r.lv === 'clara' ? ' ✓' : ''}</span>
 					</div>
 				{/each}
 			{/each}
@@ -262,7 +263,9 @@
 				{M.CAMPO}. Gris: puede ser azar. También refleja qué tipo de jugador la elige.</p></details>
 	</Tarjeta>
 {/if}
+</div>
 
+<div class="duo">
 <Tarjeta titulo="¿Con quién va?" pestana="sets">
 	<p class="note" id="comp-n">{comp.n} equipos · marca = Top 8</p>
 	<div class="rows two" id="r-comp">
@@ -274,12 +277,7 @@
 	</div>
 </Tarjeta>
 
-<Tarjeta titulo="¿Qué sets completos se repiten?" pestana="sets">
-	<Tabla id="t-set-comb" filas={comb} lim={12} cols={[
-		{ k: 'item', t: 'Objeto' }, { k: 'nature', t: 'Naturaleza' }, { k: 'moves', t: 'Movimientos' },
-		{ k: 'veces', t: 'Veces', n: true }, { k: 'top8', t: 'Top 8', n: true }, { k: 'ejemplo', t: 'Mejor resultado' }
-	] satisfies Col<Comb>[]} />
-</Tarjeta>
+
 
 <Tarjeta titulo="¿Qué lleva cuando llega lejos?" pestana="sets">
 	<p class="note">Top 8 frente al 9.º–32.º.</p>
@@ -300,6 +298,14 @@
 			<p class="note">{tech.vacio}</p>
 		{/each}
 	</div>
+</Tarjeta>
+</div>
+
+<Tarjeta titulo="¿Qué sets completos se repiten?" pestana="sets">
+	<Tabla id="t-set-comb" filas={comb} lim={12} cols={[
+		{ k: 'item', t: 'Objeto' }, { k: 'nature', t: 'Naturaleza' }, { k: 'moves', t: 'Movimientos' },
+		{ k: 'veces', t: 'Veces', n: true }, { k: 'top8', t: 'Top 8', n: true }, { k: 'ejemplo', t: 'Mejor resultado' }
+	] satisfies Col<Comb>[]} />
 </Tarjeta>
 
 {#snippet spSp(r: SpT)}<SpChips sp={r.sp} />{/snippet}
@@ -322,7 +328,7 @@
 					{#each SPK as k (k)}
 						{@const avg = spRow.rs.reduce((a, r) => a + +r[k], 0) / spRow.rs.length}
 						{@const p32 = spRow.rs.filter((r) => +r[k] >= 32).length / spRow.rs.length}
-						<Barra label={SPL[k]} barras={[[(avg / 32) * 100]]}>{#snippet valor()}<b>{avg.toFixed(1)}</b> · {pct0(p32)} con 32{/snippet}</Barra>
+						<Barra label={SPL[k]} barras={[[(avg / 32) * 100]]}>{#snippet valor()}<b>{num(avg, 1)}</b> · {pct0(p32)} con 32{/snippet}</Barra>
 					{/each}
 				</div></div>
 			<div><p class="note">Velocidad final</p><Velbars dist={spRow.dist} /></div>

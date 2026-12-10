@@ -22,7 +22,7 @@ export function tabla<T>(v: Compacta | T[] | undefined): T[] {
 
 const cuenta = <K extends string>(o: Record<K, number>, k: K, n = 1) => (o[k] = (o[k] || 0) + n);
 
-export function crearMeta(D: DatosCrudos, reg: string, periodo: Periodo) {
+export function crearMeta(D: DatosCrudos, reg: string, periodoPedido: Periodo) {
 	const E0 = tabla<Equipo>(D.equipos);
 	const S0 = tabla<SetFila>(D.sets);
 	const WR0 = tabla<WinFila>(D.winrates);
@@ -56,14 +56,11 @@ export function crearMeta(D: DatosCrudos, reg: string, periodo: Periodo) {
 			txtTemp: 'Del ' + fmtDate(INI) + ' al ' + fmtDate(daysBack(1, RECINI)), txtTard: (WKS0.length >= 3 ? 'las ' : 'la ') + RECTXT + ' (desde el ' + fmtDate(RECINI) + ')' };
 
 	/* ---------- periodo ---------- */
-	const PCUT = (() => {
-		if (periodo === 'oct') return MID;
-		if (periodo === '2w') {
-			if (WKS0.length < 2) return '';
-			return daysBack(6, WKS0[WKS0.length - 2]);
-		}
-		return '';
-	})();
+	/** opciones de periodo que no repiten datos: "últimos 2" pide 3+ semanas; "desde…" tiene que cortar antes que "últimos 2" */
+	const CUT2W = WKS0.length >= 3 ? daysBack(6, WKS0[WKS0.length - 2]) : '';
+	const PERIODOS = { oct: MID > INI && (!CUT2W || MID < CUT2W) && WKS0.length >= 3, '2w': !!CUT2W };
+	const periodo: Periodo = periodoPedido && PERIODOS[periodoPedido] ? periodoPedido : '';
+	const PCUT = periodo === 'oct' ? MID : periodo === '2w' ? CUT2W : '';
 	const inP = (d: string) => !PCUT || d >= PCUT;
 	const E = E0.filter((r) => inP(r.date));
 	const S = S0.filter((r) => inP(r.date));
@@ -108,6 +105,17 @@ export function crearMeta(D: DatosCrudos, reg: string, periodo: Periodo) {
 	/* ---------- familias ---------- */
 	const AQA: Record<string, string> = {};
 	AQ.forEach((r) => (AQA[r.team_id] = r.arquetipo));
+	/* sin anatomía (p. ej. Limitless): el núcleo sale de los equipos, con el mismo 85% */
+	{
+		const n: Record<string, Record<string, number>> = {}, t: Record<string, number> = {};
+		E0.forEach((r) => {
+			const a = AQA[r.team_id];
+			if (!a || a.startsWith('Otros') || CORE[a]) return;
+			t[a] = (t[a] || 0) + 1;
+			new Set(r.mons.split(' / ')).forEach((m) => cuenta((n[a] ||= {}), m));
+		});
+		for (const a in t) CORE[a] = new Set(Object.keys(n[a]).filter((m) => n[a][m] >= 0.85 * t[a]));
+	}
 
 	/* ---------- uso y megas ---------- */
 	const uso = (() => {
@@ -405,15 +413,14 @@ export function crearMeta(D: DatosCrudos, reg: string, periodo: Periodo) {
 	const CORTE_ANAT = reg === 'mc' ? '2026-10-18' : mitad;
 	/** ventanas de spreads y sets de familia */
 	const W2 = daysBack(14, SPREF);
-	const WLAB = (c: string) =>
-		(c === W2 ? 'últimas 2 semanas' : c === SPCUT ? 'últimas 4 semanas' : 'desde el ' + fmtDate(INI)) +
-		((c !== W2 && c !== SPCUT) || SPREF >= REF ? '' : ' hasta el ' + fmtDate(SPREF));
+	/** rango con fechas: "del 20 nov al 4 dic" (el fin es el último spread publicado, que puede ser anterior a los datos) */
+	const WLAB = (c: string) => 'del ' + fmtDate(c === W2 || c === SPCUT ? c : INI) + ' al ' + fmtDate(c === W2 || c === SPCUT ? SPREF : REF);
 	const ladder = (D.ladder || []) as Ladder[];
 	/** de dónde sale el campo completo (cruces, conversión, opciones) */
 	const CAMPO = reg === 'mdl' ? 'los torneos de Limitless' : 'los regionales y el LAIC';
 
 	return {
-		reg, CAMPO, periodo, REF, INI, MID, RECW, RECINI, RECTXT, VT, fmtSem, PCUT, WKS0, WEEKS, SPREF, SPCUT, SPW, SPd, formName, ff, torneosCampo, ladder, mx, CORTE_ANAT, W2, WLAB,
+		reg, CAMPO, periodo, PERIODOS, REF, INI, MID, RECW, RECINI, RECTXT, VT, fmtSem, PCUT, WKS0, WEEKS, SPREF, SPCUT, SPW, SPd, formName, ff, torneosCampo, ladder, mx, CORTE_ANAT, W2, WLAB,
 		E0, E, S0, S, WR, SPd0, AQ, AQA, anatomia, CORE,
 		sprite, itemSprite, megaLabel, cmpRes, formOf, isRec, FORM, WR0,
 		uso, megas, indice, rank, FORM_A, semana, tend, ARQW, campeones,
