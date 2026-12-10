@@ -220,3 +220,14 @@ export interface Matchups {
 	mn?: { partidas: number; torneos: number };
 	m2n?: { partidas: number; jugadores: number };
 }
+
+/** Estadística de un grupo de equipos del campo (scripts/early.py). pts: puntos sobre lo esperado por partida; p: azar. */
+export interface EarlyStat { n: number; jug: number; g: number; wr: number | null; pts: number; p: number; top8: number; desde: string }
+export interface EarlyCore extends EarlyStat { mons: string[]; lift: number; antes: number; ahora: number; p_cambio: number }
+export interface EarlyTech extends EarlyStat { forma: string; cat: string; opcion: string; uso: number; nforma: number; pts_resto: number; dif: number; p_dif: number }
+export interface EarlyCombo extends EarlyStat { atacante: string; ataque: string; tipo: string; alcance: string; comp: string; mec: string; con: number; sin: number }
+/** Meta temprano (early.json): campo completo, cores, techs y combos con el compañero. */
+export interface Early {
+	equipos: number; jugadores: number; torneos: number; desde: string; hasta: string; mitad: string; na: number; nb: number;
+	suben: EarlyCore[]; rinden: EarlyCore[]; techs: EarlyTech[]; combos: EarlyCombo[];
+}

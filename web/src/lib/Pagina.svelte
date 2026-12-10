@@ -179,28 +179,7 @@
 			if (im.closest('a,button,select,summary,label,#p-sets .focus,.dside,#mx,#r-mx,#mx-team')) return;
 			if (pkKey(M, im.alt)) irPokemon(im.alt);
 		};
-		// botón "?" que muestra el párrafo siguiente (.qmx). Si el detalle repite la frase corta, la reemplaza
-		// (el botón pasa al detalle para poder cerrarlo); si no, se muestran los dos.
-		const clicQm = (e: MouseEvent) => {
-			const b = (e.target as HTMLElement).closest('.qm');
-			if (!b) return;
-			const p = b.closest('p') as HTMLElement | null;
-			if (!p) return;
-			const abierto = p.classList.contains('qmx');
-			const corto = (abierto ? p.previousElementSibling : p) as HTMLElement | null;
-			const x = (abierto ? p : p.nextElementSibling) as HTMLElement | null;
-			if (!corto || !x || !x.classList.contains('qmx')) return;
-			const ini = (el: HTMLElement) => (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 9);
-			const repite = ini(x) === ini(corto);
-			x.hidden = abierto;
-			if (repite) {
-				corto.hidden = !abierto;
-				(abierto ? corto : x).append(b);
-			}
-			b.setAttribute('aria-expanded', String(!abierto));
-		};
 		document.addEventListener('click', clicSprite);
-		document.addEventListener('click', clicQm);
 		// en pantallas táctiles, tocar algo con title muestra el texto unos segundos
 		const tip = document.getElementById('tip')!;
 		let tt: ReturnType<typeof setTimeout>;
@@ -227,7 +206,7 @@
 			removeEventListener('resize', onRes);
 			removeEventListener('scroll', onScroll);
 			document.removeEventListener('click', clicSprite);
-			document.removeEventListener('click', clicQm);
+			
 			if (tactil) {
 				document.removeEventListener('click', clicTitle);
 				removeEventListener('scroll', ocultar);

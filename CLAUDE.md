@@ -23,6 +23,7 @@ scripts/limitless.py  meta temprano: carga los torneos grandes de M-D de Limitle
 scripts/sprites.py    sprites de Pokémon e ítems de cada regulación (baja de VR los que falten)
 scripts/spreads_ref.py spreads de referencia desde una planilla de Google con pokepastes (traduce del japonés; data/<reg>/spreads_ref.csv)
 scripts/munch.py      ladder in-game de Munch Stats (stat points, naturalezas, objetos por especie; data/<reg>/ladder.csv). Junta las formas: la página las separa con LADRULE (web/src/lib/meta/pokemon.ts)
+scripts/early.py      meta temprano del campo completo (mdl): cores que crecen y rinden, techs y combos con el compañero (data/mdl/site/early.json; lo corre limitless.py)
 ```
 
 Armar y probar la página publicada (web/):

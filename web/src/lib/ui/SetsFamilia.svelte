@@ -7,6 +7,7 @@
 	import { usarMeta } from '#lib/contexto.ts';
 	import { fichaMiembro, LS, miembros } from '#lib/meta/fichafam.ts';
 	import { NATX, setShowdown } from '#lib/meta/pokemon.ts';
+	import { habMega } from '#lib/meta/core.ts';
 	let { a, sel = $bindable({}) }: { a: string; sel?: Record<string, string> } = $props();
 	const M = usarMeta();
 	const fn = M.formName;
@@ -63,7 +64,10 @@
 							</div></div>
 					{/snippet}
 					{@render opcion('Objeto', FM.it, true, false)}
-					{#if FM.ab}{@render opcion('Habilidad', FM.ab, false, false)}{/if}
+					{#if habMega(FM.f)}
+						<div class="kv"><span class="kv-k">Habilidad</span><div class="kv-v"><span class="kv-o">{habMega(FM.f)}</span>{#if FM.ab}<small class="kv-pre"
+										title="Habilidad en la lista, antes de megaevolucionar">antes de megaevolucionar: {FM.ab.map((c) => c.x + (c.pc ? ' ' + c.pc : '')).join(', ')}</small>{/if}</div></div>
+					{:else if FM.ab}{@render opcion('Habilidad', FM.ab, false, false)}{/if}
 					{@render opcion('Naturaleza', FM.na, false, true)}
 				</div>
 				<button type="button" class="bk-cp" title={FM.copia.title} onclick={copiar}>{copiado ? 'Copiado ✓' : 'Copiar set'}</button>
@@ -101,14 +105,13 @@
 				</div>
 				<div class="bk-c" bind:offsetHeight={hR}>
 					<h4 class="bk-k">Stat points</h4>
-					{#if S.pool.length || S.lad1}
+					{#if S.pool.length}
 						<div class="spx" class:few={S.pool.length && S.pool.length < 5}>
 							{#each LS as lab, i (lab)}
 								<div class="spx-r"
-									title="{lab}: {S.A ? 'promedio ' + (S.own ? 'de esta familia ' : 'de spreads recientes ') + num(S.A[i], 1) : 'sin spreads de torneo'}{S.B ? ' · otras familias ' + num(S.B[i], 1) : ''}{S.Lv ? ' · ladder #1 ' + S.Lv[i] : ''}">
+									title="{lab}: {S.A ? 'promedio ' + (S.own ? 'de esta familia ' : 'de spreads recientes ') + num(S.A[i], 1) : 'sin spreads de torneo'}{S.B ? ' · otras familias ' + num(S.B[i], 1) : ''}">
 									<span class="spx-l">{lab}</span>
-									<div class="spx-t">{#if S.A}<i class="bar" style:width="{(S.A[i] / 32) * 100}%"></i>{/if}{#if S.B}<i class="tk" style:left="{(S.B[i] / 32) * 100}%"></i>{/if}{#if S.Lv}<i class="dm"
-												style:left="{(S.Lv[i] / 32) * 100}%"></i>{/if}</div>
+									<div class="spx-t">{#if S.A}<i class="bar" style:width="{(S.A[i] / 32) * 100}%"></i>{/if}{#if S.B}<i class="tk" style:left="{(S.B[i] / 32) * 100}%"></i>{/if}</div>
 									<b class="spx-v">{S.A ? String(Math.round(S.A[i])) : '–'}</b>
 								</div>
 							{/each}
@@ -116,50 +119,38 @@
 						<div class="spx-lg">
 							{#if S.A}<span class="k-bar">{(S.own ? 'Esta familia' : 'Otros equipos con ' + fn(FM.f)) + ' · ' + sub(S.pw) + ' · ' + S.pool.length + (S.pool.length === 1 ? ' spread' : ' spreads')}</span>{/if}
 							{#if S.B}<span class="k-tk">Otras familias · {S.oth.length} {S.oth.length === 1 ? 'spread' : 'spreads'}</span>{/if}
-							{#if S.lad1 && S.LF}<span class="k-dm" title={S.LF.note || undefined}>{'Ladder, el más usado (' + S.lad1[0] + ')' + (S.LF.tag ? ' · ' + S.LF.tag.toLowerCase() : '')}</span>{/if}
 						</div>
 						{#if !S.own && S.pool.length}<p class="bk-note">Esta familia no tiene spreads de este Pokémon en esas fechas: se muestran los de otros equipos.</p>{/if}
 						{#if S.vel}
 							<p class="bk-spe">Velocidad típica <b>{S.vel.med}</b>{#if S.vel.lo !== S.vel.hi}{' '}<small>(de {S.vel.lo} a {S.vel.hi})</small>{/if}{' · más rápido que el ' + S.vel.pct + '% de los spreads del formato'}</p>
 						{/if}
+					{:else if S.LF && S.LF.rows.length}
+						<p class="bk-note">Sin stat points de torneo: los repartos de la ladder están en "Repartos exactos".</p>
 					{:else}
 						<p class="bk-note">Sin stat points publicados ni datos de ladder.</p>
 					{/if}
 					{#if FM.dx.length && !dxIzq}{@render distinto()}{/if}
 				</div>
 			</div>
-			{#if (S.pool.length || S.lad1) && (S.top.length || (S.LF && S.LF.rows.length))}
+			{#if S.top.length || (S.LF && S.LF.rows.length)}
+				{@const LF = S.LF && S.LF.rows.length ? S.LF : null}
 				<details class="bk-ex">
 					<summary>Repartos exactos</summary>
-					<div class="bk-exg">
-						{#snippet tabla(vel: boolean, titulo: import('svelte').Snippet, filas: import('svelte').Snippet)}
-							<div class="bk-exw">
-								<h5>{@render titulo()}</h5>
-								<table class="spt">
-									<colgroup><col class="c0" />{#each Array(vel ? 7 : 6) as _, k (k)}<col />{/each}</colgroup>
-									<thead><tr><th></th><th>HP</th><th>Atk</th><th>Def</th><th>SpA</th><th>SpD</th><th>Spe</th>{#if vel}<th class="vl">Vel.</th>{/if}</tr></thead>
-									<tbody>{@render filas()}</tbody>
-								</table>
-							</div>
-						{/snippet}
-						{#snippet celda(v: string | number)}<td class={+v ? '' : 'z'}>{+v ? v : '·'}</td>{/snippet}
-						{#if S.top.length}
-							{#snippet t1()}{S.own ? 'Esta familia' : 'Otros equipos con ' + fn(FM.f)}{' '}<small>· {sub(S.pw)}</small>{/snippet}
-							{#snippet f1()}
+					<div class="bk-exw">
+						<table class="spt">
+							<colgroup><col class="cf" /><col class="c0" />{#each Array(7) as _, k (k)}<col />{/each}</colgroup>
+							<thead><tr><th>Fuente</th><th></th><th>HP</th><th>Atk</th><th>Def</th><th>SpA</th><th>SpD</th><th>Spe</th><th class="vl">Vel.</th></tr></thead>
+							<tbody>
+								{#snippet celda(v: string | number)}<td class={+v ? '' : 'z'}>{+v ? v : '·'}</td>{/snippet}
 								{#each S.top as r (r.nat + r.vals.join('/'))}
-									<tr title={r.title}><th><b>{r.nat}</b><small>{r.sub}</small></th>{#each r.vals as v, k (k)}{@render celda(v)}{/each}<td class="vl">{r.spe}</td></tr>
+									<tr title={r.title}><td><span class="fuente" title={(S.own ? 'Esta familia' : 'Otros equipos con ' + fn(FM.f)) + ' · ' + sub(S.pw)}>Torneo</span></td><th><b>{r.nat}</b><small>{r.sub}</small></th>{#each r.vals as v, k (k)}{@render celda(v)}{/each}<td class="vl">{r.spe}</td></tr>
 								{/each}
-							{/snippet}
-							{@render tabla(true, t1, f1)}
-						{/if}
-						{#if S.LF && S.LF.rows.length}
-							{@const LF = S.LF}
-							{#snippet t2()}Ladder{' '}<small>· {LF.nats}{#if LF.tag}{' · '}<span class="ladtag" title={LF.note}>{LF.tag}</span>{/if}</small>{/snippet}
-							{#snippet f2()}
-								{#each LF.rows as o, k (k)}<tr><th><b>{o.p}</b><small>de la ladder</small></th>{#each o.v as v, q (q)}{@render celda(v)}{/each}</tr>{/each}
-							{/snippet}
-							{@render tabla(false, t2, f2)}
-						{/if}
+								{#if LF}
+									{#each LF.rows as o, k (k)}<tr title={LF.title}><td><span class="fuente lad">Ladder</span></td><th><b>{o.nat || '—'}</b><small>{o.p} de la ladder{o.nat ? ' · naturaleza probable' : ''}</small></th>{#each o.v as v, q (q)}{@render celda(v)}{/each}<td class="vl">{o.stats === '—' ? '–' : o.stats.split(' / ')[5]}</td></tr>{/each}
+								{/if}
+							</tbody>
+						</table>
+						{#if LF}<p class="bk-note" title={LF.title}>Ladder in-game: naturalezas más usadas {LF.nats}; la de cada fila es la más usada que calza con ese reparto.{LF.tag ? ' ' + LF.tag + ': ' + LF.note : ''}</p>{/if}
 					</div>
 				</details>
 			{/if}

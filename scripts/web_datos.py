@@ -5,6 +5,8 @@
   sprites.json            →  web/static/img/<hash>.webp|png         (nombre por contenido, compartidos entre regulaciones)
                           →  web/static/data/<reg>/sprites.json     (mapa nombre → archivo)
   web/src/lib/generated/regs.json                                    (regulaciones con datos y cuál es la portada)
+  data/megas.json         →  web/src/lib/generated/megas.json        (habilidad de cada mega; la arma sprites.py)
+  data/fuentes/pokedex.json → web/src/lib/generated/bases.json       (stats base de las formas que se usan, para la ladder)
 
 Las secciones que una regulación todavía no tiene (spreads, ladder, GC…) salen como tabla vacía con las columnas de M-C.
 
@@ -39,7 +41,10 @@ def cargar(reg, k):
     p = os.path.join(R, f'data/{reg}/site/{k}.json')
     if os.path.exists(p):
         return json.load(open(p, encoding='utf-8'))
-    m = json.load(open(os.path.join(R, f'data/mc/site/{k}.json'), encoding='utf-8'))
+    pm = os.path.join(R, f'data/mc/site/{k}.json')
+    if not os.path.exists(pm):  # sección que M-C no tiene (early: meta temprano)
+        return {}
+    m = json.load(open(pm, encoding='utf-8'))
     if isinstance(m, dict) and '_c' in m:
         return {'_c': m['_c'], '_r': []}
     if k == 'matchups':  # sus claves son la estructura (m, cnt, conv…): se dejan vacías
@@ -85,4 +90,21 @@ escribir(os.path.join(W, 'src', 'lib', 'generated', 'regs.json'),
          {'todas': [{'id': r, 'nombre': n, 'datos': any(r == c for c, _ in con_datos)} for r, n in REGS],
           'portada': portada, 'secciones': ORDEN + ['noticias'],
           'version': {k: v for k, v in sorted(version.items()) if k.startswith('data/')}})
+ruta_megas = os.path.join(R, 'data', 'megas.json')
+escribir(os.path.join(W, 'src', 'lib', 'generated', 'megas.json'),
+         json.load(open(ruta_megas, encoding='utf-8')) if os.path.exists(ruta_megas) else {})
+# stats base de las especies que aparecen (todas sus formas): la ladder no trae stats finales
+dex = json.load(open(os.path.join(R, 'data', 'fuentes', 'pokedex.json'), encoding='utf-8'))
+usadas = set()
+for reg, _ in con_datos:
+    for k in ('sets', 'ladder'):
+        ruta = os.path.join(R, 'data', reg, 'site', k + '.json')
+        if not os.path.exists(ruta):
+            continue
+        q = json.load(open(ruta, encoding='utf-8'))
+        filas = [dict(zip(q['_c'], r)) for r in q['_r']] if isinstance(q, dict) and '_c' in q else q
+        usadas.update(''.join(ch for ch in f.get('pokemon', '').split('-')[0].lower() if ch.isalnum()) for f in filas)
+usadas.discard('')
+escribir(os.path.join(W, 'src', 'lib', 'generated', 'bases.json'),
+         {k: v['bs'] for k, v in sorted(dex.items()) if any(k.startswith(u) for u in usadas)})
 print('web/static/data:', ', '.join(r for r, _ in con_datos), f'· img: {len(usados)} sprites')

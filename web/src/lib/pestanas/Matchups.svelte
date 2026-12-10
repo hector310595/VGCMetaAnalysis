@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Ayuda from '#lib/ui/Ayuda.svelte';
 	import { tick, untrack } from 'svelte';
 	import { detalle, ponerDetalle } from '#lib/navegacion.svelte.ts';
 	import Sprite from '#lib/ui/Sprite.svelte';
@@ -103,8 +104,7 @@
 		<div class="team" id="mx-team">{#if nucleo.length}<Equipo mons={nucleo.join(' / ')} core={new Set(nucleo)} />{/if}</div>
 		<span class="muted" id="mx-n">{me ? num(me.n) + ' partidas' + (d2 ? ' de día 2' : '') + ' · ' + pct(me.wr) + ' · ' + sppMx(me.adj) + ' de win rate sobre lo esperado' : ''}</span>
 	</div>
-	<p class="note">Puntos sobre o bajo lo esperado contra cada rival, descontado el nivel de los jugadores. <button class="qm" type="button" aria-label="Más detalle" aria-expanded="false">?</button></p>
-	<p class="note qmx" hidden>Puntos sobre o bajo lo esperado contra cada rival (15+ partidas{MX.m2n ? '; 10+ en solo día 2' : ''}), ya descontado el nivel de los jugadores. Si la línea fina cruza el centro, el cruce puede ser parejo.</p>
+	<p class="note">Puntos sobre o bajo lo esperado contra cada rival, descontado el nivel de los jugadores. <Ayuda>Solo cruces con 15+ partidas{MX.m2n ? ' (10+ en solo día 2)' : ''}. Si la línea fina cruza el centro, el cruce puede ser parejo.</Ayuda></p>
 	<MxBarras a={fam} rows={barras} min={d2 ? 10 : 15} {elegir} />
 </Tarjeta>
 
@@ -120,8 +120,7 @@
 			ayuda: 'Cuántas veces llega al Top 32 de ' + M.CAMPO + ' frente a la media de las familias, ya descontado el tamaño de cada torneo',
 			cls: (r) => r.conv == null ? 'muted' : [r.conv >= 1.25 ? 'pos' : r.conv <= 0.8 ? 'neg' : '', CONV[r.a].field < 40 ? 'lowss' : ''].filter(Boolean).join(' ') }
 	] satisfies Col<MxS>[]} />
-	<p class="note">"Llega al Top 32": cuántos de sus equipos entraron frente a lo esperado (1,0× = la media). <button class="qm" type="button" aria-label="Más detalle" aria-expanded="false">?</button></p>
-	<p class="note qmx" hidden>"Llega al Top 32": en {M.CAMPO}, con campo completo, cuántos equipos de la familia entraron al Top 32 frente a lo esperado por el tamaño de cada torneo, comparado con la media de las familias (1,0× = la media). Separa ganar partidas de llegar lejos.</p>
+	<p class="note">"Llega al Top 32": cuántos de sus equipos entraron frente a lo esperado (1,0× = la media). <Ayuda>En {M.CAMPO}, con campo completo: equipos de la familia que entraron al Top 32 frente a lo esperado por el tamaño de cada torneo, comparado con la media de las familias. Separa ganar partidas de llegar lejos.</Ayuda></p>
 </Tarjeta>
 
 <Tarjeta titulo="Quién le gana a quién" pestana="matchups" id="mx-card">

@@ -8,11 +8,15 @@
  *  - Mejores resultados por prioridad: internacionales > regionales > VR > resto; luego puesto, tamaño y fecha.
  */
 import type {
-	ArqFila, Compacta, DatosCrudos, Equipo, FF, Ladder, Matchups, Nivel, Noticia, Periodo, Prueba, Resultado, Serie, SetFila, Spread, WinFila
+	ArqFila, Compacta, DatosCrudos, Early, Equipo, FF, Ladder, Matchups, Nivel, Noticia, Periodo, Prueba, Resultado, Serie, SetFila, Spread, WinFila
 } from './tipos.ts';
 import { baseOf, daysBack, disp, esPiedra, fmtDate, megaLabel, spISO, tierRank, weekKey } from './formato.ts';
 import { FAMINFO } from './familias.ts';
 import { fisher, Phi } from './estadistica.ts';
+import MEGAS from '#lib/generated/megas.json';
+
+/** Habilidad de cada mega (pokédex de Showdown; la arma scripts/sprites.py). */
+export const habMega = (f: string): string => (MEGAS as Record<string, string>)[f] || '';
 
 export function tabla<T>(v: Compacta | T[] | undefined): T[] {
 	if (!v) return [];
@@ -25,6 +29,26 @@ const cuenta = <K extends string>(o: Record<K, number>, k: K, n = 1) => (o[k] = 
 export function crearMeta(D: DatosCrudos, reg: string, periodoPedido: Periodo) {
 	const E0 = tabla<Equipo>(D.equipos);
 	const S0 = tabla<SetFila>(D.sets);
+	/* Las listas traen la habilidad de antes de megaevolucionar; si alguien escribió la de la mega, cuenta como la más
+	   usada antes de megaevolucionar por esa misma forma. */
+	(() => {
+		const fm = (r: SetFila) => {
+			if (!esPiedra(r.item)) return '';
+			const m = r.item.match(/ ([XYZ])$/);
+			return r.pokemon.replace(/-Eternal$/, '') + '-Mega' + (m ? '-' + m[1] : '');
+		};
+		const pre: Record<string, Record<string, number>> = {};
+		S0.forEach((r) => {
+			const f = fm(r);
+			if (f && r.ability && r.ability !== habMega(f)) cuenta((pre[f] ||= {}), r.ability);
+		});
+		S0.forEach((r) => {
+			const f = fm(r);
+			if (!f || !r.ability || r.ability !== habMega(f)) return;
+			const top = Object.entries(pre[f] || {}).sort((a, b) => b[1] - a[1])[0];
+			if (top) r.ability = top[0];
+		});
+	})();
 	const WR0 = tabla<WinFila>(D.winrates);
 	const AQ = tabla<ArqFila>(D.arquetipos_eq);
 	const SPd0 = tabla<Spread>(D.spreads);
@@ -407,6 +431,7 @@ export function crearMeta(D: DatosCrudos, reg: string, periodoPedido: Periodo) {
 
 	/* ---------- datos del campo completo (pokedata) y ladder in-game ---------- */
 	const ff = (D.ff || {}) as Record<string, FF>;
+	const early = (D.early && (D.early as Early).equipos ? D.early : null) as Early | null;
 	const mx = (D.matchups || { m: [], cnt: {} }) as Matchups;
 	const torneosCampo = (mx.mn?.torneos ?? '') as number | '';
 	/** corte temprano/tardío de las tendencias de la anatomía */
@@ -420,7 +445,7 @@ export function crearMeta(D: DatosCrudos, reg: string, periodoPedido: Periodo) {
 	const CAMPO = reg === 'mdl' ? 'los torneos de Limitless' : 'los regionales y el LAIC';
 
 	return {
-		reg, CAMPO, periodo, PERIODOS, REF, INI, MID, RECW, RECINI, RECTXT, VT, fmtSem, PCUT, WKS0, WEEKS, SPREF, SPCUT, SPW, SPd, formName, ff, torneosCampo, ladder, mx, CORTE_ANAT, W2, WLAB,
+		reg, CAMPO, periodo, PERIODOS, REF, INI, MID, RECW, RECINI, RECTXT, VT, fmtSem, PCUT, WKS0, WEEKS, SPREF, SPCUT, SPW, SPd, formName, ff, early, torneosCampo, ladder, mx, CORTE_ANAT, W2, WLAB,
 		E0, E, S0, S, WR, SPd0, AQ, AQA, anatomia, CORE,
 		sprite, itemSprite, megaLabel, cmpRes, formOf, isRec, FORM, WR0,
 		uso, megas, indice, rank, FORM_A, semana, tend, ARQW, campeones,

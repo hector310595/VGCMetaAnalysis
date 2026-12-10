@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Ayuda from '#lib/ui/Ayuda.svelte';
 	import { onMount, tick } from 'svelte';
 	import { detalle, ponerDetalle } from '#lib/navegacion.svelte.ts';
 	import Sprite from '#lib/ui/Sprite.svelte';
@@ -83,8 +84,7 @@
 	<details class="how">
 		<summary>Cómo leer las noticias</summary>
 		<p class="note">Cada noticia trae el dato, una explicación posible y qué tan sólido es.</p>
-		<p class="note">Cuatro pruebas antes de creer una reacción del meta: orden, lugar, tamaño y copia. <button class="qm" type="button" aria-label="Más detalle" aria-expanded="false">?</button></p>
-		<p class="note qmx" hidden><b>1. Orden:</b> la reacción tiene que llegar después de la amenaza, no antes ni a la vez por casualidad. <b>2. Lugar:</b> el cambio debería verse en los equipos que sufren esa amenaza. <b>3. Tamaño:</b> con 5–10 sets por semana un 20% de diferencia puede ser una sola persona. <b>4. Copia:</b> tras ganar un torneo grande un equipo se copia entero; sus movimientos suben por arrastre, no necesariamente porque respondan a algo.</p>
+		<p class="note">Cuatro pruebas antes de creer una reacción del meta: orden, lugar, tamaño y copia. <Ayuda><b>1. Orden:</b> la reacción tiene que llegar después de la amenaza, no antes ni a la vez por casualidad. <b>2. Lugar:</b> el cambio debería verse en los equipos que sufren esa amenaza. <b>3. Tamaño:</b> con 5–10 sets por semana un 20% de diferencia puede ser una sola persona. <b>4. Copia:</b> tras ganar un torneo grande un equipo se copia entero; sus movimientos suben por arrastre, no necesariamente porque respondan a algo.</Ayuda></p>
 	</details>
 	<div class="arfilt" id="ar-filt">
 		<div class="chips" id="ar-lv">

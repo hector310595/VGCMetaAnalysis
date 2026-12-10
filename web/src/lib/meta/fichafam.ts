@@ -269,9 +269,8 @@ export function fichaMiembro(M: Meta, a: string, tids: Set<string>, WC: string, 
 	const [pool, pw] = own ? [pool0, pw0] : spWin(allF);
 	const oth = allF.filter((r) => spISO(r) >= pw && !pool.includes(r));
 	const LF = ladderDe(M, f);
-	const lad1 = LF && LF.rows.length ? [LF.rows[0].p, ...LF.rows[0].v.map(String)] : null;
 	const av = (rs2: Spread[]) => KS.map((k) => rs2.reduce((s2, r) => s2 + (+r[k] || 0), 0) / rs2.length);
-	const A = pool.length ? av(pool) : null, B = own && oth.length >= 3 ? av(oth) : null, Lv = lad1 ? lad1.slice(1).map(Number) : null;
+	const A = pool.length ? av(pool) : null, B = own && oth.length >= 3 ? av(oth) : null;
 	const sv = pool.map((r) => +r.spe_f).filter((x) => x > 0).sort((x, y) => x - y);
 	let vel: { med: number; lo: number; hi: number; pct: number } | null = null;
 	if (sv.length) {
@@ -295,7 +294,7 @@ export function fichaMiembro(M: Meta, a: string, tids: Set<string>, WC: string, 
 	});
 	return {
 		f, n, te, nt, it: op(it), ab: ab.length ? op(ab) : null, na: op(na), copia, fx, flex, free, dx, nr,
-		sp: { pool, pw, own, oth, A, B, Lv, lad1, LF, vel, top }
+		sp: { pool, pw, own, oth, A, B, LF, vel, top }
 	};
 }
 export type FichaMiembro = ReturnType<typeof fichaMiembro>;

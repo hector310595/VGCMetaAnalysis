@@ -6,7 +6,7 @@
 Entra un torneo si: es de Pokémon VGC, desde el inicio de M-D (2 dic 2026), con 64 jugadores o más y listas
 abiertas, y es de M-D. Limitless todavía etiqueta todo como "M-C", así que M-D se decide por el nombre
 ("M-D" entra, "M-C" no) y, si el nombre no dice nada, por las listas (alguna piedra que solo existe en M-D).
-Cada torneo entra con agregar_torneo.py --limitless <id> --reg mdl (Top 32, win rates y partidas); después campo.py --reg mdl
+Cada torneo entra con agregar_torneo.py --limitless <id> --reg mdl (Top 32, win rates y partidas); después campo.py --reg mdl y early.py --reg mdl
 recalcula los cruces entre familias, la conversión al Top 32, el bracket y las opciones por forma (matchups.json, ff.json).
 """
 import os, re, subprocess, sys
@@ -73,6 +73,7 @@ def main():
         if r.returncode:
             sys.exit(f'Falló {t["id"]}')
     subprocess.run([sys.executable, S('campo.py'), '--reg', 'mdl'], cwd=R, env=env, check=True)  # cruces y opciones
+    subprocess.run([sys.executable, S('early.py'), '--reg', 'mdl'], cwd=R, env=env, check=True)  # meta temprano
     subprocess.run([sys.executable, S('sprites.py'), '--reg', 'mdl'], cwd=R, env=env, check=True)
     print('\nListo. Falta: cd web && npm run build y python scripts/probar.py')
 

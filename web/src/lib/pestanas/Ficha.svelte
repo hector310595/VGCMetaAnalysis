@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Ayuda from '#lib/ui/Ayuda.svelte';
 	/* Ficha de Pokémon: cabecera, set, roles, opciones, compañeros, sets completos, diferencias del Top 8 y spreads. */
 	import { untrack } from 'svelte';
 	import { detalle, ponerDetalle } from '#lib/navegacion.svelte.ts';
@@ -10,14 +11,14 @@
 	import Tabla from '#lib/ui/Tabla.svelte';
 	import SpChips from '#lib/ui/SpChips.svelte';
 	import StatChips from '#lib/ui/StatChips.svelte';
-	import LadderJuego from '#lib/ui/LadderJuego.svelte';
 	import Velbars from '#lib/ui/Velbars.svelte';
 	import { ir, usarMeta } from '#lib/contexto.ts';
 	import {
-		cabecera, combinaciones, companeros, conteoSets, filasSet, formaPrincipal, ladderDe, ladKey, nucleoSet, opciones, roles,
+		cabecera, combinaciones, companeros, conteoSets, filasSet, formaPrincipal, ladderDe, nucleoSet, opciones, roles,
 		setShowdown, spreadsTop, techsDe, techsTodos, tendenciaOpcion, velocidades, type Opcion
 	} from '#lib/meta/pokemon.ts';
 	import { t8dir } from '#lib/meta/t8.ts';
+	import { habMega } from '#lib/meta/core.ts';
 	import { arqName } from '#lib/meta/familias.ts';
 	import { baseOf, disp, num, pct, pct0, sgn } from '#lib/meta/formato.ts';
 	import type { Col } from '#lib/ui/tabla.ts';
@@ -60,6 +61,9 @@
 	const OC: Record<string, number> = { Objeto: 0, Habilidad: 1, Naturaleza: 2 };
 	const otros = $derived(rows.filter((r) => r.cat !== 'Movimiento' && (r.veces >= 2 || r.pct >= 0.1)).sort((a, b) => OC[a.cat] - OC[b.cat] || b.veces - a.veces));
 	const trend = $derived(tendenciaOpcion(M, sel));
+	/* habilidad que toma cada mega; la de las listas es la de antes de megaevolucionar */
+	const hmeg = $derived([...new Set(sel.map(M.formOf))].filter((f) => habMega(f)).map((f) => [f, habMega(f)] as const));
+	const soloMega = $derived(hmeg.length > 0 && sel.every((r) => habMega(M.formOf(r))));
 	const cab = $derived(cabecera(M, p));
 	const imgFicha = $derived(M.FORM[p] || M.S.find((x) => x.pokemon === p)?.forma || p);
 
@@ -90,20 +94,35 @@
 	$effect.pre(() => {
 		if (pkf) spKeep = pkf;
 	});
+	/* formas con spreads de torneo, más las que solo tienen repartos de la ladder */
+	const spOpts = $derived.by(() => {
+		const a = spForms.map((r) => ({ f: r.forma, n: r.n }));
+		for (const f of forms.length ? forms : [p]) if (!a.some((x) => x.f === f) && ladderDe(M, f)) a.push({ f, n: 0 });
+		return a;
+	});
 	const spF = $derived.by(() => {
 		const k = spKeep;
-		return spForms.some((r) => r.forma === k) ? k : spForms[0]?.forma ?? '';
+		return spOpts.some((r) => r.f === k) ? k : spOpts[0]?.f ?? '';
 	});
 	const spRow = $derived(spForms.find((r) => r.forma === spF));
-	const spLad = $derived(ladderDe(M, spForms.length ? spF : p));
-	const spVacia = $derived(!spForms.length && !M.ladder.some((x) => x.pokemon === ladKey(p)));
+	const spLad = $derived(ladderDe(M, spF || p));
+	const spVacia = $derived(!spOpts.length && !spLad);
 	const SPK = ['hp', 'atk', 'def_', 'spa', 'spd', 'spe'] as const;
 	const SPL = { hp: 'HP', atk: 'Atk', def_: 'Def', spa: 'SpA', spd: 'SpD', spe: 'Spe' };
 	const spTop = $derived(SPTOP.filter((r) => r.forma === spF));
-	type SpT = (typeof spTop)[number];
+	/* una sola tabla: primero los spreads de torneo, después los repartos de la ladder */
+	type SpT = Omit<(typeof spTop)[number], 'best'> & { fuente: 'Torneo' | 'Ladder'; uso: string; usoN: number; best: (typeof spTop)[number]['best'] | null };
+	const spFilas = $derived<SpT[]>([
+		...spTop.slice(0, 12).map((r) => ({ ...r, fuente: 'Torneo' as const, uso: r.veces + (r.veces === 1 ? ' set' : ' sets'), usoN: r.veces })),
+		...(spLad?.rows ?? []).map((o) => ({
+			forma: spF, nature: o.nat ? o.nat + ' (probable)' : '—', sp: o.v.join('/'), stats: o.stats, veces: 0, items: '', mejor: spLad!.tag, paste: '', best: null,
+			fuente: 'Ladder' as const, uso: o.p + ' de la ladder', usoN: 0
+		}))
+	]);
 
 	let copiado = $state<SpT | null>(null);
 	const copiar = (r: SpT) => {
+		if (!r.best) return;
 		const t = setShowdown(r.best);
 		const ok = () => {
 			copiado = r;
@@ -211,7 +230,13 @@
 			</div></div>
 		<div><div class="rows" id="r-set-otros">
 				{#each otros as r, i (r.cat + r.opcion)}
-					{#if i === 0 || otros[i - 1].cat !== r.cat}<div class="sub">{r.cat}</div>{/if}
+					{#if i === 0 || otros[i - 1].cat !== r.cat}
+						{#if r.cat === 'Habilidad' && hmeg.length}
+							<div class="sub">Habilidad</div>
+							{#each hmeg as [f, h] (f)}<div class="hmega"><b>{h}</b><small>{M.megaLabel(f)} al megaevolucionar</small></div>{/each}
+							<div class="sub sub2">{soloMega ? 'Antes de megaevolucionar' : 'Antes de megaevolucionar o sin mega'}</div>
+						{:else}<div class="sub">{r.cat}</div>{/if}
+					{/if}
 					{@render opcion(r)}
 				{/each}
 			</div></div>
@@ -258,9 +283,7 @@
 				{/each}
 			{/each}
 		</div>
-		<details class="how"><summary>¿Cómo leerlo?</summary><p class="note">Win rate con la opción frente a sin ella (campo completo de {M.CAMPO}). Gris: puede ser azar. <button class="qm"
-					type="button" aria-label="Más detalle" aria-expanded="false">?</button></p><p class="note qmx" hidden>Win rate de quienes llevan la opción frente a quienes no, en
-				{M.CAMPO}. Gris: puede ser azar. También refleja qué tipo de jugador la elige.</p></details>
+		<details class="how"><summary>¿Cómo leerlo?</summary><p class="note">Win rate con la opción frente a sin ella (campo completo de {M.CAMPO}). Gris: puede ser azar. <Ayuda>Compara el win rate de quienes llevan la opción con el de quienes no, en {M.CAMPO}. También refleja qué tipo de jugador la elige.</Ayuda></p></details>
 	</Tarjeta>
 {/if}
 </div>
@@ -311,17 +334,17 @@
 {#snippet spSp(r: SpT)}<SpChips sp={r.sp} />{/snippet}
 {#snippet spSt(r: SpT)}<StatChips st={r.stats} todas={ALLSPE} />{/snippet}
 {#snippet spPaste(r: SpT)}{#if r.paste}<a href={r.paste} target="_blank" rel="noopener" title={r.paste}>{corto(r.paste)}</a>{/if}{/snippet}
-{#snippet spCp(r: SpT)}<button type="button" class="cpbtn" title="Copiar el set en formato Showdown (1 stat point = 8 EVs)" onclick={() => copiar(r)}
-		>{copiado === r ? 'Copiado ✓' : 'Copiar'}</button>{/snippet}
+{#snippet spFu(r: SpT)}<span class="fuente {r.fuente === 'Ladder' ? 'lad' : ''}" title={r.fuente === 'Ladder' ? spLad?.title : 'Spreads publicados de equipos de torneo'}>{r.fuente}</span>{/snippet}
+{#snippet spCp(r: SpT)}{#if r.best}<button type="button" class="cpbtn" title="Copiar el set en formato Showdown (1 stat point = 8 EVs)" onclick={() => copiar(r)}
+		>{copiado === r ? 'Copiado ✓' : 'Copiar'}</button>{/if}{/snippet}
 
 <Tarjeta titulo="Stat points y spreads" pestana="sets" clase={spVacia ? 'empty' : ''}>
 	<div class="ctrl">
-		<select id="f-sp" aria-label="Forma" hidden={spForms.length < 2} value={spF} onchange={(e) => (spKeep = (e.target as HTMLSelectElement).value)}>
-			{#each spForms as r (r.forma)}<option value={r.forma}>{M.megaLabel(r.forma)} ({r.n})</option>{/each}
+		<select id="f-sp" aria-label="Forma" hidden={spOpts.length < 2} value={spF} onchange={(e) => (spKeep = (e.target as HTMLSelectElement).value)}>
+			{#each spOpts as r (r.f)}<option value={r.f}>{M.megaLabel(r.f)} ({r.n ? r.n : 'solo ladder'})</option>{/each}
 		</select><span class="muted" id="sp-n"
-			>{#if spRow}{spForms.length < 2 ? M.megaLabel(spF) + ' · ' : ''}{spRow.n} sets · velocidad base {spRow.base}{:else}Todavía no hay spreads publicados de este Pokémon en la regulación.{/if}</span>
+			>{#if spRow}{spOpts.length < 2 ? M.megaLabel(spF) + ' · ' : ''}{spRow.n} sets · velocidad base {spRow.base}{:else if spLad}{spOpts.length < 2 ? M.megaLabel(spF) + ' · ' : ''}sin spreads de torneo, solo repartos de la ladder{:else}Todavía no hay spreads publicados de este Pokémon en la regulación.{/if}</span>
 	</div>
-	<div class="splad" id="sp-lad">{#if spLad}<LadderJuego L={spLad} />{/if}</div>
 	{#if spRow}
 		<div class="grid">
 			<div><p class="note">Promedio (de 32)</p><div class="rows" id="r-spavg">
@@ -333,10 +356,13 @@
 				</div></div>
 			<div><p class="note">Velocidad final</p><Velbars dist={spRow.dist} /></div>
 		</div>
-		<Tabla id="t-sptop" filas={spTop} lim={15} cols={[
-			{ k: 'nature', t: 'Naturaleza' }, { k: 'sp', t: 'Stat points', celda: spSp }, { k: 'stats', t: 'Stats finales', celda: spSt },
-			{ k: 'veces', t: 'Veces', n: true }, { k: 'items', t: 'Objeto' }, { k: 'mejor', t: 'Mejor resultado' },
-			{ k: 'paste', t: 'Paste', celda: spPaste }, { k: 'best', t: 'Showdown', celda: spCp }
+	{/if}
+	{#if spFilas.length}
+		<Tabla id="t-sptop" filas={spFilas} cols={[
+			{ k: 'fuente', t: 'Fuente', celda: spFu }, { k: 'nature', t: 'Naturaleza' }, { k: 'sp', t: 'Stat points', celda: spSp },
+			{ k: 'stats', t: 'Stats finales', celda: spSt }, { k: 'usoN', t: 'Uso', n: true, f: (r) => r.uso }, { k: 'items', t: 'Objeto' },
+			{ k: 'mejor', t: 'Mejor resultado' }, { k: 'paste', t: 'Paste', celda: spPaste }, { k: 'best', t: 'Showdown', celda: spCp }
 		] satisfies Col<SpT>[]} />
+		{#if spLad}<p class="note" title={spLad.title}>Ladder in-game: naturalezas más usadas {spLad.nats}. No liga naturaleza y reparto: la de la tabla es la más usada que calza con cada reparto, y las stats finales salen con ella.{spLad.note ? ' ' + spLad.note : ''}</p>{/if}
 	{/if}
 </Tarjeta>

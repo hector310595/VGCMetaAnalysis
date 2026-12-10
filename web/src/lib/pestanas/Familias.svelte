@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Ayuda from '#lib/ui/Ayuda.svelte';
 	import { untrack } from 'svelte';
 	import { detalle, ponerDetalle } from '#lib/navegacion.svelte.ts';
 	import Equipo from '#lib/ui/Equipo.svelte';
@@ -55,8 +56,7 @@
 <Tarjeta titulo="¿Qué familias de equipos dominan?" pestana="arquetipos">
 	<details class="how">
 		<summary>¿Cómo se calcula el índice?</summary>
-		<p class="note">Índice: puntos por puesto × tamaño del torneo × recencia (hasta el <span id="ref-date">{fmtDate(M.REF)}</span>). Se muestra como % del total: qué parte de los buenos resultados se lleva cada familia. <button class="qm" type="button" aria-label="Más detalle" aria-expanded="false">?</button></p>
-		<p class="note qmx" hidden>Cada equipo suma puntos por puesto (1.º 100 · 2.º 75 · 3–4 55 · 5–8 40 · 9–16 22 · 17–32 10), multiplicados por el tamaño del torneo (√(jugadores / 256): un regional de ~1,000 pesa ×2, un VR de ~250 ×1) y por la recencia (vale la mitad cada 3 semanas antes de la última fecha). El índice de la familia es la suma de sus equipos. <b>Núcleo</b>: Pokémon presentes en el 85% o más de sus equipos.{M.reg === 'mc' ? ' Big 6, Y-Chu Balance, Delphox Balance, Sun Rain y Gengar Perish son nombres de la comunidad; el resto son descriptivos.' : ' Árbol provisorio de M-D, armado con los torneos de Limitless; se revisa con los primeros torneos del circuito.'}</p>
+		<p class="note">Índice: puntos por puesto × tamaño del torneo × recencia (hasta el <span id="ref-date">{fmtDate(M.REF)}</span>). Se muestra como % del total: qué parte de los buenos resultados se lleva cada familia. <Ayuda>Cada equipo suma puntos por puesto (1.º 100 · 2.º 75 · 3–4 55 · 5–8 40 · 9–16 22 · 17–32 10), multiplicados por el tamaño del torneo (√(jugadores / 256): un regional de ~1,000 pesa ×2, un VR de ~250 ×1) y por la recencia (vale la mitad cada 3 semanas antes de la última fecha). El índice de la familia es la suma de sus equipos. <b>Núcleo</b>: Pokémon presentes en el 85% o más de sus equipos.{M.reg === 'mc' ? ' Big 6, Y-Chu Balance, Delphox Balance, Sun Rain y Gengar Perish son nombres de la comunidad; el resto son descriptivos.' : ' Árbol provisorio de M-D, armado con los torneos de Limitless; se revisa con los primeros torneos del circuito.'}</Ayuda></p>
 	</details>
 	<p class="note glow-key"><span><i class="gk-core"></i>Brillo dorado: núcleo de la familia (va en casi todos sus equipos)</span><span><i class="gk-mega"></i>Brillo azul: mega</span></p>
 	<div class="arqs" id="g-arq">
@@ -97,12 +97,9 @@
 			<Anatomia o={ANm[fam]} />
 			<details class="how">
 				<summary>¿Cómo leerlo?</summary>
-				<p class="note"><b>Núcleo</b>: en el 85%+ de los equipos. <button class="qm" type="button" aria-label="Más detalle" aria-expanded="false">?</button></p>
-				<p class="note qmx" hidden><b>Núcleo</b>: en el 85%+ de los equipos. <b>Megas</b>: cada equipo lleva una combinación, así que se comparan entre sí. <b>Piezas</b>: se suman, no compiten por un hueco.</p>
-				<p class="note"><b>Vs resto</b>: win rate frente a la familia sin esa opción, descontando el nivel de los jugadores. <button class="qm" type="button" aria-label="Más detalle" aria-expanded="false">?</button></p>
-				<p class="note qmx" hidden><b>Vs resto</b>: puntos de win rate frente a los equipos de la familia sin esa opción, descontando el nivel de los jugadores. Solo se marca "mejor" o "peor" si la diferencia difícilmente es azar (menos de 5% de probabilidad). Aun así no prueba que la pieza sea la causa.</p>
-				<p class="note"><b>Suele ir con</b>: en el 60%+ de sus equipos. <b>Casi nunca con</b>: menos de lo normal. <button class="qm" type="button" aria-label="Más detalle" aria-expanded="false">?</button></p>
-				<p class="note qmx" hidden><b>Suele ir con</b>: en el 60%+ de sus equipos. <b>Casi nunca con</b>: coinciden mucho menos de lo normal; suelen cumplir el mismo papel.</p>
+				<p class="note"><b>Núcleo</b>: en el 85%+ de los equipos. <Ayuda><b>Megas</b>: cada equipo lleva una combinación, así que se comparan entre sí. <b>Piezas</b>: se suman, no compiten por un hueco.</Ayuda></p>
+				<p class="note"><b>Vs resto</b>: win rate frente a la familia sin esa opción, descontando el nivel de los jugadores. <Ayuda>Solo se marca "mejor" o "peor" si la diferencia difícilmente es azar (menos de 5% de probabilidad). Aun así no prueba que la pieza sea la causa.</Ayuda></p>
+				<p class="note"><b>Suele ir con</b>: en el 60%+ de sus equipos. <b>Casi nunca con</b>: menos de lo normal. <Ayuda><b>Casi nunca con</b>: coinciden mucho menos de lo normal; suelen cumplir el mismo papel.</Ayuda></p>
 				<p class="note"><b>Mejor / peor contra</b>: solo cruces con diferencia clara (8+ partidas).</p>
 			</details>
 		</details>

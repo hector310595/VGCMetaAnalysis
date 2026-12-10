@@ -1,7 +1,8 @@
 /* Cálculos de la pestaña Pokémon: ficha (sets, roles, opciones, compañeros, spreads) y velocidad (escalera y duelo). */
 import type { Meta } from './core.ts';
 import type { SetFila, Spread } from './tipos.ts';
-import { baseOf, disp, fmtDate, pct0, spISO, tierRank } from './formato.ts';
+import { baseOf, disp, fmtDate, num, pct0, spISO, tierRank } from './formato.ts';
+import BASES from '#lib/generated/bases.json';
 import { t8dir } from './t8.ts';
 
 const movs = (r: { move1: string; move2: string; move3: string; move4: string }) => [r.move1, r.move2, r.move3, r.move4].filter(Boolean);
@@ -342,6 +343,25 @@ export const ladKey = (f: string) => {
 	return k === 'Floette' ? 'Floette-Eternal' : k;
 };
 const spKind = (v: number[]): Kind => (v[1] >= 10 && v[3] >= 10 ? 'mixed' : v[1] >= 20 ? 'phys' : v[3] >= 20 ? 'spec' : 'bulk');
+/* stats finales a nivel 50 (misma fórmula que scripts/spreads_ref.py): IV 31, cada stat point suma 1 */
+const ST6 = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe'];
+const baseDe = (f: string): number[] | null => {
+	const B = BASES as Record<string, number[]>, id = (x: string) => x.toLowerCase().replace(/[^a-z0-9]/g, '');
+	const k = id(f);
+	if (B[k]) return B[k];
+	const b = id(f.split('-Mega')[0]), suf = k.slice(b.length);  // Tatsugiri-Mega → tatsugiricurlymega
+	const alt = suf && Object.keys(B).find((x) => x.startsWith(b) && x.endsWith(suf));
+	return alt ? B[alt] : null;
+};
+export function statsFinales(f: string, v: number[], nat: string) {
+	const bs = baseDe(f);
+	if (!bs) return '—';
+	const [up, dn] = NATX[nat] || ['', ''];
+	return bs.map((b, i) => {
+		const x = Math.floor((2 * b + 31) / 2) + v[i];
+		return i === 0 ? x + 60 : Math.floor((x + 5) * (ST6[i] === up ? 1.1 : ST6[i] === dn ? 0.9 : 1));
+	}).join(' / ');
+}
 const spRapido = (v: number[]) => v[5] >= 28 && Math.max(v[1], v[3]) >= 28;
 
 export function ladderDe(M: Meta, f: string) {
@@ -349,13 +369,13 @@ export function ladderDe(M: Meta, f: string) {
 	if (!r) return null;
 	const all = r.stat_points.split(';').filter(Boolean).map((x) => {
 		const [p, ...v] = x.split(',');
-		return { p, v: v.map(Number) };
+		return { p: num(parseFloat(p), 1) + '%', v: v.map(Number) };
 	});
 	const mega = (r.objetos || '').split(';').map((x) => x.split(':'))
 		.filter(([n]) => /ite( [XYZ])?$/.test(n || '') && n !== 'Eviolite')
 		.reduce((a, [, q]) => a + parseFloat(q), 0);
 	const rule = LADRULE[f], K: Record<Kind, string> = { phys: 'físicos', spec: 'especiales', mixed: 'mixtos', bulk: 'sin ataque' };
-	const nat0 = r.naturalezas.split(';').filter(Boolean).map((x) => x.split(':'));
+	const nat0 = r.naturalezas.split(';').filter(Boolean).map((x) => x.split(':')).map(([n, q]) => [n, num(parseFloat(q), 1) + '%']);
 	const fuente = r.fuente || 'pokemon-zone';
 	let res: { rows: typeof all; nats: string; tag: string; note: string };
 	if (rule) {
@@ -383,8 +403,20 @@ export function ladderDe(M: Meta, f: string) {
 		};
 	}
 	if (!res.rows.length) return null;
+	/* naturaleza probable de cada reparto: la más usada que calce con su tipo (la ladder no las liga) */
+	const natsOk = (rule?.nat ? nat0.filter(([n]) => rule.nat!.includes(n)) : nat0).map(([n]) => n);
+	const calza = (n: string, k: Kind) => {
+		const x = NATX[n];
+		if (!x) return false;
+		return k === 'phys' ? x[0] === 'Atk' || x[1] === 'SpA' : k === 'spec' ? x[0] === 'SpA' || x[1] === 'Atk' : true;
+	};
+	const filas = res.rows.map((o) => {
+		const nat = natsOk.find((n) => calza(n, spKind(o.v))) || natsOk[0] || '';
+		return { ...o, nat, stats: nat ? statsFinales(f, o.v, nat) : '—' };
+	});
 	return {
 		...res,
+		rows: filas,
 		label: r.temporada ? 'Ladder ' + r.temporada.split(' ')[0] : 'Ladder',
 		title: 'Ladder in-game' + (r.temporada ? ', temporada ' + r.temporada : '') + ' (' + fuente + (r.rango ? ', #' + r.rango + ' en uso' : '') + '), actualizado ' +
 			fmtDate(r.actualizado) + '. ' + (res.note || '') + ' No dice con qué naturaleza va cada reparto.'

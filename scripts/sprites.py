@@ -5,6 +5,8 @@
 
 Los nombres salen de equipos.csv (mons), sets.csv y spreads_ref.csv (forma, pokemon, item). Los que falten se bajan del almacenamiento
 que usa circuit.victoryroad.pro (webp, 120 px los Pokémon y 64 px los ítems) y se guardan como data URI.
+También completa data/megas.json (forma mega → habilidad, de la pokédex de Showdown): las listas traen la habilidad de antes
+de megaevolucionar y la página muestra aparte la de la mega.
 El nombre del archivo es el nombre en minúsculas con guiones (Charizard-Mega-Y -> charizard-mega-y.webp).
 """
 import base64, csv, glob, json, os, re, sys, unicodedata, urllib.request
@@ -36,6 +38,42 @@ def leer(fn):
     return list(csv.DictReader(open(p, encoding='utf-8'))) if os.path.exists(p) else []
 
 
+DEX = 'https://play.pokemonshowdown.com/data/pokedex.json'
+PIEDRA = re.compile(r'ite( [XYZ])?$')
+
+
+def megas(sets):
+    """Agrega a data/megas.json las formas mega de estos sets que todavía no tiene."""
+    ruta = os.path.join(R, 'data', 'megas.json')
+    M = json.load(open(ruta, encoding='utf-8')) if os.path.exists(ruta) else {}
+    formas = set()
+    for s in sets:
+        it = s.get('item') or ''
+        if PIEDRA.search(it) and it not in ('White Herb', 'Light Clay', 'Eviolite'):
+            m = re.search(r' ([XYZ])$', it)
+            formas.add(s['pokemon'].replace('-Eternal', '') + '-Mega' + ('-' + m.group(1) if m else ''))
+    nuevas = sorted(f for f in formas if f not in M)
+    if not nuevas:
+        return
+    try:
+        dex = json.load(urllib.request.urlopen(urllib.request.Request(DEX, headers={'User-Agent': 'Mozilla/5.0'}), timeout=60))
+    except Exception as e:
+        print('  pokédex de Showdown:', e)
+        return
+    for f in nuevas:
+        k = re.sub(r'[^a-z0-9]', '', f.lower())
+        if k not in dex:  # forma por defecto con nombre propio en Showdown (Tatsugiri → tatsugiricurlymega)
+            b = re.sub(r'[^a-z0-9]', '', f.split('-Mega')[0].lower())
+            k = next((x for x in dex if x.startswith(b) and x.endswith(k[len(b):]) and dex[x].get('baseSpecies', '').lower() == b), k)
+        a = (dex.get(k) or {}).get('abilities') or {}
+        if a.get('0'):
+            M[f] = a['0']
+        else:
+            print('  sin habilidad de mega:', f)
+    json.dump(dict(sorted(M.items())), open(ruta, 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
+    print(f'megas.json: {len(M)} formas')
+
+
 def main():
     mons, items = set(), set()
     for e in leer('equipos.csv'):
@@ -44,6 +82,7 @@ def main():
         mons.update(x for x in (s['forma'], s['pokemon']) if x)
         if s['item']:
             items.add(s['item'])
+    megas(leer('sets.csv'))
     # sprites ya guardados en cualquier regulación
     conocidos = {'sprites': {}, 'items_spr': {}}
     for p in sorted(glob.glob(os.path.join(R, 'data', '*', 'site', 'sprites.json'))):

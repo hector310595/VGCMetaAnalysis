@@ -4,6 +4,7 @@
 	import Lineas from '#lib/ui/Lineas.svelte';
 	import Tarjeta from '#lib/ui/Tarjeta.svelte';
 	import Recorte from '#lib/ui/Recorte.svelte';
+	import EarlyMeta from '#lib/ui/EarlyMeta.svelte';
 	import { usarMeta } from '#lib/contexto.ts';
 	import { disp, fmtDate, megaLabel, pct, pct0, pp } from '#lib/meta/formato.ts';
 	import { COLORS } from '#lib/meta/tendencias.ts';
@@ -33,6 +34,8 @@
 			{#snippet valor()}<span class={r.cambio > 0 ? 'pos' : 'neg'}>{spp(r.cambio)}</span>{' · ' + pct0(r.antes) + ' → ' + pct0(r.reciente)}{/snippet}
 		</Fila>
 {/snippet}
+
+{#if M.early}<EarlyMeta E={M.early} />{/if}
 
 <Tarjeta titulo="Uso por fin de semana" pestana="tend-uso">
 	<p class="note">% de equipos del Top 32 de cada fin de semana. Elige hasta 6.</p>
